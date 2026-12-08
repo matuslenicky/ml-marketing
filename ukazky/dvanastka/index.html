@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezervácie stolov – ukážka aplikácie pre bar | ML&amp;T Marketing</title>
+<meta name="description" content="Ukážka prevádzkovej aplikácie pre bar: rezervácie stolov z webu, Instagramu a telefónu, časová os večera, stáli hostia a odpovede zo šablóny.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Crect x='12' y='21' width='40' height='8' rx='4' fill='%23fff'/%3E%3Cpath d='M20 30v18M44 30v18' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Rezervácie stolov: prevádzková aplikácia baru ako web, sesterská k Recepcii pre kemp (rovnaká kostra a správanie).
+   Vzhľad a pohyb podľa zásad Apple (apple-design): systémové písmo, tracking podľa veľkosti, odozva hneď pri stlačení,
+   pružiny z aktuálnej hodnoty, panely prichádzajú a odchádzajú tou istou cestou, sklo len na plávajúcich vrstvách.
+   Farby sú neutrálne, plnú farbu majú len kategórie: čaká (žltá), potvrdené (zelená), obsadený stôl (červená), skupina (modrá). */
+:root {
+  --bg: #f5f5f7; --rail: #ececef; --card: #ffffff; --ink: #1d1d1f; --muted: #5c5c62; --line: #dedee3;
+  --hair: rgba(0, 0, 0, .09); --fill: rgba(0, 0, 0, .05); --fill-2: rgba(0, 0, 0, .09);
+  --accent: #1d1d1f; --accent-deep: #1d1d1f; --accent-soft: #e6e6eb;
+  /* kategórie: plná farba na štítkoch, ikonách a na časovej osi (text na nich má kontrast aspoň 5 : 1) */
+  --c-wait: #ffb629; --c-wait-ink: #3a2600; --c-inv: #1a63d6; --c-ok: #1a7f45; --c-bad: #c5371f; --c-off: #6e6e73;
+  /* tlmené dvojice na upozornenia a vedľajšie tlačidlá */
+  --wait: #7d4f00; --wait-bg: #fff1d2; --inv: #1552b3; --inv-bg: #e5eefc; --ok: #1a7f45; --ok-bg: #e0f3e7;
+  --bad: #b3311b; --bad-bg: #fde9e4; --off: #5c5c62; --off-bg: #e6e6eb;
+  --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sh-1: 0 0 0 1px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .04), 0 4px 12px -4px rgba(0, 0, 0, .07);
+  --sh-2: 0 0 0 1px rgba(0, 0, 0, .05), 0 2px 4px rgba(0, 0, 0, .04), 0 14px 28px -10px rgba(0, 0, 0, .12), 0 36px 64px -32px rgba(0, 0, 0, .2);
+  --sh-3: 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 16px -6px rgba(0, 0, 0, .12), 0 32px 64px -20px rgba(0, 0, 0, .28);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --note-h: 0px; --bar-h: 64px; --tabs-h: 0px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.45 var(--text); letter-spacing: -.008em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 650; line-height: 1.15; letter-spacing: -.022em; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+svg { display: block; flex: none; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 15px; height: 15px; stroke-width: 2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+[hidden] { display: none !important; }
+
+/* pás ukážky: vždy hore, jasne hovorí, že nejde o systém podniku a že údaje sú vymyslené */
+.note { position: sticky; top: 0; z-index: 60; display: flex; justify-content: center; padding: 8px 16px; background: var(--accent-deep); color: #fff; font-size: .8125rem; line-height: 1.4; letter-spacing: .004em; text-align: center; }
+.note a:focus-visible, .toast button:focus-visible { outline-color: #fff; }
+.note a { display: inline-block; padding: 14px 0; margin: -14px 0; color: #fff; font-weight: 600; text-underline-offset: 3px; }
+
+/* kostra: bočný panel + obsah; na telefóne sa panel zmení na spodnú lištu */
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: calc(100dvh - var(--note-h)); }
+.rail { position: sticky; top: var(--note-h); z-index: 30; height: calc(100dvh - var(--note-h)); display: flex; flex-direction: column; gap: 22px; padding: 20px 12px 16px; background: var(--rail); border-right: 1px solid var(--hair); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--accent-deep); box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+.brand-mark svg { width: 22px; height: 22px; }
+.brand b { display: block; font: 650 1.0625rem/1.15 var(--display); letter-spacing: -.02em; }
+.brand span { display: block; font-size: .8125rem; color: var(--muted); letter-spacing: .002em; }
+.nav { position: relative; display: grid; gap: 2px; }
+.nav-thumb { position: absolute; left: 0; top: 0; width: 100%; height: 46px; border-radius: 13px; background: var(--card); box-shadow: var(--sh-1); pointer-events: none; }
+.nav button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 13px; background: transparent; color: var(--muted); font-weight: 550; font-size: .9688rem; text-align: left; transition: color .2s, transform .22s var(--ease); }
+.nav button[aria-current="page"] { color: var(--ink); }
+.nav:not(.has-thumb) button[aria-current="page"] { background: var(--card); box-shadow: var(--sh-1); }
+.nav button[aria-current="page"] .ic { color: var(--accent); }
+.nav .lbl { flex: 1; min-width: 0; }
+.rail-link[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--sh-1); }
+.badge { min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 11px; background: var(--accent-deep); color: #fff; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.badge[data-n="0"] { display: none; }
+.badge[data-badge="dopyty"] { background: var(--c-wait); color: var(--c-wait-ink); }
+.rail-foot { margin-top: auto; display: grid; gap: 2px; }
+.rail-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 13px; background: transparent; color: var(--muted); font-size: .9063rem; font-weight: 500; text-decoration: none; text-align: left; transition: background-color .2s, transform .22s var(--ease); }
+@media (hover: hover) { .nav button:hover { color: var(--ink); } .rail-link:hover { background: var(--fill); color: var(--ink); } }
+.nav button:active, .rail-link:active, .btn:active, .seg button:active, .chipbtn:active, .row:active, .tile:active, .icon-btn:active, .cal-bar:active { transform: scale(.97); transition-duration: .1s; transition-timing-function: ease-out; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+/* horná lišta: sklo, pod ňou plynie obsah; tieň až keď pod ňou niečo je */
+.bar { position: sticky; top: var(--note-h); z-index: 20; display: flex; align-items: center; gap: 14px; min-height: var(--bar-h); padding: 10px clamp(16px, 3vw, 32px); background: rgba(245, 245, 247, .76); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); transition: box-shadow .3s; }
+.bar.is-scrolled { box-shadow: 0 1px 0 var(--hair), 0 14px 28px -22px rgba(0, 0, 0, .4); }
+.bar-title { flex: 1; min-width: 0; }
+.bar-title h1 { font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); letter-spacing: -.026em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-title p { font-size: .875rem; color: var(--muted); letter-spacing: .002em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search { position: relative; width: min(280px, 30vw); visibility: hidden; }
+.bar.has-search .search { visibility: visible; }
+.search .ic { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; height: 44px; padding: 0 14px 0 40px; border: 0; border-radius: 12px; background: var(--fill); font-size: 1rem; transition: background-color .2s, box-shadow .2s; }
+.search input::placeholder { color: var(--muted); }
+.search input:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
+.view { flex: 1; padding: 8px clamp(16px, 3vw, 32px) 48px; }
+.view > * { animation: view-in .34s var(--ease) both; }
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes view-fade { from { opacity: 0; } }
+.view > .split { animation-name: view-fade; }
+.view:focus { outline: 0; }
+
+/* tlačidlá */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent-deep); color: #fff; font-weight: 600; font-size: .9688rem; line-height: 1.15; white-space: nowrap; text-decoration: none; transition: background-color .2s, color .2s, transform .22s var(--ease), box-shadow .2s; }
+.btn-soft { background: var(--fill); color: var(--ink); }
+.btn-tint { background: var(--accent-soft); color: var(--accent-deep); }
+.btn-bad { background: var(--bad-bg); color: var(--bad); }
+.btn-sm { min-height: 40px; padding: 0 15px; font-size: .9063rem; }
+.btn[disabled] { opacity: .45; cursor: default; }
+@media (hover: hover) { .btn:hover { background: #000000; } .btn-soft:hover { background: var(--fill-2); } .btn-tint:hover { background: #dcdce2; } .btn-bad:hover { background: #f6d9d1; } }
+@media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+.icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink); transition: background-color .2s, transform .22s var(--ease); }
+@media (hover: hover) { .icon-btn:hover { background: var(--fill-2); } }
+.link { display: inline-flex; align-items: center; border: 0; padding: 0; min-height: 44px; background: none; color: var(--accent-deep); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .35); text-underline-offset: 3px; }
+
+/* štítky: farba + ikona + text, nikdy len farba */
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 11px 3px 8px; border-radius: 999px; background: var(--off-bg); color: var(--ink); font-size: .8438rem; font-weight: 650; letter-spacing: 0; white-space: nowrap; }
+.chip.wait { background: var(--c-wait); color: var(--c-wait-ink); }
+.chip.inv { background: var(--c-inv); color: #fff; }
+.chip.ok { background: var(--c-ok); color: #fff; }
+.chip.bad { background: var(--c-bad); color: #fff; }
+.chip.off { background: var(--c-off); color: #fff; }
+.chip.plain { background: transparent; padding-left: 2px; padding-right: 4px; font-weight: 500; color: var(--muted); }
+/* ikona kategórie na začiatku riadka: stav je vidieť pri pohľade po ľavom okraji zoznamu */
+.cat { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--c-off); color: #fff; }
+.cat.wait { background: var(--c-wait); color: var(--c-wait-ink); }
+.cat.inv { background: var(--c-inv); } .cat.ok { background: var(--c-ok); } .cat.bad { background: var(--c-bad); } .cat.ink { background: var(--ink); }
+.cat.sm { width: 30px; height: 30px; border-radius: 9px; }
+.cat.sm .ic { width: 17px; height: 17px; }
+.dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c-off); }
+.dot.wait { background: var(--c-wait); } .dot.inv { background: var(--c-inv); } .dot.ok { background: var(--c-ok); } .dot.bad { background: var(--c-bad); }
+.sect { display: flex; align-items: center; gap: 9px; padding: 16px 18px 10px; font: 700 1rem/1.2 var(--display); letter-spacing: -.014em; }
+.sect i { font-style: normal; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sect + .list { border-top: 1px solid var(--hair); }
+.list + .sect { border-top: 10px solid var(--bg); }
+.tags:empty { display: none; }
+/* segmentový prepínač s posuvným palcom */
+.seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fill); max-width: 100%; }
+.seg-thumb { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 9px; background: var(--card); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .05), 0 2px 6px rgba(0, 0, 0, .12); pointer-events: none; }
+.scroll-x .seg { max-width: none; }
+.seg button { flex: none; position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; font-size: .9063rem; white-space: nowrap; transition: color .2s, transform .22s var(--ease); }
+.seg button[aria-pressed="true"] { color: var(--ink); }
+.seg:not(.has-thumb) button[aria-pressed="true"] { background: var(--card); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.seg i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 550; }
+@media (pointer: coarse) { .seg button { min-height: 44px; min-width: 44px; justify-content: center; } }
+.scroll-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 3vw, 32px)); padding-inline: clamp(16px, 3vw, 32px); }
+.scroll-x::-webkit-scrollbar { display: none; }
+
+.card { background: var(--card); border-radius: 20px; box-shadow: var(--sh-1); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 6px; }
+.card-h h2 { font-size: 1.125rem; letter-spacing: -.018em; }
+.empty { padding: 28px 20px 30px; color: var(--muted); text-align: center; }
+.empty b { display: block; margin-bottom: 4px; color: var(--ink); font: 650 1.0625rem/1.3 var(--display); letter-spacing: -.016em; }
+
+/* PREHĽAD */
+.lead { max-width: 46em; margin: 4px 0 18px; font-size: 1.0625rem; color: var(--muted); }
+.lead b { color: var(--ink); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { display: grid; gap: 2px; align-content: start; padding: 16px 18px 18px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--sh-1); text-align: left; transition: transform .22s var(--ease), box-shadow .3s; }
+@media (hover: hover) { .tile:hover { box-shadow: var(--sh-2); } }
+.tile-k { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 600; color: var(--muted); letter-spacing: .002em; }
+
+.tile-v { margin-top: 8px; font: 650 2.25rem/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.tile-s { font-size: .875rem; color: var(--muted); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.stack { display: grid; gap: 12px; }
+.list > li + li { border-top: 1px solid var(--hair); }
+.todo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 20px; }
+.todo-main { display: grid; gap: 3px; min-width: 0; border: 0; padding: 4px 0; background: none; text-align: left; border-radius: 10px; }
+.todo-main b { font-weight: 600; font-size: 1rem; }
+.todo-main span { font-size: .9063rem; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.occ { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; padding: 12px 20px 20px; }
+.occ-d { display: grid; gap: 6px; justify-items: center; font-size: .8125rem; color: var(--muted); }
+.occ-bar { position: relative; width: 100%; height: 92px; border-radius: 10px; background: var(--fill); overflow: hidden; }
+.occ-bar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 10px 10px 0 0; background: #8e8e93; }
+.occ-d.today .occ-bar i { background: var(--ink); }
+.occ-d b { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.occ-d.today span { color: var(--ink); font-weight: 650; }
+
+/* DOPYTY: zoznam rezervácií a detail vedľa seba */
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.split { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.pane-list { overflow: hidden; }
+.row-main { display: grid; gap: 5px; min-width: 0; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 13px 18px 14px; border: 0; background: transparent; text-align: left; transition: background-color .15s, transform .22s var(--ease); }
+.row[aria-current="true"] { background: var(--accent-soft); }
+@media (hover: hover) { .row:not([aria-current="true"]):hover { background: var(--fill); } }
+.row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.row-top b { font-weight: 600; font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-top time, .row-top span { flex: none; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row-mid { font-size: .9063rem; color: var(--muted); }
+.row.unread .row-top b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: .08em; }
+.pane-detail { position: sticky; top: calc(var(--note-h) + var(--bar-h) + 8px); max-height: calc(100dvh - var(--note-h) - var(--bar-h) - 90px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.d-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 4px; }
+.d-head h2 { font-size: 1.5rem; letter-spacing: -.026em; }
+.d-head p { margin-top: 3px; font-size: .9063rem; color: var(--muted); }
+.d-head .tags { margin-top: 10px; }
+.d-back { display: none; margin: -4px 0 0 -8px; }
+.d-body { display: grid; gap: 18px; padding: 14px 22px 22px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--bad-bg); color: #6f2313; font-size: .9375rem; }
+.alert .ic { margin-top: 1px; color: var(--bad); }
+.alert b { font-weight: 650; }
+.alert.info { background: var(--inv-bg); color: #163d7a; }
+.alert.info .ic { color: var(--inv); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+.facts dt { font-size: .8125rem; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+.facts dd { margin-top: 2px; font-weight: 550; }
+.facts dd small { display: block; font-size: .875rem; font-weight: 400; color: var(--muted); }
+.sub { font: 650 .8125rem/1.3 var(--text); color: var(--muted); letter-spacing: .01em; margin-bottom: 8px; }
+.msg { padding: 14px 16px; border-radius: 16px 16px 16px 5px; background: var(--fill); font-size: .9688rem; line-height: 1.5; }
+.msg cite { display: block; margin-top: 6px; font-style: normal; font-size: .8125rem; color: var(--muted); }
+.gbox { display: grid; gap: 6px; padding: 13px 15px 4px; border-radius: 14px; background: var(--fill); font-size: .9375rem; }
+.gbox b { font-weight: 650; }
+.gbox .link { justify-self: start; }
+.hist li { position: relative; display: grid; gap: 1px; padding: 0 0 14px 22px; font-size: .9375rem; }
+.hist li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.hist li::after { content: ""; position: absolute; left: 6.25px; top: 19px; bottom: 1px; width: 1.5px; background: var(--line); }
+.hist li:last-child { padding-bottom: 0; }
+.hist li:last-child::after { display: none; }
+.hist time { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hist details { margin-top: 4px; }
+.hist summary { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; color: var(--accent-deep); font-weight: 600; font-size: .875rem; cursor: pointer; }
+.hist pre { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); font: 400 .875rem/1.5 var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.d-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 22px 16px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); border-top: 1px solid var(--hair); border-radius: 0 0 20px 20px; }
+.d-actions .grow { flex: 1 1 auto; }
+
+/* STOLY: časová os jedného večera, riadky sú stoly a stĺpce polhodiny; pás rezervácie má farbu svojej kategórie */
+.cal { --dw: 56px; --lw: 96px; --rh: 46px; min-height: 300px; max-height: calc(100dvh - var(--note-h) - var(--bar-h) - 150px - var(--tabs-h)); overflow: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--card); box-shadow: var(--sh-1); }
+.cal-grid { position: relative; min-width: calc(var(--lw) + var(--n) * var(--dw)); }
+.cal-head { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: var(--lw) repeat(var(--n), minmax(var(--dw), 1fr)); background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--hair); }
+.cal-corner { position: sticky; left: 0; z-index: 2; background: var(--card); }
+.cal-day { display: grid; place-items: center; min-height: 42px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-day b { font: 650 .9063rem/1.1 var(--display); color: var(--ink); letter-spacing: -.01em; }
+.cal-day.half b { font-weight: 500; font-size: .75rem; color: var(--muted); letter-spacing: 0; }
+.cal-day.today b { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 13px; background: var(--accent-deep); color: #fff; font-weight: 650; font-size: .8125rem; }
+.cal-now { position: absolute; top: 0; bottom: 0; z-index: 2; width: 2px; margin-left: -1px; background: var(--ink); opacity: .5; pointer-events: none; }
+.cal-group { position: sticky; left: 0; z-index: 2; width: fit-content; padding: 13px 14px 5px; font: 650 .8125rem/1.3 var(--text); color: var(--muted); letter-spacing: .01em; }
+.cal-row { position: relative; display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); min-height: var(--rh); border-top: 1px solid var(--hair); }
+.cal-unit { position: sticky; left: 0; z-index: 3; display: grid; align-content: center; gap: 1px; padding: 0 14px; background: var(--card); box-shadow: 1px 0 0 var(--hair); }
+.cal-unit b { font-weight: 650; font-size: .9375rem; line-height: 1.15; white-space: nowrap; }
+.cal-unit small { font-size: .75rem; line-height: 1.2; color: var(--muted); white-space: nowrap; }
+.cal-track { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(var(--dw), 1fr)); }
+.cal-cell { border: 0; border-left: 1px solid rgba(0, 0, 0, .045); background: transparent; padding: 0; min-height: var(--rh); }
+.cal-cell.hr { border-left-color: rgba(0, 0, 0, .14); }
+@media (hover: hover) { .cal-cell:hover { background: var(--accent-soft); } }
+.cal-cell:focus-visible { outline-offset: -3px; }
+.cal-bar { position: absolute; z-index: 1; height: calc(var(--rh) - 12px); display: flex; align-items: center; gap: 5px; padding: 0 9px; border: 0; border-radius: 10px; background: var(--c-ok); color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-align: left; transition: transform .22s var(--ease), box-shadow .2s; }
+.cal-bar span { overflow: hidden; text-overflow: ellipsis; }
+.cal-bar.wait { background: var(--c-wait); color: var(--c-wait-ink); background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(58, 38, 0, .13) 7px 9px); }
+.cal-bar.inv { background: var(--c-inv); background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(0, 0, 0, .16) 7px 9px); }
+.cal-bar.bad { background: var(--c-bad); background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(0, 0, 0, .16) 7px 9px); }
+@media (hover: hover) { .cal-bar:hover { box-shadow: 0 0 0 2px var(--ink); } }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: .875rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 26px; height: 14px; border-radius: 5px; background: var(--c-ok); }
+.legend .l-wait { background: var(--c-wait); } .legend .l-inv { background: var(--c-inv); } .legend .l-bad { background: var(--c-bad); }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-range { min-width: 9.5em; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cal-sum { margin: -4px 0 12px; font-size: .9063rem; color: var(--muted); }
+.cal-note { max-width: 64em; margin-top: 8px; font-size: .875rem; color: var(--muted); }
+
+/* HOSTIA: kto dnes príde a stáli hostia s poznámkami */
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.sum { padding: 16px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--sh-1); }
+.sum span { display: block; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.sum b { display: block; margin-top: 6px; font: 650 1.75rem/1.05 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.sum small { display: block; margin-top: 3px; font-size: .875rem; color: var(--muted); }
+.gst { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.7fr) auto; gap: 6px 16px; align-items: center; padding: 12px 20px; }
+.gst > .btn, .gst > .chip { justify-self: end; }
+.gst-who { display: grid; gap: 2px; min-width: 0; border: 0; padding: 4px 0; background: none; text-align: left; border-radius: 10px; }
+.gst-who b { font-weight: 600; }
+.gst-who span, .gst-note { font-size: .9063rem; color: var(--muted); }
+.gst-note { display: grid; gap: 5px; justify-items: start; min-width: 0; }
+.more { padding: 14px 20px 18px; border-top: 1px solid var(--hair); font-size: .9375rem; color: var(--muted); }
+.foot-links { display: none; }
+
+/* ŠABLÓNY */
+.tpl { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.tpl-row { grid-template-columns: minmax(0, 1fr); }
+.tpl-edit { padding: 20px 22px 22px; display: grid; gap: 14px; }
+.vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipbtn { min-height: 34px; padding: 0 11px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font: 600 .8125rem/1 ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace; transition: transform .22s var(--ease), background-color .2s; }
+@media (pointer: coarse) { .chipbtn { min-height: 44px; padding: 0 14px; } }
+.field { display: grid; gap: 6px; }
+.field > span, .field > label, .lab { font-size: .875rem; font-weight: 600; color: var(--muted); letter-spacing: .002em; }
+.field input, .field select, .field textarea { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #8e8e93; border-radius: 12px; background: var(--card); font-size: 1rem; line-height: 1.45; transition: border-color .2s, box-shadow .2s; }
+.field textarea { resize: vertical; min-height: 84px; }
+.field select { -webkit-appearance: none; appearance: none; padding-right: 40px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath d='M1.4 1.4 7 6.6l5.6-5.2' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 7px; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 0, 0, .22); }
+.field [aria-invalid="true"] { border-color: var(--bad); border-width: 2px; }
+.err { font-size: .875rem; font-weight: 600; color: var(--bad); }
+.hint { font-size: .875rem; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* PANEL (odpoveď, nová rezervácia, poznámka k hosťovi): na počítači príde sprava, na telefóne zdola a dá sa ťahať */
+.sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(580px, 100vw); max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--card); color: var(--ink); box-shadow: var(--sh-3); border-radius: 26px 0 0 26px; overflow: hidden; --p: 0; }
+.sheet::backdrop { background: rgba(0, 0, 0, calc(var(--p, 1) * .36)); }
+.sheet-in { height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.grip { display: none; }
+.sh-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 18px 16px 12px 24px; background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.sh-head h2 { flex: 1; font-size: 1.375rem; letter-spacing: -.024em; }
+.sh-body { flex: 1; display: grid; gap: 14px; align-content: start; padding: 4px 24px 20px; }
+.sh-to { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-size: .9375rem; }
+.sh-to b { font-weight: 600; }
+.sh-to span { color: var(--muted); overflow-wrap: anywhere; }
+.sh-foot { position: sticky; bottom: 0; display: flex; gap: 8px; justify-content: flex-end; padding: 12px 24px max(16px, env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--hair); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--fill); }
+.stepper button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); font-size: 1.25rem; line-height: 1; transition: transform .22s var(--ease); }
+.stepper button:active { transform: scale(.92); transition-duration: .1s; }
+.stepper output { min-width: 2.2em; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .stepper button { width: 44px; height: 44px; } }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-weight: 550; }
+.sw input { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #aeaeb2; cursor: pointer; transition: background-color .25s; }
+.sw input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .3s var(--ease); }
+.sw input:checked { background: var(--ok); }
+.sw input:checked::after { transform: translateX(20px); }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--fill); text-align: left; font-weight: 600; transition: transform .22s var(--ease), background-color .2s; }
+.opt small { display: block; font-weight: 400; font-size: .875rem; color: var(--muted); }
+.opt:active { transform: scale(.98); transition-duration: .1s; }
+@media (hover: hover) { .opt:hover { background: var(--fill-2); } }
+
+/* oznam s možnosťou vrátiť krok */
+.toast { position: fixed; left: 50%; bottom: calc(20px + var(--tabs-h)); z-index: 80; display: flex; align-items: center; gap: 14px; max-width: min(560px, calc(100vw - 24px)); padding: 10px 10px 10px 18px; border-radius: 18px; background: rgba(0, 0, 0, .92); color: #fff; -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .45); font-size: .9375rem; font-weight: 500; translate: -50% 0; opacity: 0; pointer-events: none; }
+.toast.on { pointer-events: auto; }
+.toast button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 650; }
+@media (pointer: coarse) { .toast button { min-height: 44px; } }
+
+/* stredná šírka: bočný panel len s ikonami */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .app { grid-template-columns: 72px minmax(0, 1fr); }
+  .rail { padding-inline: 10px; align-items: center; }
+  .brand { padding: 0; } .brand div, .nav .lbl, .rail-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav, .rail-foot { width: 52px; }
+  .nav button, .rail-link { justify-content: center; padding: 0; }
+  .nav .badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px; font-size: .6875rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+}
+@media (max-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr); } .gst { grid-template-columns: minmax(0, 1fr) auto; } .gst-note { grid-column: 1 / -1; grid-row: 2; } }
+
+/* telefón: spodná lišta, detail rezervácie cez celú obrazovku, panely zdola */
+@media (max-width: 760px) {
+  :root { --tabs-h: calc(62px + env(safe-area-inset-bottom)); --bar-h: 60px; }
+  .app { display: block; }
+  .rail { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 40; height: auto; flex-direction: row; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-right: 0; background: rgba(236, 236, 239, .95); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 -1px 0 var(--hair); }
+  .brand, .rail-foot { display: none; }
+  .nav { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .nav-thumb { height: 50px; width: 25%; }
+  .nav button { flex-direction: column; justify-content: center; gap: 3px; min-height: 50px; padding: 0 2px; font-size: .6875rem; font-weight: 600; letter-spacing: .01em; text-align: center; }
+  .nav .lbl { flex: none; }
+  .nav .badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; font-size: .6875rem; }
+  .view { padding-bottom: calc(var(--tabs-h) + 32px); }
+  .search { display: none; }
+  .bar.has-search { flex-wrap: wrap; }
+  .bar.has-search .search { display: block; order: 3; flex: 1 0 100%; width: 100%; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .bar .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar .btn { width: 44px; padding: 0; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { padding: 14px 14px 16px; }
+  .tile-v { font-size: 1.875rem; }
+  .tools { flex-wrap: wrap; }
+  .split { display: block; }
+  .pane-detail { position: fixed; inset: var(--note-h) 0 var(--tabs-h) 0; z-index: 35; max-height: none; border-radius: 0; box-shadow: none; background: var(--bg); }
+  .split:not(.has-sel) .pane-detail { display: none; }
+  .d-back { display: inline-grid; }
+  .d-head { position: sticky; top: 0; z-index: 2; padding: 12px 16px 10px; background: rgba(245, 245, 247, .86); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
+  .d-head h2 { font-size: 1.25rem; }
+  .d-body { padding: 8px 16px 20px; }
+  .d-actions { bottom: 0; padding: 10px 16px 12px; border-radius: 0; background: rgba(245, 245, 247, .9); }
+  .d-actions .btn { flex: 1 1 auto; }
+  .facts { gap: 12px 16px; }
+  .sums { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sums .sum:first-child { grid-column: 1 / -1; }
+  .gst { padding: 12px 16px; }
+  .more { padding: 14px 16px 16px; }
+  .todo { padding: 12px 16px; }
+  .card-h { padding: 16px 16px 4px; }
+  .occ { padding: 12px 16px 18px; gap: 6px; }
+  .tpl { grid-template-columns: minmax(0, 1fr); }
+  .tpl-edit { padding: 16px; }
+  .cal { --dw: 46px; --lw: 78px; border-radius: 16px; max-height: calc(100dvh - var(--note-h) - var(--bar-h) - 76px - var(--tabs-h)); }
+  .cal-unit { padding: 0 10px; }
+  .cal-range { min-width: 0; flex: 1; }
+  .sheet { inset: auto 0 0 0; width: 100vw; height: auto; max-height: calc(100dvh - 28px); border-radius: 24px 24px 0 0; }
+  .sheet-in { max-height: calc(100dvh - 28px); }
+  .grip { display: grid; place-items: center; position: absolute; top: 0; left: 0; right: 0; z-index: 3; height: 26px; border: 0; background: transparent; cursor: grab; touch-action: none; }
+  .grip span { width: 38px; height: 5px; border-radius: 3px; background: #8e8e93; }
+  .sh-head { padding: 26px 12px 10px 18px; }
+  .sh-body { padding: 4px 18px 18px; }
+  .sh-foot { padding-inline: 18px; }
+  .sh-foot .btn { flex: 1; }
+}
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .15s !important; }
+  .btn:active, .nav button:active, .seg button:active, .row:active, .tile:active, .icon-btn:active, .opt:active, .chipbtn:active, .cal-bar:active, .rail-link:active, .stepper button:active { transform: none !important; opacity: .72; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bar, .rail, .d-actions, .d-head, .sh-head, .sh-foot, .cal-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .bar, .d-head { background: var(--bg); } .rail { background: var(--rail); } .d-actions, .sh-head, .sh-foot, .cal-head { background: var(--card); } .toast { background: #1d1d1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: #3b4540; --hair: rgba(0, 0, 0, .4); }
+  .card, .tile, .sum, .cal, .seg, .chip { outline: 1px solid var(--ink); }
+  .bar, .rail, .d-actions, .sh-head, .sh-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); }
+}
+</style>
+</head>
+<body>
+<p class="note" id="note" role="note"><span><strong>Ukážka aplikácie od <a href="../../index.html">ML&amp;T Marketing</a>.</strong> Nie je to systém podniku: hostia, rezervácie aj rozloženie stolov sú vymyslené, správy sa neodosielajú a všetko ostáva len vo vašom prehliadači.</span></p>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="3.4" rx="1.7" fill="#fff"/><path d="M7.5 11v7.5M16.5 11v7.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <div><b>Rezervácie</b><span>Dvanástka</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Časti aplikácie"></nav>
+    <div class="rail-foot">
+      <button class="rail-link" type="button" id="toTpl" title="Šablóny odpovedí"><span>Šablóny odpovedí</span></button>
+      <a class="rail-link" href="../recepcia/" title="Aplikácia pre kemp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 20 18.5H4z"/><path d="M12 12v6.5"/></svg><span>Aplikácia pre kemp</span></a>
+      <button class="rail-link" type="button" id="reset" title="Obnoviť ukážku"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400"/><path d="M4.500 4.500v4h4"/></svg><span>Obnoviť ukážku</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="bar" id="bar">
+      <div class="bar-title"><h1 id="title">Prehľad</h1><p id="subtitle"></p></div>
+      <label class="search"><span class="sr">Hľadať hosťa, stôl alebo kontakt</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" placeholder="Hľadať hosťa alebo stôl" autocomplete="off"></label>
+      <button class="btn" type="button" id="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg><span>Nová rezervácia</span></button>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetT">
+  <button class="grip" type="button" id="grip" aria-label="Zavrieť panel"><span aria-hidden="true"></span></button>
+  <div class="sheet-in" id="sheetIn"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/spring.js"></script>
+<script>
+(function () {
+'use strict';
+/* ====================================================================================================
+   Údaje. Overené sú len názov podniku, adresa, web a Instagram. Otváracie hodiny, stoly, zóny, hostia
+   aj rezervácie sú ukážkové. Ukážka beží na vzorovom piatku podvečer, nie podľa dnešného dátumu.
+   ==================================================================================================== */
+const KEY = 'mlt-dvanastka-v1';
+const TODAY = '2027-07-16', NOW = '2027-07-16T16:40';
+const DAY = 86400000;
+const OPEN = 16 * 60, CLOSE = 24 * 60, STEP = 30, DUR = 120, GROUP = 8;   // minúty od polnoci; rezervácia trvá predvolene 2 hodiny, skupina je od 8 osôb
+const SLOTS = []; for (let m = OPEN; m < CLOSE; m += STEP) SLOTS.push(m);
+const ZONES = {
+  bar: { name: 'Pri bare', sk: 'pri bare', en: 'by the bar', de: 'an der Bar' },
+  okna: { name: 'Pri oknách', sk: 'pri oknách', en: 'by the windows', de: 'am Fenster' },
+  zadna: { name: 'Zadná časť', sk: 'v zadnej časti', en: 'in the back area', de: 'im hinteren Bereich' }
+};
+const TABLES = [[1, 'bar', 2], [2, 'bar', 2], [3, 'bar', 4], [4, 'bar', 4], [5, 'okna', 2], [6, 'okna', 4], [7, 'okna', 4], [8, 'okna', 6], [9, 'zadna', 4], [10, 'zadna', 6], [11, 'zadna', 6], [12, 'zadna', 8]].map(a => ({ id: a[0], z: a[1], seats: a[2] }));
+const TABLE = {}; TABLES.forEach(t => { TABLE[t.id] = t; });
+/* miesta na sedenie: každý stôl zvlášť a spojenia susedných stolov pre skupiny */
+const SPOTS = TABLES.map(t => ({ key: String(t.id), tables: [t.id], z: t.z, seats: t.seats }))
+  .concat([[7, 8], [9, 10], [11, 12]].map(p => ({ key: p.join('+'), tables: p, z: TABLE[p[0]].z, seats: TABLE[p[0]].seats + TABLE[p[1]].seats })));
+const SPOT = {}; SPOTS.forEach(s => { SPOT[s.key] = s; });
+const SOURCES = { web: 'Web', ig: 'Instagram', telefon: 'Telefón' };
+
+/* ---------- dátumy, časy a slovenské tvary ---------- */
+const pad = n => String(n).padStart(2, '0');
+const D = s => { const p = s.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]); };
+const iso = t => { const d = new Date(t); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+const addDays = (s, n) => iso(D(s) + n * DAY);
+const MON = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
+const DOW = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'], DOW2 = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+const dd = s => +s.slice(8), mm = s => +s.slice(5, 7), yy = s => +s.slice(0, 4), dow = s => new Date(D(s)).getUTCDay();
+const NB = ' ';
+const fmtDay = s => dd(s) + '.' + NB + mm(s) + '.';
+const fmtLong = s => DOW[dow(s)] + ' ' + dd(s) + '.' + NB + MON[mm(s) - 1];
+const dayTxt = s => s === TODAY ? 'dnes' : s === addDays(TODAY, 1) ? 'zajtra' : s === addDays(TODAY, -1) ? 'včera' : DOW2[dow(s)] + NB + fmtDay(s);
+const toMin = t => +t.slice(0, 2) * 60 + (+t.slice(3, 5));
+const toTime = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const NOW_MIN = toMin(NOW.slice(11));
+const startOf = r => toMin(r.time), endOf = r => Math.min(CLOSE, toMin(r.time) + r.dur);
+const spanTxt = r => r.time + NB + '–' + NB + toTime(endOf(r));
+const whenTxt = r => dayTxt(r.date) + ' ' + r.time;
+const pl = (n, one, few, many) => n + NB + (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+const osobyTxt = n => pl(n, 'osoba', 'osoby', 'osôb');
+const miestaTxt = n => pl(n, 'miesto', 'miesta', 'miest');
+const hostiaTxt = n => pl(n, 'hosť', 'hostia', 'hostí');
+const tablesTxt = t => t.length > 1 ? 'Stoly ' + t.slice(0, -1).join(', ') + ' a ' + t[t.length - 1] : 'Stôl ' + t[0];
+const tablesLow = t => tablesTxt(t).replace(/^S/, 's');
+const seatsOf = t => t.reduce((s, id) => s + TABLE[id].seats, 0);
+const zoneOf = t => ZONES[TABLE[t[0]].z];
+const cap = s => s.replace(/^(<b>)?(.)/, (all, b, ch) => (b || '') + ch.toUpperCase());
+const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ago(t) {   // pred koľkými minútami, hodinami alebo dňami (voči vzorovému „teraz“)
+  const m = Math.round((Date.parse(NOW + ':00Z') - Date.parse(t + ':00Z')) / 60000);
+  if (m < 1) return 'práve teraz';
+  if (m < 60) return 'pred ' + m + NB + 'min';
+  if (m < 60 * 24) return 'pred ' + Math.round(m / 60) + NB + 'h';
+  const d = Math.round(m / 1440);
+  return d === 1 ? 'včera' : 'pred ' + d + NB + 'dňami';
+}
+function until(r) {   // o koľko má hosť prísť
+  const m = startOf(r) - NOW_MIN;
+  if (m <= 0) return 'mali prísť o ' + r.time;
+  return m < 60 ? 'o ' + m + NB + 'min' : 'o ' + Math.floor(m / 60) + NB + 'h' + (m % 60 ? ' ' + (m % 60) + NB + 'min' : '');
+}
+const stamp = t => fmtDay(t.slice(0, 10)) + ' ' + t.slice(11, 16);
+
+/* ---------- vzorové údaje: rezervácie okolo piatka 16. 7. 2027 a zopár stálych hostí ---------- */
+function seed() {
+  const res = []; let n = 100;
+  const add = o => {
+    const r = Object.assign({ id: 'R-' + (++n), status: 'potvrdene', source: 'web', lang: 'sk', country: 'SK', email: '', phone: '', dur: DUR, occasion: '', note: '', arrived: '', events: [] }, o);
+    const byStaff = r.source === 'telefon' && r.status === 'potvrdene';   // telefonické rezervácie zapisuje obsluha rovno ako potvrdené
+    r.events.unshift({ t: r.created, k: byStaff ? 'rucne' : 'prijate' });
+    if (r.status === 'potvrdene' && !byStaff) r.events.push({ t: r.okAt || r.created, k: 'potvrdene' });
+    if (r.arrived) r.events.push({ t: r.date + 'T' + r.arrived, k: 'prisli' });
+    delete r.okAt;
+    res.push(r); return r;
+  };
+  /* čakajú na odpoveď */
+  add({ status: 'caka', name: 'Jürgen Albrecht', country: 'DE', lang: 'de', email: 'j.albrecht@example.de', created: '2027-07-15T21:40', date: '2027-07-17', time: '20:00', people: 2, tables: [5],
+    note: 'Guten Abend, wir sind am Wochenende in Piešťany und würden am Samstag gern einen Tisch am Fenster reservieren. Vielen Dank!' });
+  add({ status: 'caka', name: 'Lukáš Brezina', source: 'ig', phone: '+421 900 555 048', created: '2027-07-16T11:15', date: '2027-07-17', time: '20:00', dur: 180, people: 12, tables: [11, 12], occasion: 'Rozlúčka s kolegom',
+    note: 'Ahojte, v sobotu by sme u vás chceli spraviť rozlúčku s kolegom, ktorý odchádza. Bude nás asi dvanásť. Dajú sa vzadu spojiť stoly? Ostali by sme dlhšie, asi do jedenástej.' });
+  add({ status: 'caka', name: 'Simona Krajčírová', email: 'simona.krajcirova@example.sk', phone: '+421 900 555 014', created: '2027-07-16T13:05', date: TODAY, time: '19:00', people: 4, tables: [6], occasion: 'Výročie',
+    note: 'Dobrý deň, chceli by sme stôl pri okne, oslavujeme výročie. Ak sa dá, prosíme pokojnejšie miesto. Ďakujeme.' });
+  add({ status: 'caka', name: 'Petra Součková', country: 'CZ', lang: 'cs', email: 'petra.souckova@example.com', created: '2027-07-16T14:20', date: TODAY, time: '19:30', people: 4, tables: [7],
+    note: 'Dobrý den, jsme v Piešťanech na víkend a rádi bychom dnes večer přišli ve čtyřech. Vybrala jsem stůl u okna, snad je ještě volný.' });
+  add({ status: 'caka', name: 'Marek Hudák', source: 'telefon', phone: '+421 900 555 031', created: '2027-07-16T15:50', date: TODAY, time: '20:00', people: 2, tables: [1],
+    note: 'Volal. Chce miesto pri bare ako minule, odpoveď poslať SMS.' });
+  add({ status: 'caka', fresh: true, name: 'Katarína Vargová', email: 'katarina.vargova@example.sk', created: '2027-07-16T16:10', date: '2027-07-18', time: '18:00', people: 5, tables: [8],
+    note: 'Dobrý deň, v nedeľu prídeme piati. Jedna kamarátka je na vozíku, dá sa k stolu dostať bez schodov?' });
+  /* dnes večer: potvrdené */
+  add({ name: 'Veronika Poláková', source: 'telefon', phone: '+421 900 555 062', created: '2027-07-15T18:20', date: TODAY, time: '16:00', people: 2, tables: [2], arrived: '16:05', note: 'Telefonická rezervácia.' });
+  add({ name: 'Andrej Bielik', email: 'andrej.bielik@example.sk', created: '2027-07-13T20:10', okAt: '2027-07-14T10:05', date: TODAY, time: '16:30', people: 5, tables: [11], arrived: '16:35' });
+  add({ name: 'Martin Oravec', source: 'telefon', phone: '+421 900 555 077', created: '2027-07-14T17:45', date: TODAY, time: '17:00', people: 2, tables: [1], note: 'Volal, príde po práci ako každý piatok.' });
+  add({ name: 'Sabine Reuter', country: 'DE', lang: 'de', email: 'sabine.reuter@example.de', created: '2027-07-12T10:12', okAt: '2027-07-12T15:30', date: TODAY, time: '17:30', people: 3, tables: [4],
+    note: 'Guten Tag, wir möchten am Freitag gegen halb sechs zu dritt kommen.' });
+  add({ name: 'Jana Mikulová', source: 'ig', created: '2027-07-15T19:30', okAt: '2027-07-15T20:10', date: TODAY, time: '18:00', people: 2, tables: [5], note: 'Ahojte, máte zajtra o šiestej voľný stôl pre dvoch?' });
+  add({ name: 'Tomáš Beneš', country: 'CZ', lang: 'cs', source: 'telefon', phone: '+420 700 555 019', created: '2027-07-14T12:30', date: TODAY, time: '18:30', people: 4, tables: [3], note: 'Telefonická rezervácia, prídu štyria.' });
+  add({ name: 'Róbert Gregor', email: 'robert.gregor@example.sk', created: '2027-07-15T09:05', okAt: '2027-07-15T16:20', date: TODAY, time: '18:30', people: 2, tables: [2] });
+  add({ name: 'Zuzana Kováčová', email: 'zuzana.kovacova@example.sk', created: '2027-07-11T16:40', okAt: '2027-07-11T18:00', date: TODAY, time: '19:00', people: 4, tables: [7], note: 'Dobrý deň, poprosím náš stôl pri okne, prídeme štyria.' });
+  add({ name: 'Lucia Ďurišová', email: 'lucia.durisova@example.sk', phone: '+421 900 555 083', created: '2027-07-08T14:02', okAt: '2027-07-08T17:15', date: TODAY, time: '19:00', dur: 180, people: 8, tables: [12], occasion: 'Narodeniny',
+    note: 'Dobrý deň, v piatok oslavujem narodeniny, bude nás osem. Poprosím veľký stôl vzadu.' });
+  add({ name: 'Michal Tureček', source: 'ig', phone: '+421 900 555 026', created: '2027-07-14T21:15', okAt: '2027-07-15T16:30', date: TODAY, time: '19:30', people: 6, tables: [11], note: 'Čaute, v piatok o pol ôsmej by sme prišli šiesti. Dá sa?' });
+  add({ name: 'Georg Aichinger', country: 'AT', lang: 'de', email: 'g.aichinger@example.com', created: '2027-07-13T11:48', okAt: '2027-07-13T16:40', date: TODAY, time: '20:00', people: 5, tables: [8],
+    note: 'Guten Tag, wir kommen am Freitagabend zu fünft und hätten gern wieder den Tisch am Fenster.' });
+  add({ name: 'Dušan Remeň', source: 'telefon', phone: '+421 900 555 039', created: '2027-07-12T19:05', date: TODAY, time: '20:00', people: 6, tables: [10], note: 'Volal, prídu šiesti, možno o jedného viac.' });
+  add({ name: 'Filip Zbořil', country: 'CZ', lang: 'cs', email: 'filip.zboril@example.com', created: '2027-07-15T08:22', okAt: '2027-07-15T16:25', date: TODAY, time: '20:30', people: 4, tables: [9] });
+  /* zajtra a pozajtra: redšie */
+  add({ name: 'Eva Baloghová', source: 'telefon', phone: '+421 900 555 054', created: '2027-07-15T17:10', date: '2027-07-17', time: '18:00', people: 2, tables: [5], note: 'Telefonická rezervácia.' });
+  add({ name: 'Monika Lehnert', country: 'DE', lang: 'de', email: 'monika.lehnert@example.de', created: '2027-07-09T09:30', okAt: '2027-07-09T16:10', date: '2027-07-17', time: '18:30', people: 6, tables: [8] });
+  add({ name: 'Roman Lacko', email: 'roman.lacko@example.sk', created: '2027-07-10T12:10', okAt: '2027-07-10T17:00', date: '2027-07-17', time: '19:00', people: 4, tables: [3] });
+  add({ name: 'Florian Moser', country: 'AT', lang: 'de', email: 'florian.moser@example.com', created: '2027-07-14T15:00', okAt: '2027-07-14T18:20', date: '2027-07-18', time: '17:00', people: 4, tables: [6] });
+  /* zamietnutá */
+  const no = add({ status: 'zamietnute', name: 'Pavel Dvořáček', country: 'CZ', lang: 'cs', email: 'pavel.dvoracek@example.com', created: '2027-07-15T14:02', date: TODAY, time: '20:00', people: 6, tables: [10],
+    note: 'Dobrý den, máte v pátek v osm večer stůl pro šest?' });
+  no.events.push({ t: '2027-07-15T16:15', k: 'zamietnute' });
+  /* stáli hostia a poznámky obsluhy */
+  const guests = [
+    { id: 'G-1', name: 'Martin Oravec', visits: 23, fav: 1, last: '2027-07-09', allergy: '', note: 'Chodí v piatok po práci, sedáva pri bare.' },
+    { id: 'G-2', name: 'Peter Šimko', visits: 18, fav: 9, last: '2027-07-11', allergy: '', note: 'Uprednostňuje pokojnejší stôl vzadu.' },
+    { id: 'G-3', name: 'Dušan Remeň', visits: 15, fav: 10, last: '2027-07-09', allergy: '', note: 'Chodí s partiou, zvykne ich prísť o jedného či dvoch viac.' },
+    { id: 'G-4', name: 'Zuzana Kováčová', visits: 12, fav: 7, last: '2027-07-10', allergy: '', note: 'Vždy chce stôl pri okne.' },
+    { id: 'G-5', name: 'Marek Hudák', visits: 9, fav: 1, last: '2027-07-02', allergy: '', note: 'Rezervuje telefonicky, odpoveď mu stačí poslať SMS.' },
+    { id: 'G-6', name: 'Eva Baloghová', visits: 7, fav: 5, last: '2027-07-10', allergy: 'lepok', note: 'Rada sedí pri okne.' },
+    { id: 'G-7', name: 'Lucia Ďurišová', visits: 6, fav: 12, last: '2027-06-26', allergy: 'orechy', note: 'Chodí s väčšou partiou, potrebuje veľký stôl vzadu.' },
+    { id: 'G-8', name: 'Georg Aichinger', visits: 4, fav: 8, last: '2027-07-06', allergy: '', note: 'Píše po nemecky, odpovedať nemeckou šablónou.' }
+  ];
+  return { res, guests, seq: n, tpl: {} };
+}
+
+/* ---------- uloženie v prehliadači ---------- */
+let DB;
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.res && s.res.length && s.guests) DB = s; } catch (e) { /* poškodené údaje: začne sa nanovo */ }
+  if (!DB) DB = seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* súkromný režim: ukážka funguje aj bez ukladania */ } }
+
+/* ---------- odvodené stavy ---------- */
+const byId = id => DB.res.find(r => r.id === id);
+const guestById = id => DB.guests.find(g => g.id === id);
+const guestOf = r => DB.guests.find(g => fold(g.name) === fold(r.name.trim()));
+const share = (a, b) => a.tables.some(t => b.tables.indexOf(t) > -1);
+const overlap = (a, b) => a.date === b.date && startOf(a) < endOf(b) && startOf(b) < endOf(a);
+const clashOf = r => DB.res.find(o => o !== r && o.status === 'potvrdene' && share(o, r) && overlap(o, r));
+const isGroup = r => r.people >= GROUP;
+const byTime = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : startOf(a) - startOf(b);
+const byCreated = (a, b) => a.created < b.created ? -1 : a.created > b.created ? 1 : 0;
+/* je miesto (stôl alebo spojené stoly) v danom čase voľné? blokujú len potvrdené rezervácie */
+function spotFree(spot, date, time, dur, except) {
+  const a = toMin(time), b = Math.min(CLOSE, a + dur);
+  return !DB.res.some(o => o !== except && o.status === 'potvrdene' && o.date === date && o.tables.some(t => spot.tables.indexOf(t) > -1) && startOf(o) < b && a < endOf(o));
+}
+/* miesta, kam sa zmestí daný počet osôb: spojené stoly až pre skupiny, ktoré sa k jednému stolu nezmestia */
+const fitSpots = people => SPOTS.filter(s => s.seats >= people && (s.tables.length === 1 || people > 6));
+const pendingOn = (spot, date, time, dur, except) => DB.res.some(o => o !== except && o.status === 'caka' && o.date === date && o.tables.some(t => spot.tables.indexOf(t) > -1) && startOf(o) < Math.min(CLOSE, toMin(time) + dur) && toMin(time) < endOf(o));
+/* čo ponúknuť namiesto: iný stôl v tom istom čase (najprv ten, o ktorý nežiada nikto iný), potom ten istý stôl v najbližšom voľnom čase */
+function altsFor(r) {
+  const key = r.tables.join('+'), z = TABLE[r.tables[0]].z, out = [];
+  fitSpots(r.people).filter(s => s.key !== key && spotFree(s, r.date, r.time, r.dur, r))
+    .map(s => ({ s, p: pendingOn(s, r.date, r.time, r.dur, r) }))
+    .sort((a, b) => a.p - b.p || (a.s.z !== z) - (b.s.z !== z) || a.s.seats - b.s.seats)
+    .forEach(x => out.push({ spot: x.s.key, time: r.time, pending: x.p }));
+  if (SPOT[key]) SLOTS.map(toTime).filter(t => t !== r.time && Math.abs(toMin(t) - toMin(r.time)) <= 120 && toMin(t) + 60 <= CLOSE && spotFree(SPOT[key], r.date, t, r.dur, r))
+    .sort((a, b) => Math.abs(toMin(a) - toMin(r.time)) - Math.abs(toMin(b) - toMin(r.time)) || toMin(a) - toMin(b)).slice(0, 3)
+    .forEach(t => out.push({ spot: key, time: t, pending: false }));
+  return out;
+}
+const altTxt = a => tablesLow(SPOT[a.spot].tables) + ', ' + a.time;
+/* jeden večer v číslach: potvrdené rezervácie, koľko stolov je kedy obsadených a kedy je najplnšie */
+function dayStats(day) {
+  const conf = DB.res.filter(r => r.status === 'potvrdene' && r.date === day);
+  const occAt = m => TABLES.filter(t => conf.some(r => r.tables.indexOf(t.id) > -1 && startOf(r) <= m && m < endOf(r))).length;
+  let peak = SLOTS[0], max = 0;
+  SLOTS.forEach(m => { const n = occAt(m); if (n > max) { max = n; peak = m; } });
+  return { conf, occAt, peak, max, people: conf.reduce((s, r) => s + r.people, 0) };
+}
+const counts = () => ({
+  wait: DB.res.filter(r => r.status === 'caka').length,
+  groups: DB.res.filter(r => isGroup(r) && r.status !== 'zamietnute' && r.date >= TODAY).length
+});
+/* kategória rezervácie: podľa nej je zoznam rozdelený do skupín a riadok dostane farebnú ikonu */
+const CATS = { caka: ['wait', 'clock', 'Čakajú na odpoveď'], potvrdene: ['ok', 'check', 'Potvrdené'], zamietnute: ['off', 'x', 'Zamietnuté'] };
+const CAT_ORDER = { caka: 0, potvrdene: 1, zamietnute: 2 };
+const SRC_IC = { web: 'globe', ig: 'ig', telefon: 'phone' };
+/* čakajúca rezervácia má ikonu podľa toho, čo na nej treba riešiť: obsadený stôl (červená), skupina (modrá), inak žltá */
+const tone = r => r.status !== 'caka' ? CATS[r.status] : clashOf(r) ? ['bad', 'warn'] : isGroup(r) ? ['inv', 'people'] : CATS.caka;
+function catIcon(r) { const c = tone(r); return '<span class="cat ' + c[0] + '" aria-hidden="true">' + ic(c[1]) + '</span>'; }
+const chip = (cls, icon, text) => '<span class="chip ' + cls + '">' + ic(icon, 's') + esc(text) + '</span>';
+/* štítky: mode 'row' = riadok zoznamu (stav už ukazuje ikona a nadpis skupiny), 'full' = detail aj so stavom */
+function tagsOf(r, mode) {
+  let h = '';
+  if (mode === 'full') h += r.status === 'caka' ? chip('wait', 'clock', 'Čaká na odpoveď') : r.status === 'potvrdene' ? chip('ok', 'check', 'Potvrdené') : chip('off', 'x', 'Zamietnuté');
+  if (r.status === 'caka' && clashOf(r)) h += chip('bad', 'warn', 'Stôl je obsadený');
+  if (isGroup(r)) h += chip('inv', 'people', 'Skupina');
+  if (r.status === 'potvrdene' && r.arrived) h += chip('ok', 'in', 'Prišli ' + r.arrived);
+  if (guestOf(r)) h += chip('', 'star', 'Stály hosť');
+  return h + chip('plain', SRC_IC[r.source], SOURCES[r.source]);
+}
+
+/* ---------- ikony (kreslené, nie znaky z písma) ---------- */
+const IC = {
+  home: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  inbox: '<path d="M4 13.5 6.2 6.4A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.900 1.400L20 13.500V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13.5h4.5a3.5 3.5 0 0 0 7 0H20"/>',
+  table: '<rect x="3" y="6.5" width="18" height="3.500" rx="1.500"/><path d="M6.5 10v9M17.5 10v9M6.5 15h11"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.300"/><path d="M17 14.3a4.5 4.5 0 0 1 3.5 4.400"/>',
+  tpl: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.500"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  warn: '<path d="M12 4.5 21 19.5H3z"/><path d="M12 10.5v4M12 17v.010"/>',
+  star: '<path d="m12 4.2 2.400 4.900 5.400.800-3.900 3.800.900 5.400L12 16.500l-4.800 2.600.900-5.400-3.900-3.800 5.400-.800z"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.500 2H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  swap: '<path d="M6 8h12l-3-3M18 16H6l3 3"/>',
+  edit: '<path d="M5 19h3.5L19 8.5 15.5 5 5 15.5z"/><path d="m13.5 7 3.5 3.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.600 2.400 3.900 5.200 3.900 8.500S14.600 18.100 12 20.500c-2.600-2.400-3.900-5.200-3.900-8.500S9.400 5.900 12 3.500z"/>',
+  ig: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.600"/><path d="M16.800 7.200v.010"/>',
+  phone: '<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.500v3a1.500 1.500 0 0 1-1.500 1.500A14.500 14.500 0 0 1 5 5.500 1.500 1.500 0 0 1 6.500 4z"/>',
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  fwd: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  send: '<path d="M4 12 20 4.5 14.5 20l-3-6.500z"/><path d="m11.5 13.5 3.5-3.5"/>',
+  in: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.500M5 19.500h14"/>'
+};
+function ic(n, size) { return '<svg class="ic' + (size ? ' ic-' + size : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; }
+
+/* ====================================================================================================
+   Šablóny odpovedí (slovensky, anglicky, nemecky). Texty sú návrh, dajú sa upraviť v časti Šablóny.
+   Podpis obsahuje len overené údaje: názov a adresu podniku.
+   ==================================================================================================== */
+const SIGN = 'Dvanástka, Teplická 72, Piešťany';
+const TPL = {
+  potvrdenie: { name: 'Potvrdenie rezervácie',
+    sk: { s: 'Potvrdenie rezervácie – Dvanástka, {datum} o {cas}', b: 'Dobrý deň, {meno},\n\nďakujeme za Vašu rezerváciu, radi ju potvrdzujeme:\n\nKedy: {datum} o {cas}\nPre koľkých: {osoby}\nMiesto: {stol}\n\n{poznamka}\n\nAk by sa Vám niečo zmenilo, dajte nám, prosím, vedieť odpoveďou na túto správu.\n\nTešíme sa na Vás.\n' + SIGN },
+    en: { s: 'Booking confirmation – Dvanástka, {datum} at {cas}', b: 'Hello {meno},\n\nthank you for your booking. We are happy to confirm it:\n\nWhen: {datum} at {cas}\nParty: {osoby}\nWhere: {stol}\n\n{poznamka}\n\nIf your plans change, please let us know by replying to this message.\n\nWe look forward to seeing you.\n' + SIGN },
+    de: { s: 'Reservierungsbestätigung – Dvanástka, {datum} um {cas}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Reservierung. Wir bestätigen sie gern:\n\nWann: {datum} um {cas}\nFür: {osoby}\nWo: {stol}\n\n{poznamka}\n\nFalls sich etwas ändert, geben Sie uns bitte kurz Bescheid, indem Sie auf diese Nachricht antworten.\n\nWir freuen uns auf Ihren Besuch.\n' + SIGN } },
+  ina: { name: 'Iný stôl alebo čas',
+    sk: { s: 'Vaša rezervácia – Dvanástka, {datum}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. V čase, o ktorý ste žiadali, Vám tento stôl, žiaľ, nevieme dať. Vieme Vám ponúknuť:\n\nKedy: {datum} o {cas}\nPre koľkých: {osoby}\nMiesto: {stol}\n\n{poznamka}\n\nAk Vám to vyhovuje, stačí odpovedať na túto správu a rezerváciu potvrdíme.\n\nS pozdravom\n' + SIGN },
+    en: { s: 'Your booking – Dvanástka, {datum}', b: 'Hello {meno},\n\nthank you for your request. Unfortunately we cannot give you this table at the time you asked for. We can offer you:\n\nWhen: {datum} at {cas}\nParty: {osoby}\nWhere: {stol}\n\n{poznamka}\n\nIf this suits you, simply reply to this message and we will confirm the booking.\n\nKind regards\n' + SIGN },
+    de: { s: 'Ihre Reservierung – Dvanástka, {datum}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Zur gewünschten Zeit können wir Ihnen diesen Tisch leider nicht geben. Wir können Ihnen anbieten:\n\nWann: {datum} um {cas}\nFür: {osoby}\nWo: {stol}\n\n{poznamka}\n\nWenn Ihnen das passt, antworten Sie einfach auf diese Nachricht und wir bestätigen die Reservierung.\n\nMit freundlichen Grüßen\n' + SIGN } },
+  zamietnutie: { name: 'Zamietnutie – plno',
+    sk: { s: 'Vaša rezervácia – Dvanástka, {datum}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Na termín {datum} o {cas} už, žiaľ, nemáme voľný stôl ({osoby}).\n\n{poznamka}\n\nBudeme radi, ak sa nám ozvete s iným dňom alebo časom.\n\nS pozdravom\n' + SIGN },
+    en: { s: 'Your booking – Dvanástka, {datum}', b: 'Hello {meno},\n\nthank you for your request. Unfortunately we have no table available on {datum} at {cas} ({osoby}).\n\n{poznamka}\n\nWe would be glad to see you on another day or at another time.\n\nKind regards\n' + SIGN },
+    de: { s: 'Ihre Reservierung – Dvanástka, {datum}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Am {datum} um {cas} haben wir leider keinen Tisch mehr frei ({osoby}).\n\n{poznamka}\n\nWir würden uns freuen, Sie an einem anderen Tag oder zu einer anderen Zeit begrüßen zu dürfen.\n\nMit freundlichen Grüßen\n' + SIGN } },
+  pripomienka: { name: 'Pripomienka v deň rezervácie',
+    sk: { s: 'Pripomienka rezervácie – Dvanástka, dnes o {cas}', b: 'Dobrý deň, {meno},\n\npripomíname Vašu dnešnú rezerváciu:\n\nKedy: {datum} o {cas}\nPre koľkých: {osoby}\nMiesto: {stol}\n\n{poznamka}\n\nAk neprídete alebo Vás bude menej či viac, dajte nám, prosím, vedieť odpoveďou na túto správu.\n\nTešíme sa na Vás.\n' + SIGN },
+    en: { s: 'Booking reminder – Dvanástka, today at {cas}', b: 'Hello {meno},\n\nthis is a reminder of your booking for today:\n\nWhen: {datum} at {cas}\nParty: {osoby}\nWhere: {stol}\n\n{poznamka}\n\nIf you cannot come or the size of your party changes, please let us know by replying to this message.\n\nWe look forward to seeing you.\n' + SIGN },
+    de: { s: 'Erinnerung an Ihre Reservierung – Dvanástka, heute um {cas}', b: 'Guten Tag {meno},\n\nwir erinnern Sie an Ihre heutige Reservierung:\n\nWann: {datum} um {cas}\nFür: {osoby}\nWo: {stol}\n\n{poznamka}\n\nFalls Sie nicht kommen können oder sich die Personenzahl ändert, geben Sie uns bitte kurz Bescheid, indem Sie auf diese Nachricht antworten.\n\nWir freuen uns auf Ihren Besuch.\n' + SIGN } }
+};
+const VARS = [['{meno}', 'meno hosťa'], ['{datum}', 'deň rezervácie'], ['{cas}', 'čas príchodu'], ['{osoby}', 'počet osôb'], ['{stol}', 'stôl a zóna'], ['{poznamka}', 'vaša poznámka']];
+const LANGS = { sk: 'Slovensky', en: 'English', de: 'Deutsch' };
+const mailLang = r => r.lang === 'de' ? 'de' : r.lang === 'en' ? 'en' : 'sk';   // český hosť dostane slovenský text
+const tplText = (k, l) => (DB.tpl[k] && DB.tpl[k][l]) || TPL[k][l];
+const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DOW_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], DOW_DE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const L10N = {
+  sk: { day: s => DOW[dow(s)] + ' ' + dd(s) + '. ' + MON[mm(s) - 1] + ' ' + yy(s), time: t => t, people: n => osobyTxt(n).replace(/ /g, ' '),
+    table: t => tablesLow(t) + ' (' + zoneOf(t).sk + ')' },
+  en: { day: s => DOW_EN[dow(s)] + ', ' + dd(s) + ' ' + MON_EN[mm(s) - 1] + ' ' + yy(s), time: t => t, people: n => n + (n === 1 ? ' guest' : ' guests'),
+    table: t => (t.length > 1 ? 'tables ' + t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1] : 'table ' + t[0]) + ' (' + zoneOf(t).en + ')' },
+  de: { day: s => DOW_DE[dow(s)] + ', ' + dd(s) + '. ' + MON_DE[mm(s) - 1] + ' ' + yy(s), time: t => t + ' Uhr', people: n => n + (n === 1 ? ' Person' : ' Personen'),
+    table: t => (t.length > 1 ? 'Tische ' + t.slice(0, -1).join(', ') + ' und ' + t[t.length - 1] : 'Tisch ' + t[0]) + ' (' + zoneOf(t).de + ')' }
+};
+/* doplní údaje rezervácie do textu; o.alt = ponúkaný iný stôl alebo čas, o.note = poznámka obsluhy */
+function fillTpl(text, r, lang, o) {
+  o = o || {};
+  const L = L10N[lang], tables = o.alt ? SPOT[o.alt.spot].tables : r.tables, time = o.alt ? o.alt.time : r.time;
+  const map = { meno: r.name, datum: L.day(r.date), cas: L.time(time), osoby: L.people(r.people), stol: L.table(tables), poznamka: (o.note || '').trim() };
+  return text.replace(/\{(\w+)\}/g, (all, k) => k in map ? map[k] : all).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ====================================================================================================
+   Rozhranie
+   ==================================================================================================== */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const VIEWS = [['prehlad', 'Prehľad', 'home'], ['dopyty', 'Dopyty', 'inbox'], ['stoly', 'Stoly', 'table'], ['hostia', 'Hostia', 'people'], ['sablony', 'Šablóny odpovedí', 'tpl', 1]];   // štvrtý údaj = nie je v hlavnom menu
+const SUB = { prehlad: 'Dnes je ' + fmtLong(TODAY) + ', ' + NOW.slice(11), dopyty: 'Web, Instagram aj telefón na jednom mieste', stoly: 'Potvrdené rezervácie sa zapíšu samy', hostia: 'Kto dnes príde a čo o ňom treba vedieť', sablony: 'Odpovede hosťom v troch jazykoch' };
+const ui = { view: 'prehlad', sel: null, filter: 'caka', q: '', day: TODAY, zone: 'all', gTab: 'dnes', tpl: 'potvrdenie', tplLang: 'sk' };
+const TITLE = document.title;
+const view = $('#view'), nav = $('#nav'), note = $('#note'), bar = $('#bar');
+const PHONE = window.matchMedia('(max-width: 760px)'), RM = () => Spring.reduced();
+document.addEventListener('touchstart', function () {}, { passive: true });   // iOS ukáže stlačenie (:active) až s týmto
+
+/* výška pásu ukážky → CSS (lepivé prvky pod ním), tieň lišty až pri posune */
+function measure() { document.documentElement.style.setProperty('--note-h', note.offsetHeight + 'px'); }
+window.addEventListener('resize', measure); measure();
+if (window.ResizeObserver) new ResizeObserver(measure).observe(note);
+window.addEventListener('scroll', () => bar.classList.toggle('is-scrolled', window.scrollY > 4), { passive: true });
+
+/* navigácia: biely „palec“ pod aktívnou položkou ide pružinou z miesta, kde práve je */
+nav.innerHTML = '<span class="nav-thumb" aria-hidden="true"></span>' + VIEWS.filter(v => !v[3]).map(v => '<button type="button" data-view="' + v[0] + '">' + ic(v[2]) + '<span class="lbl">' + v[1] + '</span>' + (v[0] === 'dopyty' ? '<span class="badge" data-badge="dopyty" data-n="0" aria-hidden="true"></span><span class="sr" id="badgeSr"></span>' : '') + '</button>').join('');
+nav.classList.add('has-thumb');
+$('#toTpl').insertAdjacentHTML('afterbegin', ic('tpl')); $('#toTpl').addEventListener('click', () => go('sablony'));
+const thumb = $('.nav-thumb', nav), tx = new Spring(0, { response: 0.32, damping: 1, eps: 0.2 }), ty = new Spring(0, { response: 0.32, damping: 1, eps: 0.2 });
+function paintThumb() { thumb.style.transform = 'translate(' + tx.x.toFixed(1) + 'px,' + ty.x.toFixed(1) + 'px)'; }
+tx.onUpdate = ty.onUpdate = paintThumb;
+function placeThumb(animate) {
+  const b = $('button[aria-current="page"]', nav); if (!b) return;
+  thumb.style.width = b.offsetWidth + 'px'; thumb.style.height = b.offsetHeight + 'px';
+  if (animate && !RM()) { tx.to(b.offsetLeft); ty.to(b.offsetTop); } else { tx.set(b.offsetLeft); ty.set(b.offsetTop); }
+}
+window.addEventListener('resize', () => placeThumb(false));
+nav.addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
+
+/* smerovanie cez #časť/rezervácia: tlačidlo Späť v prehliadači a na telefóne funguje prirodzene */
+function parseHash() {
+  const p = location.hash.replace(/^#/, '').split('/');
+  ui.view = VIEWS.some(v => v[0] === p[0]) ? p[0] : 'prehlad';
+  ui.sel = p[1] && byId(p[1]) ? p[1] : null;
+}
+function go(v, id, replace) {
+  const h = '#' + v + (id ? '/' + id : '');
+  if (h === location.hash) { render(); return; }
+  history[replace ? 'replaceState' : 'pushState'](null, '', h);
+  parseHash(); render(true);
+}
+window.addEventListener('popstate', () => { if (sheet.open && !(history.state && history.state.sheet)) closeSheet(true); parseHash(); render(true); });
+
+/* segmentový prepínač s palcom */
+function seg(name, items, value, label) {
+  return '<div class="seg" role="group" aria-label="' + esc(label) + '" data-seg="' + name + '">' + items.map(i => '<button type="button" data-v="' + i[0] + '" aria-pressed="' + (i[0] === value) + '">' + (i[3] ? '<span class="dot ' + i[3] + '" aria-hidden="true"></span>' : '') + esc(i[1]) + (i[2] != null ? ' <i>' + i[2] + '</i>' : '') + '</button>').join('') + '</div>';
+}
+const segPos = {};
+function dressSegs(root) {
+  $$('.seg', root).forEach(s => {
+    const on = $('button[aria-pressed="true"]', s); if (!on) return;
+    const th = document.createElement('span'); th.className = 'seg-thumb'; th.setAttribute('aria-hidden', 'true');
+    s.insertBefore(th, s.firstChild); s.classList.add('has-thumb');
+    const name = s.dataset.seg, from = segPos[name], sp = new Spring(from == null ? on.offsetLeft : from.x, { response: 0.3, damping: 1, eps: 0.2 }), sw = new Spring(from == null ? on.offsetWidth : from.w, { response: 0.3, damping: 1, eps: 0.2 });
+    const paint = () => { th.style.transform = 'translateX(' + sp.x.toFixed(1) + 'px)'; th.style.width = sw.x.toFixed(1) + 'px'; };
+    sp.onUpdate = sw.onUpdate = paint; paint();
+    if (from != null && !RM()) { sp.to(on.offsetLeft); sw.to(on.offsetWidth); } else { sp.set(on.offsetLeft); sw.set(on.offsetWidth); }
+    segPos[name] = { x: on.offsetLeft, w: on.offsetWidth };
+  });
+}
+/* prepínač v paneli (jazyk odpovede, dĺžka rezervácie): palec sa posunie bez prekreslenia panela */
+function pickSeg(b) {
+  $$('button', b.parentNode).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const th = $('.seg-thumb', b.parentNode);
+  if (th) { th.style.transition = RM() ? 'none' : 'transform .3s var(--ease), width .3s var(--ease)'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; th.style.width = b.offsetWidth + 'px'; }
+  segPos[b.parentNode.dataset.seg] = { x: b.offsetLeft, w: b.offsetWidth };
+}
+
+/* ---------- PREHĽAD: dnešný večer ---------- */
+function vPrehlad() {
+  const c = counts(), S = dayStats(TODAY), waiting = DB.res.filter(r => r.status === 'caka').sort(byCreated), oldest = waiting[0];
+  const coming = S.conf.filter(r => !r.arrived).sort(byTime), free = TABLES.length - S.max;
+  const gWait = DB.res.filter(r => isGroup(r) && r.status === 'caka' && r.date >= TODAY).length;
+  const bits = [];
+  if (c.wait) bits.push('<b>' + pl(c.wait, 'rezervácia čaká', 'rezervácie čakajú', 'rezervácií čaká') + '</b> na odpoveď');
+  if (S.people) bits.push('dnes večer ' + (S.people >= 2 && S.people <= 4 ? 'prídu' : 'príde') + ' <b>' + hostiaTxt(S.people) + '</b>');
+  if (S.max) bits.push('v špičke o ' + toTime(S.peak) + ' ' + (free === 0 ? 'je <b>plno</b>' : free === 1 ? 'je voľný <b>1' + NB + 'stôl</b>' : free <= 4 ? 'sú voľné <b>' + free + NB + 'stoly</b>' : 'je voľných <b>' + free + NB + 'stolov</b>'));
+  let h = '<p class="lead">' + (bits.length ? cap(bits.join(', ')) + '.' : 'Na dnešný večer zatiaľ nie je žiadna rezervácia a nič nečaká na odpoveď.') + '</p>';
+  h += '<div class="cols"><div class="stack">';
+  h += '<section class="card"><div class="card-h"><h2>Treba vybaviť</h2>' + (waiting.length ? '<button class="link" type="button" data-go="dopyty" data-filter="caka">Všetky dopyty</button>' : '') + '</div>';
+  h += waiting.length ? '<ul class="list">' + waiting.slice(0, 6).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + whenTxt(r) + ' · ' + osobyTxt(r.people) + ' · ' + tablesLow(r.tables) + ' · ' + ago(r.created) + '</span><span class="tags">' + tagsOf(r, 'row') + '</span></button>' +
+    '<button class="btn btn-tint btn-sm" type="button" data-act="' + (clashOf(r) ? 'ina' : 'potvrdit') + '" data-id="' + r.id + '">' + (clashOf(r) ? 'Ponúknuť iné' : 'Potvrdiť') + '</button></li>').join('') + '</ul>' : '<p class="empty"><b>Hotovo</b>Všetky rezervácie majú odpoveď.</p>';
+  h += '</section></div><div class="stack">';
+  h += '<section class="card"><div class="card-h"><h2>Najbližšie príchody</h2>' + (S.conf.length ? '<button class="link" type="button" data-go="hostia" data-filter="dnes">Všetci hostia</button>' : '') + '</div>';
+  h += coming.length ? '<ul class="list">' + coming.slice(0, 5).map(r => { const g = guestOf(r); return '<li class="todo"><span class="cat sm ink" aria-hidden="true">' + ic('in') + '</span><button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + r.time + ' · ' + until(r) + ' · ' + osobyTxt(r.people) + ' · ' + tablesLow(r.tables) + '</span>' +
+    (g ? '<span>Stály hosť' + (g.allergy ? ' · alergia: ' + esc(g.allergy) : '') + '</span>' : '') + '</button><button class="btn btn-soft btn-sm" type="button" data-act="prisli" data-id="' + r.id + '">Prišli</button></li>'; }).join('') + '</ul>'
+    : '<p class="empty">' + (S.conf.length ? 'Všetci dnešní hostia už prišli.' : 'Na dnes nie je potvrdená žiadna rezervácia.') + '</p>';
+  h += '</section>';
+  const hours = []; for (let m = OPEN; m < CLOSE; m += 60) hours.push([m, Math.max(S.occAt(m), S.occAt(m + STEP))]);
+  h += '</div></div>';
+  h += '<p class="foot-links"><a class="btn btn-soft btn-sm" href="../recepcia/">' + ic('home') + 'Aplikácia pre kemp</a><button class="btn btn-soft btn-sm" type="button" data-go="sablony" data-filter="">' + ic('tpl') + 'Šablóny odpovedí</button><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
+  return h;
+}
+
+/* ---------- DOPYTY: rezervácie stolov z webu, Instagramu a telefónu ---------- */
+const FILTERS = [['caka', 'Čakajú', 'wait'], ['skupiny', 'Skupiny 8+', 'inv'], ['potvrdene', 'Potvrdené', 'ok'], ['zamietnute', 'Zamietnuté', 'off'], ['vsetky', 'Všetky', '']];
+const hay = r => fold(r.name + ' ' + tablesTxt(r.tables) + ' ' + zoneOf(r.tables).name + ' ' + r.email + ' ' + r.phone + ' ' + r.id + ' ' + SOURCES[r.source]);
+function listOf() {
+  const q = fold(ui.q.trim());
+  return DB.res.filter(r => {
+    if (ui.filter === 'caka' && r.status !== 'caka') return false;
+    if (ui.filter === 'skupiny' && (!isGroup(r) || r.status === 'zamietnute')) return false;
+    if (ui.filter === 'potvrdene' && r.status !== 'potvrdene') return false;
+    if (ui.filter === 'zamietnute' && r.status !== 'zamietnute') return false;
+    if (ui.filter === 'vsetky' && !q && r.status === 'potvrdene' && r.date < TODAY) return false;   // minulé večery nezavadzajú, hľadanie ich nájde
+    return !q || hay(r).indexOf(q) > -1;
+  }).sort((a, b) => CAT_ORDER[a.status] - CAT_ORDER[b.status] || (a.status === 'caka' ? byCreated(a, b) : a.status === 'potvrdene' ? byTime(a, b) : byCreated(b, a)));
+}
+function vDopyty() {
+  const c = counts(), list = listOf();
+  if (!PHONE.matches && (!ui.sel || !list.some(r => r.id === ui.sel)) && list.length && !ui.keepSel) ui.sel = list[0].id;
+  const sel = ui.sel && byId(ui.sel);
+  let h = '<div class="tools"><div class="scroll-x">' + seg('filter', FILTERS.map(f => [f[0], f[1], f[0] === 'caka' ? c.wait : f[0] === 'skupiny' ? c.groups : null, f[2]]), ui.filter, 'Filter rezervácií') + '</div></div>';
+  h += '<div class="split' + (sel ? ' has-sel' : '') + '"><section class="card pane-list" aria-label="Zoznam rezervácií">';
+  let rows = '', last = '';
+  list.forEach(r => {   // skupiny podľa stavu: nadpis s farebnou bodkou a počtom, pod ním riadky s ikonou
+    const k = r.status;
+    if (k !== last) { rows += (last ? '</ul>' : '') + '<h2 class="sect"><span class="dot ' + CATS[k][0] + '" aria-hidden="true"></span>' + CATS[k][2] + '<i>' + list.filter(x => x.status === k).length + '</i></h2><ul class="list">'; last = k; }
+    rows += '<li><button class="row' + (r.fresh ? ' unread' : '') + '" type="button" data-sel="' + r.id + '" aria-current="' + (r.id === ui.sel) + '">' + catIcon(r) + '<span class="row-main"><span class="row-top"><b>' + esc(r.name) + '</b><span>' + (r.status === 'caka' ? ago(r.created) : zoneOf(r.tables).name) + '</span></span>' +
+      '<span class="row-mid">' + whenTxt(r) + ' · ' + osobyTxt(r.people) + ' · ' + tablesLow(r.tables) + '<span class="sr">, ' + CATS[k][2].toLowerCase() + '</span></span><span class="tags">' + tagsOf(r, 'row') + '</span></span></button></li>';
+  });
+  h += list.length ? rows + '</ul>'
+    : '<p class="empty"><b>Nič tu nie je</b>' + (ui.q ? 'Hľadaniu „' + esc(ui.q) + '“ nič nezodpovedá.' : 'V tomto filtri nie je žiadna rezervácia.') + '</p>';
+  h += '</section><section class="card pane-detail" id="detail" aria-label="Detail rezervácie">' + (sel ? detail(sel) : '<p class="empty"><b>Vyberte rezerváciu</b>Detail sa ukáže tu.</p>') + '</section></div>';
+  return h;
+}
+function detail(r) {
+  const clash = r.status === 'caka' && clashOf(r), g = guestOf(r), z = zoneOf(r.tables), many = r.tables.length > 1;
+  let h = '<header class="d-head"><button class="icon-btn d-back" type="button" data-back aria-label="Späť na zoznam">' + ic('back') + '</button><div><h2 tabindex="-1" id="dTitle">' + esc(r.name) + '</h2><p>' + esc(r.id) + (r.country && r.country !== 'SK' ? ' · ' + esc(r.country) : '') + ' · prijaté ' + stamp(r.created) + '</p><div class="tags">' + tagsOf(r, 'full') + '</div></div></header><div class="d-body">';
+  if (clash) {
+    const alts = altsFor(r), a1 = alts.find(a => a.time === r.time), a2 = alts.find(a => a.time !== r.time);
+    let offer = ' V tomto čase nie je voľný žiadny vhodný stôl.';
+    if (a1) { const s = SPOT[a1.spot]; offer = (s.tables.length > 1 ? ' Voľné sú ' : ' Voľný je ') + tablesLow(s.tables) + ' ' + ZONES[s.z].sk + ' (' + miestaTxt(s.seats) + ')' + (a2 ? ', alebo ' + tablesLow(r.tables) + ' o ' + a2.time : '') + '.'; }
+    else if (a2) offer = ' ' + tablesTxt(r.tables) + (many ? ' sú voľné o ' : ' je voľný o ') + a2.time + '.';
+    h += '<p class="alert">' + ic('warn') + '<span><b>' + tablesTxt(r.tables) + (many ? ' sú ' : ' je ') + dayTxt(r.date) + ' o ' + r.time + (many ? ' obsadené.' : ' obsadený.') + '</b> ' + esc(clash.name) + ', ' + spanTxt(clash) + '.' + offer + '</span></p>';
+  }
+  if (r.status === 'caka' && isGroup(r)) h += '<p class="alert info">' + ic('people') + '<span><b>Skupina, ' + osobyTxt(r.people) + '.</b> ' + (many ? 'Treba spojiť ' + tablesLow(r.tables) + ' ' + z.sk + ', spolu ' + miestaTxt(seatsOf(r.tables)) + '.' : tablesTxt(r.tables) + ' má ' + miestaTxt(seatsOf(r.tables)) + '.') + (clash ? '' : many ? ' V tom čase sú oba voľné.' : ' V tom čase je voľný.') + '</span></p>';
+  const ig = r.source === 'ig';
+  const contact = r.email ? '<span style="overflow-wrap:anywhere">' + esc(r.email) + '</span>' + (r.phone ? '<small>' + esc(r.phone) + '</small>' : '') : r.phone ? esc(r.phone) + (ig ? '<small>píše cez Instagram</small>' : '') : ig ? 'Správa na Instagrame' : 'neuvedený';
+  h += '<dl class="facts"><div><dt>Kedy</dt><dd>' + cap(DOW[dow(r.date)]) + ' ' + dd(r.date) + '.' + NB + MON[mm(r.date) - 1] + '<small>' + spanTxt(r) + (r.date === TODAY ? ', dnes' : r.date === addDays(TODAY, 1) ? ', zajtra' : '') + '</small></dd></div>' +
+    '<div><dt>Stôl</dt><dd>' + tablesTxt(r.tables) + '<small>' + z.name + ' · ' + miestaTxt(seatsOf(r.tables)) + '</small></dd></div>' +
+    '<div><dt>Počet osôb</dt><dd>' + osobyTxt(r.people) + (r.occasion ? '<small>' + esc(r.occasion) + '</small>' : '') + '</dd></div>' +
+    '<div><dt>Kontakt</dt><dd>' + contact + '</dd></div></dl>';
+  if (r.note) h += '<div><h3 class="sub">' + (r.source === 'telefon' ? 'Poznámka obsluhy' : 'Správa od hosťa') + '</h3><blockquote class="msg"' + (r.lang !== 'sk' && r.source !== 'telefon' ? ' lang="' + r.lang + '"' : '') + '>' + esc(r.note) + '</blockquote></div>';
+  if (g) h += '<div><h3 class="sub">Stály hosť</h3><div class="gbox"><p><b>' + pl(g.visits, 'návšteva', 'návštevy', 'návštev') + '</b> · naposledy ' + fmtDay(g.last) + (g.fav ? ' · obľúbený stôl ' + g.fav : '') + '</p>' + (g.note ? '<p>' + esc(g.note) + '</p>' : '') + (g.allergy ? '<p class="tags">' + chip('', 'warn', 'Alergia: ' + g.allergy) + '</p>' : '') + '<button class="link" type="button" data-guest="' + g.id + '">Upraviť poznámku</button></div></div>';
+  h += '<div><h3 class="sub">História</h3><ol class="hist">' + r.events.map(e => '<li><span>' + evText(e) + '</span><time>' + stamp(e.t) + '</time>' + (e.body ? '<details><summary>Zobraziť správu</summary><pre>' + esc(e.subject + '\n\n' + e.body) + '</pre></details>' : '') + '</li>').join('') + '</ol></div>';
+  h += '</div><footer class="d-actions">';
+  if (r.status === 'caka') {
+    h += clash ? '<button class="btn grow" type="button" data-act="ina" data-id="' + r.id + '">' + ic('swap') + 'Ponúknuť iný stôl alebo čas</button>' : '<button class="btn grow" type="button" data-act="potvrdit" data-id="' + r.id + '">' + ic('check') + 'Potvrdiť a odpovedať</button>';
+    h += (clash ? '' : '<button class="btn btn-soft" type="button" data-act="ina" data-id="' + r.id + '">Iný stôl alebo čas</button>') + '<button class="btn btn-bad" type="button" data-act="zamietnut" data-id="' + r.id + '">Zamietnuť</button>';
+  } else if (r.status === 'potvrdene') {
+    if (r.date === TODAY && !r.arrived) h += '<button class="btn grow" type="button" data-act="prisli" data-id="' + r.id + '">' + ic('in') + 'Hostia prišli</button><button class="btn btn-soft" type="button" data-act="pripomienka" data-id="' + r.id + '">' + ic('bell') + 'Pripomienka</button>';
+    if (!r.arrived) h += '<button class="btn btn-soft" type="button" data-act="ina" data-id="' + r.id + '">' + ic('swap') + 'Iný stôl alebo čas</button>';
+    h += '<button class="btn btn-soft" type="button" data-cal="' + r.id + '">' + ic('table') + 'Na časovej osi</button>';
+  } else h += '<button class="btn btn-soft" type="button" data-act="obnovit" data-id="' + r.id + '">Vrátiť medzi čakajúce</button>';
+  return h + '</footer>';
+}
+function evText(e) {
+  return { prijate: 'Dopyt prijatý', potvrdene: 'Rezervácia potvrdená', zamietnute: 'Rezervácia zamietnutá', ina: 'Ponúknuté: ' + esc(e.what || ''), presun: 'Presunuté: ' + esc(e.what || ''), mail: 'Odoslaná správa: ' + esc(e.name || ''),
+    rucne: 'Rezervácia zapísaná obsluhou', obnovene: 'Vrátené medzi čakajúce', prisli: 'Hostia prišli a sú usadení' }[e.k] || esc(e.k);
+}
+
+/* ---------- STOLY: časová os jedného večera, riadky sú stoly a stĺpce polhodiny ---------- */
+const ZONE_SEG = [['all', 'Všetky'], ['bar', 'Pri bare'], ['okna', 'Pri oknách'], ['zadna', 'Zadná časť']];
+function vStoly() {
+  const day = ui.day, N = SLOTS.length, S = dayStats(day), span = CLOSE - OPEN;
+  const items = DB.res.filter(r => r.date === day && r.status !== 'zamietnute'), asked = items.length - S.conf.length;
+  let h = '<div class="tools"><div class="cal-nav"><button class="icon-btn" type="button" data-daymove="-1" aria-label="O deň späť">' + ic('back') + '</button><span class="cal-range">' + cap(fmtLong(day)) + '</span><button class="icon-btn" type="button" data-daymove="1" aria-label="O deň dopredu">' + ic('fwd') + '</button><button class="btn btn-soft btn-sm" type="button" data-daytoday>Dnes</button></div>' +
+    '<div class="scroll-x" style="margin-right:0;padding-right:0">' + seg('zone', ZONE_SEG, ui.zone, 'Zóna') + '</div></div>';
+  h += '<p class="cal-sum">' + (S.conf.length ? pl(S.conf.length, 'potvrdená rezervácia', 'potvrdené rezervácie', 'potvrdených rezervácií') + ' · ' + hostiaTxt(S.people) + ' · najplnšie o ' + toTime(S.peak) + ' (' + S.max + ' z ' + TABLES.length + ' stolov)' : 'Zatiaľ žiadna potvrdená rezervácia') + (asked ? ' · čaká na odpoveď: ' + asked : '') + '</p>';
+  h += '<div class="cal" id="cal" tabindex="0" role="region" aria-label="Časová os stolov, ' + fmtLong(day) + '" style="--n:' + N + '"><div class="cal-grid">';
+  if (day === TODAY && NOW_MIN >= OPEN && NOW_MIN < CLOSE) h += '<i class="cal-now" aria-hidden="true" style="left:calc(var(--lw) + (100% - var(--lw)) * ' + ((NOW_MIN - OPEN) / span).toFixed(4) + ')"></i>';
+  h += '<div class="cal-head" aria-hidden="true"><span class="cal-corner"></span>' + SLOTS.map(m => '<span class="cal-day' + (m % 60 ? ' half' : '') + (day === TODAY && m <= NOW_MIN && NOW_MIN < m + STEP ? ' today' : '') + '"><b>' + toTime(m) + '</b></span>').join('') + '</div>';
+  let lastZ = '';
+  TABLES.filter(t => ui.zone === 'all' || t.z === ui.zone).forEach(t => {
+    if (t.z !== lastZ) { lastZ = t.z; const zt = TABLES.filter(x => x.z === t.z); h += '<h2 class="cal-group">' + ZONES[t.z].name + ' · stoly ' + zt[0].id + NB + '–' + NB + zt[zt.length - 1].id + '</h2>'; }
+    const rows = items.filter(r => r.tables.indexOf(t.id) > -1).sort((a, b) => (a.status === 'caka') - (b.status === 'caka') || startOf(a) - startOf(b)), lanes = [], lane = {};
+    rows.forEach(r => { let l = 0; while (lanes[l] && lanes[l].some(o => startOf(o) < endOf(r) && startOf(r) < endOf(o))) l++; (lanes[l] = lanes[l] || []).push(r); lane[r.id] = l; });
+    h += '<div class="cal-row" style="min-height:calc(var(--rh) * ' + Math.max(1, lanes.length) + ')"><div class="cal-unit"><b>Stôl ' + t.id + '</b><small>' + miestaTxt(t.seats) + '</small></div><div class="cal-track">' +
+      SLOTS.map(m => '<button class="cal-cell' + (m % 60 ? '' : ' hr') + '" type="button" tabindex="-1" data-new="' + t.id + '" data-time="' + toTime(m) + '" aria-label="Nová rezervácia: stôl ' + t.id + ', ' + toTime(m) + '"></button>').join('');
+    rows.forEach(r => {
+      const left = (startOf(r) - OPEN) / span * 100, w = (endOf(r) - startOf(r)) / span * 100, wait = r.status === 'caka', c = tone(r);
+      const state = !wait ? (r.arrived ? 'potvrdené, hostia prišli' : 'potvrdené') : c[0] === 'bad' ? 'čaká na odpoveď, stôl je obsadený' : c[0] === 'inv' ? 'skupina, čaká na odpoveď' : 'čaká na odpoveď';
+      h += '<button class="cal-bar' + (wait ? ' ' + c[0] : '') + '" type="button" data-open="' + r.id + '" style="left:calc(' + left.toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px);top:calc(6px + var(--rh) * ' + lane[r.id] + ')" aria-label="' + esc(r.name) + ', stôl ' + t.id + ', ' + spanTxt(r) + ', ' + osobyTxt(r.people) + ', ' + state + '">' +
+        (wait ? ic(c[1], 's') : r.arrived ? ic('check', 's') : isGroup(r) ? ic('people', 's') : '') + '<span>' + esc(r.name.split(' ').slice(-1)[0]) + ' · ' + r.people + '</span></button>';
+    });
+    h += '</div></div>';
+  });
+  h += '</div></div><p class="legend" aria-hidden="true"><span><i class="l-ok"></i>Potvrdené</span><span><i class="l-wait"></i>Čaká na odpoveď</span><span><i class="l-inv"></i>Skupina čaká</span><span><i class="l-bad"></i>Stôl je obsadený</span></p>';
+  h += '<p class="cal-note">Ťuknutím na voľné miesto zapíšete rezerváciu. Rozloženie stolov je v ukážke vymyslené, nastaví sa podľa skutočnosti. Otváracie hodiny 16:00 – 24:00 sú tiež len ukážkové.</p>';
+  return h;
+}
+/* po otvorení časovej osi: dnes je vidieť čiaru „teraz“, v iný deň prvú rezerváciu */
+function centerNow() {
+  const cal = $('#cal'); if (!cal || cal.scrollWidth <= cal.clientWidth) return;
+  const now = $('.cal-now', cal), lw = $('.cal-unit', cal) ? $('.cal-unit', cal).offsetWidth : 0;
+  if (now) { cal.scrollLeft = Math.max(0, now.offsetLeft - lw - 28); return; }
+  const lefts = $$('.cal-bar', cal).map(b => b.offsetLeft);
+  cal.scrollLeft = lefts.length ? Math.max(0, Math.min.apply(null, lefts) - 14) : 0;
+}
+
+/* ---------- HOSTIA: kto dnes príde a stáli hostia s poznámkami ---------- */
+function vHostia() {
+  const S = dayStats(TODAY), today = S.conf.slice().sort(byTime), regs = today.filter(guestOf), here = today.filter(r => r.arrived), hereN = here.reduce((s, r) => s + r.people, 0);
+  let h = '<div class="sums"><div class="sum"><span>Dnes večer príde</span><b>' + hostiaTxt(S.people) + '</b><small>' + (today.length ? 'v ' + pl(today.length, 'rezervácii', 'rezerváciách', 'rezerváciách') : 'žiadna potvrdená rezervácia') + '</small></div>' +
+    '<div class="sum"><span>Z toho stáli hostia</span><b>' + regs.length + '</b><small>' + (regs.length ? 'majú poznámku alebo obľúbený stôl' : 'dnes nikto zo stálych') + '</small></div>' +
+    '<div class="sum"><span>Už prišli</span><b>' + here.length + ' z ' + today.length + '</b><small>' + (hereN ? (hereN === 1 ? '1 hosť je usadený' : hereN <= 4 ? hereN + ' hostia sú usadení' : hereN + ' hostí je usadených') : 'zatiaľ nikto') + '</small></div></div>';
+  h += '<div class="tools">' + seg('gtab', [['dnes', 'Dnes prídu', today.length], ['stali', 'Stáli hostia', DB.guests.length]], ui.gTab, 'Zoznam hostí') + '</div><section class="card">';
+  if (ui.gTab === 'dnes') {
+    h += today.length ? '<ul class="list">' + today.map(r => {
+      const g = guestOf(r);
+      const tags = (g ? chip('', 'star', 'Stály hosť · ' + g.visits + '×') : '') + (g && g.allergy ? chip('', 'warn', 'Alergia: ' + g.allergy) : '') + (isGroup(r) ? chip('inv', 'people', 'Skupina') : '') + (r.occasion ? chip('', 'star', r.occasion) : '') || chip('plain', SRC_IC[r.source], SOURCES[r.source]);
+      return '<li class="gst"><button class="gst-who" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + r.time + ' · ' + osobyTxt(r.people) + ' · ' + tablesLow(r.tables) + ', ' + zoneOf(r.tables).sk + '</span></button><div class="gst-note"><span class="tags">' + tags + '</span>' + (g && g.note ? '<span>' + esc(g.note) + '</span>' : '') + '</div>' +
+        (r.arrived ? '<span class="chip ok">' + ic('check', 's') + 'Prišli ' + r.arrived + '</span>' : '<button class="btn btn-sm" type="button" data-act="prisli" data-id="' + r.id + '">Prišli</button>') + '</li>';
+    }).join('') + '</ul>' : '<p class="empty"><b>Na dnes nie je potvrdená žiadna rezervácia</b></p>';
+    h += '<p class="more">Zoznam sa skladá z potvrdených rezervácií na dnešný večer, zoradený podľa času príchodu.</p>';
+  } else {
+    h += DB.guests.length ? '<ul class="list">' + DB.guests.slice().sort((a, b) => b.visits - a.visits).map(g => {
+      const next = DB.res.filter(r => r.status !== 'zamietnute' && r.date >= TODAY && !r.arrived && guestOf(r) === g).sort(byTime)[0];
+      const tags = (g.fav ? chip('', 'table', 'Obľúbený stôl ' + g.fav) : '') + (g.allergy ? chip('', 'warn', 'Alergia: ' + g.allergy) : '') + (next ? (next.status === 'caka' ? chip('wait', 'clock', 'Čaká na odpoveď') : chip('ok', 'check', 'Príde ' + whenTxt(next))) : '');
+      return '<li class="gst"><button class="gst-who" type="button" data-guest="' + g.id + '"><b>' + esc(g.name) + '</b><span>' + pl(g.visits, 'návšteva', 'návštevy', 'návštev') + ' · naposledy ' + fmtDay(g.last) + '</span></button><div class="gst-note"><span class="tags">' + tags + '</span>' + (g.note ? '<span>' + esc(g.note) + '</span>' : '') + '</div>' +
+        '<button class="btn btn-tint btn-sm" type="button" data-book="' + g.id + '">Rezervovať</button></li>';
+    }).join('') + '</ul>' : '<p class="empty"><b>Zatiaľ žiadni stáli hostia</b></p>';
+    h += '<p class="more">Ťuknutím na meno upravíte poznámku, alergiu a obľúbený stôl. Uvidí ich obsluha pri každej ďalšej rezervácii.</p>';
+  }
+  return h + '</section>';
+}
+
+/* ---------- ŠABLÓNY ---------- */
+function vSablony() {
+  const k = ui.tpl, l = ui.tplLang, t = tplText(k, l), sample = DB.res.find(r => r.status === 'caka') || DB.res[0], changed = !!(DB.tpl[k] && DB.tpl[k][l]);
+  let h = '<p class="lead">Odpoveď hosťovi sa predvyplní zo šablóny podľa jeho jazyka. Stačí doplniť vlastnú poznámku a odoslať. Texty sú návrh, podnik si ich upraví podľa seba.</p><div class="tpl"><section class="card" aria-label="Zoznam šablón"><ul class="list">' +
+    Object.keys(TPL).map(x => '<li><button class="row tpl-row" type="button" data-tpl="' + x + '" aria-current="' + (x === k) + '"><span class="row-main"><span class="row-top"><b>' + TPL[x].name + '</b></span><span class="row-mid">' + ['sk', 'en', 'de'].map(y => LANGS[y] + (DB.tpl[x] && DB.tpl[x][y] ? ' (upravené)' : '')).join(' · ') + '</span></span></button></li>').join('') + '</ul></section>';
+  h += '<form class="card tpl-edit" id="tplForm"><div class="tools" style="margin:0">' + seg('tpllang', [['sk', 'Slovensky'], ['en', 'English'], ['de', 'Deutsch']], l, 'Jazyk šablóny') + (changed ? '<button class="link" type="button" data-tplreset>Vrátiť pôvodný text</button>' : '') + '</div>' +
+    '<div class="field"><label for="tS">Predmet</label><input id="tS" value="' + esc(t.s) + '"></div>' +
+    '<div class="field"><label for="tB">Text správy</label><textarea id="tB" rows="14">' + esc(t.b) + '</textarea></div>' +
+    '<div><p class="lab" style="margin-bottom:8px">Vložiť údaj z rezervácie</p><div class="vars">' + VARS.map(v => '<button class="chipbtn" type="button" data-var="' + v[0] + '" title="' + v[1] + '">' + v[0] + '<span class="sr"> – ' + v[1] + '</span></button>').join('') + '</div></div>' +
+    '<div><h3 class="sub">Náhľad na vzorovej rezervácii (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.' })) + '</pre></div></form></div>';
+  return h;
+}
+
+/* ---------- vykreslenie ---------- */
+const VIEW_FN = { prehlad: vPrehlad, dopyty: vDopyty, stoly: vStoly, hostia: vHostia, sablony: vSablony };
+function render(moved) {
+  const c = counts(), changed = ui.view !== ui.shown; ui.shown = ui.view;
+  $$('[data-badge]').forEach(b => { b.dataset.n = c.wait; b.textContent = c.wait; });
+  $('#badgeSr').textContent = c.wait ? ', čaká ' + c.wait : '';
+  $$('button[data-view]', nav).forEach(b => { if (b.dataset.view === ui.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  placeThumb(true);
+  thumb.style.opacity = $('button[aria-current="page"]', nav) ? '' : '0';
+  if (ui.view === 'sablony') $('#toTpl').setAttribute('aria-current', 'page'); else $('#toTpl').removeAttribute('aria-current');
+  const v = VIEWS.find(x => x[0] === ui.view);
+  $('#title').textContent = v[1];
+  $('#subtitle').textContent = SUB[ui.view];
+  document.title = (ui.view === 'prehlad' ? '' : v[1] + ' · ') + TITLE;
+  bar.classList.toggle('has-search', ui.view === 'dopyty');
+  const keepTop = !changed && $('#cal') ? [$('#cal').scrollTop, $('#cal').scrollLeft] : null, dTop = !moved && $('#detail') ? $('#detail').scrollTop : 0;
+  view.innerHTML = VIEW_FN[ui.view]();
+  if (!changed) $$('#view > *').forEach(e => { e.style.animation = 'none'; });
+  dressSegs(view);
+  if (keepTop && $('#cal')) { $('#cal').scrollTop = keepTop[0]; $('#cal').scrollLeft = keepTop[1]; }
+  if (dTop && $('#detail')) $('#detail').scrollTop = dTop;
+  if (ui.view === 'stoly' && changed) centerNow();
+  if (ui.view === 'dopyty' && ui.sel && PHONE.matches) { document.documentElement.style.overflow = 'hidden'; if (moved) detailIn(); } else document.documentElement.style.overflow = '';
+  if (changed) window.scrollTo(0, 0);
+  ui.keepSel = false;
+}
+/* telefón: detail rezervácie príde sprava a tou istou cestou odíde (pružina bez prekmitu) */
+const dS = new Spring(0, { response: 0.34, damping: 1, eps: 0.3 });
+function detailIn() {
+  const el = $('#detail'); if (!el) return;
+  if (RM()) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
+  dS.onUpdate = x => { el.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : ''; };
+  dS.set(window.innerWidth * 0.6); dS.to(0);
+  const t = $('#dTitle'); if (t) t.focus({ preventScroll: true });
+}
+
+/* ---------- oznam s krokom späť ---------- */
+const toastEl = $('#toast'), tS = new Spring(1, { response: 0.3, damping: 1, eps: 0.002 });
+let toastT = 0, undoFn = null;
+tS.onUpdate = x => { toastEl.style.opacity = (1 - x).toFixed(3); toastEl.style.transform = RM() ? '' : 'translateY(' + (x * 24).toFixed(1) + 'px) scale(' + (1 - x * 0.04).toFixed(3) + ')'; };
+function toast(text, undo) {
+  undoFn = undo || null;
+  toastEl.innerHTML = '<span>' + esc(text) + '</span>' + (undo ? '<button type="button" id="undo">Späť</button>' : '');
+  toastEl.classList.add('on'); tS.to(0);
+  clearTimeout(toastT); toastT = setTimeout(hideToast, undo ? 7000 : 4000);
+}
+function hideToast() { toastEl.classList.remove('on'); tS.to(1); undoFn = null; }
+toastEl.addEventListener('click', e => { if (e.target.id === 'undo' && undoFn) { const f = undoFn; hideToast(); f(); } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && undoFn && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); const f = undoFn; hideToast(); f(); } });
+/* zmena s možnosťou vrátiť: odloží sa kópia všetkých údajov (je ich málo), Späť ju vráti celú */
+function commit(text, fn) {
+  const snap = JSON.stringify(DB);
+  fn(); save(); render();
+  toast(text, () => { DB = JSON.parse(snap); save(); if (ui.sel && !byId(ui.sel)) ui.sel = null; render(); toast('Vrátené späť.'); });
+}
+
+/* ====================================================================================================
+   Panel: odpoveď hosťovi, nová rezervácia, poznámka k hosťovi
+   ==================================================================================================== */
+const sheet = $('#sheet'), sheetIn = $('#sheetIn'), grip = $('#grip');
+const sS = new Spring(1, { response: 0.34, damping: 1, eps: 0.001 });
+let opener = null;
+sS.onUpdate = x => {
+  const v = x < 0 ? Spring.rubber(x * 400, 400) / 400 : x;
+  sheet.style.setProperty('--p', Math.max(0, Math.min(1, 1 - x)).toFixed(3));
+  sheet.style.transform = RM() ? '' : PHONE.matches ? 'translateY(' + (v * 100).toFixed(2) + '%)' : 'translateX(' + (v * 100).toFixed(2) + '%)';
+  sheet.style.opacity = RM() ? String(Math.max(0, 1 - x)) : '';
+};
+function openSheet(html, from) {
+  opener = from || document.activeElement;
+  sheetIn.innerHTML = html; sheetIn.scrollTop = 0;
+  if (!sheet.open) { sheet.showModal(); history.pushState({ sheet: true }, ''); if (!sS.moving()) sS.set(1); }
+  sS.to(0, { response: 0.34, damping: 1 });
+  dressSegs(sheetIn);
+  const f = $('[data-focus]', sheetIn) || $('h2', sheetIn); if (f) f.focus({ preventScroll: true });
+}
+function closeSheet(fromPop, v) {
+  if (!sheet.open) return;
+  if (!fromPop && history.state && history.state.sheet) { history.back(); return; }   // zatvorí sa v popstate, Späť aj krížik idú jednou cestou
+  sS.to(1, { velocity: v || 0, response: 0.3, damping: 1, onRest: () => { sheet.close(); sheetIn.innerHTML = ''; if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); } });
+}
+sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); else if (e.target.closest('[data-close]')) closeSheet(); });
+/* telefón: panel sa dá za úchyt stiahnuť dole; 1:1 s prstom, pri pustení rozhodne hybnosť */
+(function () {
+  let drag = null; const tr = new Spring.Tracker();
+  grip.addEventListener('pointerdown', e => { if (e.button) return; drag = { id: e.pointerId, y0: e.clientY, from: sS.x, H: sheet.offsetHeight || 1, moved: false }; sS.set(sS.x); tr.reset(); tr.add(e.clientY); try { grip.setPointerCapture(e.pointerId); } catch (er) { /* ukazovateľ už neexistuje */ } });
+  grip.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    let d = e.clientY - drag.y0; tr.add(e.clientY);
+    if (!drag.moved) { if (Math.abs(d) < 8) return; drag.moved = true; drag.y0 = e.clientY; d = 0; }
+    sS.set(drag.from + d / drag.H);
+  });
+  const up = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const g = drag; drag = null;
+    if (!g.moved) { closeSheet(); return; }
+    const v = tr.velocity(), end = sS.x * g.H + Spring.project(v);
+    if (end > g.H * 0.45) { sS.v = v / g.H; closeSheet(false, v / g.H); } else sS.to(0, { velocity: v / g.H, damping: Math.abs(v) > 500 ? 0.82 : 1 });
+  };
+  grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+})();
+const head = t => '<header class="sh-head"><h2 id="sheetT" tabindex="-1">' + t + '</h2><button class="icon-btn" type="button" data-close aria-label="Zavrieť">' + ic('x') + '</button></header>';
+
+/* odpoveď zo šablóny: potvrdenie, iný stôl alebo čas, zamietnutie, pripomienka */
+let cmp = null;
+const reachTxt = r => [r.email, r.phone, r.source === 'ig' ? 'Instagram' : ''].filter(Boolean).slice(0, 2).join(' · ') || 'bez kontaktu';
+function compose(r, kind, from) {
+  const lang = mailLang(r), alts = kind === 'ina' ? altsFor(r) : [], moved = r.status === 'potvrdene';
+  cmp = { id: r.id, kind, lang, note: '', dirty: false, alts, alt: alts[0] || null, moved };
+  const title = { potvrdenie: 'Potvrdiť a odpovedať', ina: moved ? 'Presunúť rezerváciu' : 'Ponúknuť iný stôl alebo čas', zamietnutie: 'Zamietnuť rezerváciu', pripomienka: 'Poslať pripomienku' }[kind];
+  const send = { potvrdenie: 'Odoslať a potvrdiť', ina: moved ? 'Presunúť a odoslať' : 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', pripomienka: 'Odoslať pripomienku' }[kind];
+  let h = '<form id="cmpForm" novalidate style="display:contents">' + head(title) + '<div class="sh-body">';
+  h += '<div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + esc(reachTxt(r)) + '</span></div>' + seg('cmplang', [['sk', 'SK'], ['en', 'EN'], ['de', 'DE']], lang, 'Jazyk odpovede') + '</div>';
+  if (!r.email) h += '<p class="alert info">' + ic(r.source === 'ig' ? 'ig' : 'phone') + '<span><b>Hosť nenechal e-mail.</b> Text si skopírujte do ' + (r.source === 'ig' ? 'správy na Instagrame' : 'SMS') + ', rezervácia sa uloží rovnako.</span></p>';
+  if (kind === 'ina') h += '<div class="field"><label for="cAlt">' + (moved ? 'Presunúť na' : 'Ponúknuť') + '</label><select id="cAlt">' + (alts.length ? alts.map((a, i) => { const s = SPOT[a.spot]; return '<option value="' + i + '">' + tablesTxt(s.tables) + ' · ' + ZONES[s.z].name + ' · ' + miestaTxt(s.seats) + ' · ' + (a.time === r.time ? 'o ' + a.time : 'iný čas: ' + a.time) + (a.pending ? ' · žiada oň aj iný hosť' : '') + '</option>'; }).join('') : '<option value="">V tento večer nie je nič vhodné voľné</option>') + '</select><span class="hint">Ponúkajú sa len dosť veľké stoly a časy bez inej potvrdenej rezervácie.</span></div>';
+  h += '<div class="field"><label for="cNote">Vaša poznámka pre hosťa <span style="font-weight:400">(nepovinné)</span></label><textarea id="cNote" rows="2" data-focus placeholder="Napríklad: stôl Vám podržíme o pár minút dlhšie."></textarea></div>';
+  h += '<div class="field"><label for="cSub">Predmet</label><input id="cSub"></div><div class="field"><label for="cBody">Text správy</label><textarea id="cBody" rows="13"></textarea><span class="hint" id="cHint"></span></div>';
+  h += '<p class="hint">V ukážke sa nič neodosiela. V ostrej verzii odíde správa hosťovi e-mailom z adresy podniku a uloží sa k rezervácii.</p></div>';
+  h += '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn' + (kind === 'zamietnutie' ? ' btn-bad' : '') + '" type="submit"' + (kind === 'ina' && !alts.length ? ' disabled' : '') + '>' + ic(kind === 'ina' && moved ? 'swap' : 'send') + send + '</button></footer></form>';
+  openSheet(h, from); fillCompose();
+}
+function fillCompose() {
+  if (!cmp) return; const r = byId(cmp.id), t = tplText(cmp.kind, cmp.lang), o = { note: cmp.note, alt: cmp.alt };
+  $('#cSub').value = fillTpl(t.s, r, cmp.lang, o);
+  if (!cmp.dirty) $('#cBody').value = fillTpl(t.b, r, cmp.lang, o);
+  $('#cHint').innerHTML = cmp.dirty ? 'Text ste upravili ručne, poznámka sa doň už nevkladá. <button class="link" type="button" id="cRe">Obnoviť zo šablóny</button>' : 'Predvyplnené zo šablóny „' + TPL[cmp.kind].name + '“. Text môžete pred odoslaním upraviť.';
+}
+sheetIn.addEventListener('input', e => {
+  if (!cmp) return;
+  if (e.target.id === 'cNote') { cmp.note = e.target.value; fillCompose(); }
+  else if (e.target.id === 'cBody') { if (!cmp.dirty) { cmp.dirty = true; fillCompose(); } }
+  else if (e.target.id === 'cAlt') { cmp.alt = cmp.alts[+e.target.value] || null; fillCompose(); }
+});
+sheetIn.addEventListener('click', e => {
+  if (e.target.id === 'cRe' && cmp) { cmp.dirty = false; fillCompose(); $('#cBody').focus(); }
+  const lb = e.target.closest('[data-seg="cmplang"] button');
+  if (lb && cmp) { cmp.lang = lb.dataset.v; pickSeg(lb); fillCompose(); }
+});
+sheetIn.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'cmpForm' && cmp) {
+    const c = cmp, subject = $('#cSub').value, body = $('#cBody').value; cmp = null;
+    const mail = { t: NOW, k: 'mail', name: TPL[c.kind].name, subject, body }, edit = fn => () => { const x = byId(c.id); delete x.fresh; fn(x); x.events.push(mail); };
+    closeSheet();
+    if (c.kind === 'potvrdenie') commit('Rezervácia potvrdená a zapísaná na časovú os.', edit(x => { x.status = 'potvrdene'; x.events.push({ t: NOW, k: 'potvrdene' }); }));
+    else if (c.kind === 'zamietnutie') commit('Rezervácia zamietnutá, hosť dostal odpoveď.', edit(x => { x.status = 'zamietnute'; x.events.push({ t: NOW, k: 'zamietnute' }); }));
+    else if (c.kind === 'pripomienka') commit('Pripomienka odoslaná.', edit(() => {}));
+    else if (c.kind === 'ina' && c.alt) {
+      const a = c.alt, what = altTxt(a);
+      commit(c.moved ? 'Rezervácia presunutá: ' + what + '.' : 'Ponuka odoslaná: ' + what + '. Čaká sa na odpoveď hosťa.', edit(x => { x.tables = SPOT[a.spot].tables.slice(); x.time = a.time; x.events.push({ t: NOW, k: c.moved ? 'presun' : 'ina', what }); }));
+    }
+  } else if (e.target.id === 'newForm') saveNew(e.target);
+  else if (e.target.id === 'gForm') saveGuest(e.target);
+});
+
+/* nová rezervácia zapísaná obsluhou (telefón, osobne): ponúkajú sa len voľné stoly, kam sa hostia zmestia */
+let nw = null;
+function newForm(o, from) {
+  o = o || {};
+  const g = o.guest || null, date = o.date || TODAY, time = o.time || '19:00';
+  nw = { people: 2, dur: DUR, want: o.table ? String(o.table) : g && g.fav ? String(g.fav) : '' };
+  const h = '<form id="newForm" novalidate style="display:contents">' + head('Nová rezervácia') + '<div class="sh-body">' +
+    '<div class="field"><label for="nName">Meno hosťa</label><input id="nName" name="name" autocomplete="off"' + (g ? ' value="' + esc(g.name) + '"' : ' data-focus') + ' required><span class="err" id="eName" hidden>Doplňte meno hosťa.</span></div>' +
+    '<div class="field"><label for="nReach">Telefón alebo e-mail</label><input id="nReach" name="reach" autocomplete="off"' + (g ? ' data-focus' : '') + '></div>' +
+    '<div class="two"><div class="field"><label for="nDate">Deň</label><input id="nDate" name="date" type="date" value="' + date + '" min="' + TODAY + '" required></div>' +
+    '<div class="field"><label for="nTime">Čas príchodu</label><select id="nTime" name="time">' + SLOTS.map(m => '<option' + (toTime(m) === time ? ' selected' : '') + '>' + toTime(m) + '</option>').join('') + '</select></div></div><span class="err" id="eDate" hidden>Vyberte deň rezervácie.</span>' +
+    '<div class="two"><div class="field"><span id="lP">Počet osôb</span><div class="stepper" role="group" aria-labelledby="lP"><button type="button" data-step="-1" aria-label="Menej osôb">−</button><output id="oPeople">' + nw.people + '</output><button type="button" data-step="1" aria-label="Viac osôb">+</button></div></div>' +
+    '<div class="field"><span id="lD">Ako dlho</span>' + seg('newdur', [['90', '1,5 h'], ['120', '2 h'], ['180', '3 h']], String(DUR), 'Dĺžka rezervácie') + '</div></div>' +
+    '<div class="field"><label for="nTable">Stôl</label><select id="nTable" name="table"></select><span class="hint" id="nFree"></span></div>' +
+    '<div class="field"><label for="nNote">Poznámka</label><textarea id="nNote" name="note" rows="2"></textarea></div></div>' +
+    '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn" type="submit">' + ic('check') + 'Uložiť rezerváciu</button></footer></form>';
+  openSheet(h, from); newRefresh();
+}
+function newRefresh() {
+  const f = $('#newForm'); if (!f || !nw) return;
+  const date = f.elements.date.value, time = f.elements.time.value, sel = f.elements.table, want = sel.value || nw.want;
+  $('#eDate').hidden = !!date;
+  if (!date) { sel.innerHTML = ''; $('#nFree').textContent = ''; return; }
+  const free = fitSpots(nw.people).filter(s => spotFree(s, date, time, nw.dur));
+  sel.innerHTML = free.length ? Object.keys(ZONES).map(z => { const ss = free.filter(s => s.z === z); return ss.length ? '<optgroup label="' + ZONES[z].name + '">' + ss.map(s => '<option value="' + s.key + '"' + (s.key === want ? ' selected' : '') + '>' + tablesTxt(s.tables) + ' · ' + miestaTxt(s.seats) + '</option>').join('') + '</optgroup>' : ''; }).join('') : '<option value="">Žiadny vhodný stôl nie je voľný</option>';
+  $('#nFree').textContent = 'Voľných stolov ' + dayTxt(date) + ' o ' + time + ': ' + TABLES.filter(t => spotFree(SPOT[t.id], date, time, nw.dur)).length + ' z ' + TABLES.length + '. Obsadené a primalé sa neponúkajú.';
+}
+sheetIn.addEventListener('change', e => { if (e.target.form && e.target.form.id === 'newForm') newRefresh(); });
+sheetIn.addEventListener('click', e => {
+  const s = e.target.closest('[data-step]');
+  if (s && nw) { nw.people = Math.max(1, Math.min(20, nw.people + (+s.dataset.step))); $('#oPeople').textContent = nw.people; newRefresh(); }
+  const p = e.target.closest('[data-seg="newdur"] button');
+  if (p && nw) { nw.dur = +p.dataset.v; pickSeg(p); newRefresh(); }
+});
+function saveNew(f) {
+  const name = f.elements.name.value.trim(), date = f.elements.date.value, time = f.elements.time.value, key = f.elements.table.value;
+  f.elements.name.setAttribute('aria-invalid', String(!name)); $('#eName').hidden = !!name; $('#eDate').hidden = !!date;
+  if (!name) { f.elements.name.focus(); return; }
+  if (!date) { f.elements.date.focus(); return; }
+  if (!SPOT[key]) { f.elements.table.focus(); return; }
+  const reach = f.elements.reach.value.trim(), isMail = reach.indexOf('@') > -1;
+  const r = { id: 'R-' + (DB.seq + 1), status: 'potvrdene', source: 'telefon', lang: 'sk', country: '', name, email: isMail ? reach : '', phone: isMail ? '' : reach, created: NOW, date, time, dur: nw.dur, people: nw.people,
+    tables: SPOT[key].tables.slice(), occasion: '', note: f.elements.note.value.trim(), arrived: '', events: [{ t: NOW, k: 'rucne' }] };
+  nw = null; closeSheet();
+  if (ui.view === 'stoly') ui.day = date;
+  commit('Rezervácia zapísaná: ' + tablesLow(r.tables) + ', ' + whenTxt(r).replace(/ /g, ' ') + '.', () => { DB.seq++; DB.res.push(r); });
+}
+
+/* poznámka k stálemu hosťovi: obľúbený stôl, alergia, čo má obsluha vedieť */
+function guestSheet(g, from) {
+  const h = '<form id="gForm" novalidate style="display:contents" data-id="' + g.id + '">' + head('Poznámka k hosťovi') + '<div class="sh-body">' +
+    '<div class="sh-to"><div><b>' + esc(g.name) + '</b><br><span>' + pl(g.visits, 'návšteva', 'návštevy', 'návštev') + ' · naposledy ' + fmtDay(g.last) + '</span></div></div>' +
+    '<div class="field"><label for="gFav">Obľúbený stôl</label><select id="gFav" name="fav"><option value="">Žiadny</option>' + TABLES.map(t => '<option value="' + t.id + '"' + (t.id === g.fav ? ' selected' : '') + '>Stôl ' + t.id + ' · ' + ZONES[t.z].name + ' · ' + miestaTxt(t.seats) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label for="gAll">Alergia alebo diéta</label><input id="gAll" name="allergy" autocomplete="off" value="' + esc(g.allergy) + '"></div>' +
+    '<div class="field"><label for="gNote">Poznámka obsluhy</label><textarea id="gNote" name="note" rows="4" data-focus>' + esc(g.note) + '</textarea></div>' +
+    '<p class="hint">Poznámku uvidí obsluha pri každej ďalšej rezervácii tohto hosťa.</p></div>' +
+    '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn" type="submit">' + ic('check') + 'Uložiť</button></footer></form>';
+  openSheet(h, from);
+}
+function saveGuest(f) {
+  const id = f.dataset.id, fav = +f.elements.fav.value || 0, allergy = f.elements.allergy.value.trim(), text = f.elements.note.value.trim(), g = guestById(id);
+  closeSheet();
+  if (g) commit('Poznámka k hosťovi ' + g.name + ' je uložená.', () => { const x = guestById(id); x.fav = fav; x.allergy = allergy; x.note = text; });
+}
+
+/* ====================================================================================================
+   Udalosti
+   ==================================================================================================== */
+view.addEventListener('click', e => {
+  const b = e.target.closest('button, a'); if (!b) return;
+  const d = b.dataset;
+  if (d.seg !== undefined) return;
+  const sg = b.parentNode && b.parentNode.dataset && b.parentNode.dataset.seg;
+  if (sg) {
+    if (sg === 'filter') { ui.filter = d.v; ui.sel = PHONE.matches ? null : ui.sel; }
+    else if (sg === 'zone') ui.zone = d.v;
+    else if (sg === 'gtab') ui.gTab = d.v;
+    else if (sg === 'tpllang') ui.tplLang = d.v;
+    render(); return;
+  }
+  if (d.reset !== undefined) { resetDemo(); return; }
+  if (d.go) { if (d.go === 'dopyty' && d.filter) ui.filter = d.filter; else if (d.go === 'hostia' && d.filter) ui.gTab = d.filter; else if (d.go === 'stoly') { ui.day = TODAY; ui.zone = 'all'; } ui.sel = null; go(d.go); return; }
+  if (d.sel) { const r = byId(d.sel); if (r.fresh) { delete r.fresh; save(); } if (PHONE.matches) go('dopyty', d.sel); else { ui.sel = d.sel; history.replaceState(null, '', '#dopyty/' + d.sel); render(); const t2 = $('#detail'); if (t2) t2.scrollTop = 0; } return; }
+  if (d.open) { ui.filter = 'vsetky'; ui.q = ''; $('#q').value = ''; const r = byId(d.open); if (r.status === 'potvrdene' && r.date < TODAY) ui.q = $('#q').value = r.name; go('dopyty', d.open); return; }
+  if (d.back !== undefined) { if (history.length > 1 && /#dopyty\//.test(location.hash)) history.back(); else go('dopyty', null, true); return; }
+  if (d.cal) { const r = byId(d.cal); ui.zone = 'all'; ui.day = r.date; go('stoly'); requestAnimationFrame(() => { const bar2 = $('.cal-bar[data-open="' + r.id + '"]'); if (bar2) { bar2.scrollIntoView({ block: 'center', inline: 'center' }); bar2.focus({ preventScroll: true }); } }); return; }
+  if (d.daymove) { ui.day = addDays(ui.day, +d.daymove); render(); centerNow(); return; }
+  if (d.daytoday !== undefined) { ui.day = TODAY; render(); centerNow(); return; }
+  if (d.new) { newForm({ table: d.new, date: ui.day, time: d.time }, b); return; }
+  if (d.guest) { const g = guestById(d.guest); if (g) guestSheet(g, b); return; }
+  if (d.book) { newForm({ guest: guestById(d.book) }, b); return; }
+  if (d.tpl) { ui.tpl = d.tpl; render(); return; }
+  if (d.tplreset !== undefined) { if (DB.tpl[ui.tpl]) { delete DB.tpl[ui.tpl][ui.tplLang]; save(); render(); toast('Šablóna má opäť pôvodný text.'); } return; }
+  if (d.var) { const ta = $('#tB'), s = ta.selectionStart, en = ta.selectionEnd; ta.setRangeText(d.var, s, en, 'end'); ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  if (d.act) {
+    const r = byId(d.id), id = d.id; if (!r) return;
+    if (d.act === 'potvrdit') compose(r, 'potvrdenie', b);
+    else if (d.act === 'ina') compose(r, 'ina', b);
+    else if (d.act === 'zamietnut') compose(r, 'zamietnutie', b);
+    else if (d.act === 'pripomienka') compose(r, 'pripomienka', b);
+    else if (d.act === 'prisli') commit(r.name + ': hostia prišli, ' + tablesLow(r.tables) + '.', () => { const x = byId(id); x.arrived = NOW.slice(11); x.events.push({ t: NOW, k: 'prisli' }); });
+    else if (d.act === 'obnovit') commit('Rezervácia je späť medzi čakajúcimi.', () => { const x = byId(id); x.status = 'caka'; x.events.push({ t: NOW, k: 'obnovene' }); });
+  }
+});
+/* šablóny: zmena sa ukladá priebežne, náhľad sa prepočíta */
+view.addEventListener('input', e => {
+  if (e.target.id !== 'tS' && e.target.id !== 'tB') return;
+  const k = ui.tpl, l = ui.tplLang, s = $('#tS').value, b = $('#tB').value;
+  DB.tpl[k] = DB.tpl[k] || {};
+  if (s === TPL[k][l].s && b === TPL[k][l].b) delete DB.tpl[k][l]; else DB.tpl[k][l] = { s, b };
+  save();
+  const sample = DB.res.find(r => r.status === 'caka') || DB.res[0];
+  $('#tPrev').textContent = fillTpl(b, sample, l, { note: 'Sem príde vaša poznámka.' });
+});
+view.addEventListener('submit', e => e.preventDefault());
+/* časová os z klávesnice: šípky posúvajú, rezervácie sú dostupné tabulátorom */
+view.addEventListener('keydown', e => { if (e.target.id === 'cal' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.target.scrollLeft += e.key === 'ArrowRight' ? 120 : -120; e.preventDefault(); } });
+let qT = 0;
+$('#q').addEventListener('input', e => { ui.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { if (ui.q.trim()) ui.filter = 'vsetky'; if (ui.view !== 'dopyty') go('dopyty'); else render(); }, 120); });
+$('#add').addEventListener('click', e => newForm({ date: ui.view === 'stoly' ? ui.day : TODAY }, e.currentTarget));
+function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) { /* bez úložiska nie je čo mazať */ } DB = seed(); save(); ui.sel = null; ui.filter = 'caka'; ui.q = ''; ui.day = TODAY; ui.zone = 'all'; ui.gTab = 'dnes'; $('#q').value = ''; go('prehlad', null, true); render(true); toast('Ukážka je vrátená do pôvodného stavu.'); }
+$('#reset').addEventListener('click', resetDemo);
+PHONE.addEventListener('change', () => render());
+
+load();
+if (!localStorage.getItem(KEY)) save();
+parseHash();
+render(true);
+placeThumb(false);
+})();
+</script>
+</body>
+</html>

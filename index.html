@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ML&amp;T Marketing – poriadok v dopytoch, viac zákaziek</title>
-<meta name="description" content="Upraceme vám dopyty z telefónu, e-mailu, webu aj sociálnych sietí do jedného prehľadu, aby sa žiadny nestratil a viac z nich sa zmenilo na zaplatené zákazky.">
+<title>ML&amp;T Marketing – kemp v 3D a rezervácie v jednej aplikácii</title>
+<meta name="description" content="Kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia, kde má majiteľ všetky dopyty, kalendár a platby zoradené a označené.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
-<meta property="og:title" content="ML&amp;T Marketing – poriadok v dopytoch, viac zákaziek">
-<meta property="og:description" content="Upraceme vám dopyty. Viac z nich sa zmení na peniaze. Prehľad dopytov a web pre firmy, ktoré denne vybavujú zákazníkov a termíny.">
+<meta property="og:title" content="ML&amp;T Marketing – kemp v 3D a rezervácie v jednej aplikácii">
+<meta property="og:description" content="Hosť si kemp prejde v 3D a vyberie si parcelu. Majiteľ má dopyty, kalendár a platby zoradené v aplikácii Recepcia.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://matuslenicky.github.io/ml-marketing/">
 <link rel="canonical" href="https://matuslenicky.github.io/ml-marketing/">
@@ -120,7 +120,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 
 /* Ukážky v úvode: segmented control + okno prehliadača s mäkkým tieňom */
 .show { background: var(--tint); color: var(--ink); border-radius: var(--r-xl); padding: clamp(14px, 3vw, 44px) clamp(14px, 4vw, 56px) clamp(20px, 3vw, 44px); overflow-x: clip; }
-.show-tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: min(100%, 440px); margin-inline: auto; padding: 4px; background: rgba(28, 38, 45, 0.07); border-radius: 999px; }
+.show-tabs { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: min(100%, 400px); margin-inline: auto; padding: 4px; background: rgba(28, 38, 45, 0.07); border-radius: 999px; }
 .show-thumb { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--white); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.06); pointer-events: none; }
 .show-tab { position: relative; z-index: 1; min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 500; font-size: 0.9375rem; letter-spacing: -0.008em; cursor: pointer; transition: color 0.2s, transform 0.1s ease-out; }
 .show-tab[aria-selected="true"] { background: var(--white); color: var(--ink); font-weight: 600; }
@@ -145,7 +145,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 
 /* Ďalšie návrhy: tri rovnaké karty */
 .works { display: grid; gap: clamp(16px, 2vw, 24px); margin-top: clamp(36px, 4vw, 56px); }
-@media (min-width: 760px) { .works { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; margin-inline: auto; } }
+@media (min-width: 1080px) { .works { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; } }
 .work { display: flex; flex-direction: column; background: var(--white); border-radius: var(--r-lg); box-shadow: var(--sh-card); overflow: hidden; text-decoration: none; color: var(--ink); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
 .work[href]:active { transform: scale(0.985); transition-duration: 0.1s; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -340,8 +341,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   <section class="hero">
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <h1>Upraceme vám dopyty. Viac z&nbsp;nich sa zmení na peniaze.</h1>
-        <p class="hero-lead">Dopyty chodia telefonicky, <span class="nw">e-mailom</span>, cez Messenger aj formulár a&nbsp;časť z&nbsp;nich sa stratí: bez odpovede, bez ponuky, bez pripomenutia. Zozbierame ich na jedno miesto, dáme im poriadok a&nbsp;web nastavíme tak, aby zákazník poslal všetko hneď. Viac vybavených dopytov znamená viac zákaziek bez eura navyše do reklamy.</p>
+        <h1>Váš kemp v&nbsp;3D. Rezervácie v&nbsp;jednej aplikácii.</h1>
+        <p class="hero-lead">Hosť si kemp prejde v&nbsp;3D, vyberie termín a&nbsp;parcelu a&nbsp;pošle žiadosť. Vám príde do aplikácie Recepcia zoradená a&nbsp;označená: čo čaká na odpoveď, kto chce faktúru, kto má uhradené. Odpoviete zo šablóny na dve ťuknutia a&nbsp;kalendár sa zapíše sám.</p>
         <div class="hero-cta">
           <a class="btn" href="#kontakt">Napísať nám</a>
           <a class="btn btn-line" href="#prinos">Koľko vám uniká</a>
@@ -350,29 +351,21 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 
       <div class="show" id="ukazky">
         <div class="show-tabs" role="tablist" aria-label="Ukážka">
-          <button class="show-tab" type="button" role="tab" id="st-restauracia" aria-controls="sp-restauracia" aria-selected="true">Reštaurácia</button>
-          <button class="show-tab" type="button" role="tab" id="st-autoservis" aria-controls="sp-autoservis" aria-selected="false" tabindex="-1">Autoservis</button>
-          <button class="show-tab" type="button" role="tab" id="st-kemp" aria-controls="sp-kemp" aria-selected="false" tabindex="-1">Kemp</button>
+          <button class="show-tab" type="button" role="tab" id="st-kemp" aria-controls="sp-kemp" aria-selected="true">Web pre hostí</button>
+          <button class="show-tab" type="button" role="tab" id="st-recepcia" aria-controls="sp-recepcia" aria-selected="false" tabindex="-1">Aplikácia Recepcia</button>
         </div>
-        <div class="show-panel" role="tabpanel" id="sp-restauracia" aria-labelledby="st-restauracia">
-          <div class="frame"><img src="assets/img/demo-restauracia-1120.webp" srcset="assets/img/demo-restauracia-640.webp 640w, assets/img/demo-restauracia-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" alt="Web reštaurácie: pohľad do sály zhora, hosť si na ňom vyberá stôl"></div>
+        <div class="show-panel" role="tabpanel" id="sp-kemp" aria-labelledby="st-kemp">
+          <div class="frame"><img src="assets/img/kemp-web-1120.webp" srcset="assets/img/kemp-web-640.webp 640w, assets/img/kemp-web-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" alt="Ukážka webu kempu: areál v 3D zhora, voľné parcely zvolenej veľkosti žlté, obsadené červené, karta vybranej parcely s doplnkami a cenou pobytu"></div>
           <div class="show-foot">
-            <p class="show-cap"><b>Hosť si vyberie stôl priamo v&nbsp;sále</b>Vy dostanete rezerváciu s&nbsp;časom, počtom ľudí a&nbsp;konkrétnym stolom.</p>
-            <a class="btn btn-small" href="ukazky/restauracia/">Otvoriť ukážku</a>
-          </div>
-        </div>
-        <div class="show-panel" role="tabpanel" id="sp-autoservis" aria-labelledby="st-autoservis" hidden>
-          <div class="frame"><img src="assets/img/demo-autoservis-1120.webp" srcset="assets/img/demo-autoservis-640.webp 640w, assets/img/demo-autoservis-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" loading="lazy" alt="Web autoservisu: auto v dielni s klikateľnými bodmi pri kolese, motore a brzdách"></div>
-          <div class="show-foot">
-            <p class="show-cap"><b>Zákazník ukáže, čo treba opraviť</b>Do servisu príde dopyt s&nbsp;autom, problémom a&nbsp;želaným termínom.</p>
-            <a class="btn btn-small" href="ukazky/autoservis/">Otvoriť ukážku</a>
-          </div>
-        </div>
-        <div class="show-panel" role="tabpanel" id="sp-kemp" aria-labelledby="st-kemp" hidden>
-          <div class="frame"><img src="assets/img/pullmann-3d-1100.webp" srcset="assets/img/pullmann-3d-640.webp 640w, assets/img/pullmann-3d-1100.webp 1100w" sizes="(min-width: 1180px) 1000px, 88vw" width="1100" height="639" loading="lazy" alt="3D model kempu v Piešťanoch s parcelami, cestami a budovami"></div>
-          <div class="show-foot">
-            <p class="show-cap"><b>Hosť si vyberie parcelu v&nbsp;3D</b>Recepcia dostane pobyt s&nbsp;termínom, vozidlom a&nbsp;konkrétnym miestom.</p>
+            <p class="show-cap"><b>Hosť si vyberie parcelu priamo v&nbsp;kempe</b>Zvolí veľkosť, voľné parcely vidí zhora v&nbsp;3D, zapne doplnky a&nbsp;pošle žiadosť.</p>
             <a class="btn btn-small" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">Otvoriť ukážku</a>
+          </div>
+        </div>
+        <div class="show-panel" role="tabpanel" id="sp-recepcia" aria-labelledby="st-recepcia" hidden>
+          <div class="frame"><img src="assets/img/recepcia-1120.webp" srcset="assets/img/recepcia-640.webp 640w, assets/img/recepcia-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" loading="lazy" alt="Aplikácia Recepcia: zoznam dopytov, ktoré čakajú na odpoveď, vpravo detail dopytu s cenou pobytu"></div>
+          <div class="show-foot">
+            <p class="show-cap"><b>Vy máte dopyty zoradené a&nbsp;označené</b>Kalendár, platby a&nbsp;odpoveď hosťovi zo šablóny na jednom mieste.</p>
+            <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť aplikáciu</a>
           </div>
         </div>
       </div>
@@ -382,27 +375,27 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   <section class="sec sec-tint" id="moznosti" aria-labelledby="h-moznosti">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-moznosti">Od prvej správy po zaplatenú zákazku</h2>
-        <p>Zozbierame, upraceme a&nbsp;dotiahneme. Každý krok vráti časť dopytov, ktoré by inak prepadli.</p>
+        <h2 id="h-moznosti">Od výberu parcely po zaplatený pobyt</h2>
+        <p>Hosť dostane web, na ktorom si vie vybrať sám. Vy aplikáciu, v&nbsp;ktorej sa žiadny dopyt nestratí.</p>
       </div>
       <ul class="caps">
-        <li class="cap"><h3>Všetky dopyty na jednom mieste</h3><p>Telefón, <span class="nw">e-mail</span>, web, Messenger aj Instagram v&nbsp;jednom prehľade. Nič neostane v&nbsp;niekoho mobile ani pod reklamou v&nbsp;schránke.</p></li>
-        <li class="cap"><h3>Úplné zadanie hneď</h3><p>Web sa zákazníka opýta na všetko potrebné: službu, rozsah, termín aj fotky. Na ponuku nemusíte nič dopisovať.</p></li>
-        <li class="cap"><h3>Poriadok a&nbsp;priorita</h3><p>Každý dopyt má stav a&nbsp;hodnotu. Hneď vidíte, ktoré zákazky sú najväčšie a&nbsp;čo čaká na odpoveď najdlhšie.</p></li>
-        <li class="cap"><h3>Rýchla odpoveď</h3><p>Zákazník dostane potvrdenie hneď, vy upozornenie do mobilu. Kto sa ozve prvý, zákazku obvykle aj získa.</p></li>
-        <li class="cap"><h3>Ponuky, ktoré neprepadnú</h3><p>Keď zákazník na ponuku neodpovie, prehľad vám pripomenie ozvať sa. Rozbehnuté zákazky sa nestratia v&nbsp;zabudnutí.</p></li>
-        <li class="cap"><h3>Výsledok v&nbsp;eurách</h3><p>Každý mesiac vidíte, koľko dopytov prišlo, koľko sa zmenilo na zákazku a&nbsp;akú majú hodnotu. Jasne vidno, čo zaberá.</p></li>
+        <li class="cap"><h3>Kemp v&nbsp;3D podľa skutočnosti</h3><p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek: budovy, cesty, parcely aj stromy na svojom mieste.</p></li>
+        <li class="cap"><h3>Výber termínu a&nbsp;parcely</h3><p>Hosť hneď vidí, čo je voľné, či sa mu tam zmestí karavan a&nbsp;koľko bude pobyt stáť podľa vášho cenníka.</p></li>
+        <li class="cap"><h3>Žiadosť so všetkým potrebným</h3><p>Termín, posádka, vozidlo, elektrina, pes aj poznámka. Na nič sa nemusíte dopytovať.</p></li>
+        <li class="cap"><h3>Dopyty zoradené a&nbsp;označené</h3><p>Čaká na odpoveď, chce faktúru, schválené, zamietnuté. Web, <span class="nw">e-mail</span> aj telefón v&nbsp;jednom zozname.</p></li>
+        <li class="cap"><h3>Odpoveď zo šablóny</h3><p>Schválenie, iná parcela alebo zamietnutie na dve ťuknutia. Po slovensky, anglicky aj nemecky, s&nbsp;vašou poznámkou.</p></li>
+        <li class="cap"><h3>Kalendár a&nbsp;platby bez zošita</h3><p>Schválený pobyt sa zapíše do kalendára sám. Pri príchode jedným ťuknutím označíte, kto zaplatil.</p></li>
       </ul>
       <div class="calc" id="prinos" role="group" aria-labelledby="h-calc">
         <div class="calc-in">
           <h3 id="h-calc">Koľko vám dnes uniká</h3>
-          <p class="calc-sub">Posuňte čísla podľa vašej firmy. Výpočet beží len vo vašom prehliadači.</p>
-          <div class="calc-row"><label for="c-n">Dopyty za mesiac</label><output for="c-n" id="o-n"></output><input id="c-n" type="range" min="5" max="300" step="5" value="40"></div>
-          <div class="calc-row"><label for="c-v">Priemerná zákazka</label><output for="c-v" id="o-v"></output><input id="c-v" type="range" min="50" max="5000" step="50" value="400"></div>
+          <p class="calc-sub">Posuňte čísla podľa vášho kempu. Výpočet beží len vo vašom prehliadači.</p>
+          <div class="calc-row"><label for="c-n">Dopyty za mesiac v&nbsp;sezóne</label><output for="c-n" id="o-n"></output><input id="c-n" type="range" min="5" max="400" step="5" value="80"></div>
+          <div class="calc-row"><label for="c-v">Priemerná cena pobytu</label><output for="c-v" id="o-v"></output><input id="c-v" type="range" min="40" max="1200" step="10" value="160"></div>
           <div class="calc-row"><label for="c-p">Dopyty bez odpovede alebo bez ponuky</label><output for="c-p" id="o-p"></output><input id="c-p" type="range" min="5" max="50" step="1" value="15"></div>
         </div>
         <div class="calc-out" aria-live="polite">
-          <p class="calc-k">Nevybavené dopyty za mesiac</p>
+          <p class="calc-k">Nevybavené dopyty za mesiac sezóny</p>
           <p class="calc-v" id="r-lost"></p>
           <p class="calc-k">Keď z&nbsp;nich premeníte čo i&nbsp;len štvrtinu</p>
           <p class="calc-big" id="r-gain"></p>
@@ -416,31 +409,32 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   <section class="sec" id="prace" aria-labelledby="h-prace">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-prace">Ďalšie naše návrhy</h2>
+        <h2 id="h-prace">Vyskúšajte si to z&nbsp;oboch strán</h2>
+        <p>Ukážka je postavená na skutočnom kempe v&nbsp;Piešťanoch. Pošlite na webe pre hostí žiadosť a&nbsp;hneď ju uvidíte v&nbsp;aplikácii. Hostia a&nbsp;obsadenosť sú vymyslení, nič sa nikam neodosiela.</p>
       </div>
       <div class="works">
-        <a class="work" href="https://matuslenicky.github.io/ok-castkovce/" target="_blank" rel="noopener">
-          <div class="work-media"><div class="frame"><img src="assets/img/klub-castkovce-640.webp" width="640" height="400" loading="lazy" alt="Návrh webu OK Častkovce: spoločná fotka klubu na štadióne a najbližší zápas A-mužstva"></div></div>
+        <a class="work" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">
+          <div class="work-media"><div class="frame"><img src="assets/img/kemp-web-640.webp" width="640" height="400" loading="lazy" alt="Web kempu pre hostí s 3D pohľadom na areál"></div></div>
           <div class="work-body">
-            <h3>OK Častkovce</h3>
-            <p>Návrh nového webu klubu: zápasy, mužstvá, mládež a&nbsp;novinky. Obsah si klub upraví sám v&nbsp;administrácii.</p>
-            <span class="work-link">Otvoriť web</span>
+            <h3>Web pre hostí</h3>
+            <p>Veľkosť parcely, výber priamo v&nbsp;3D, doplnky, cena pobytu a&nbsp;žiadosť.</p>
+            <span class="work-link">Otvoriť ukážku</span>
           </div>
         </a>
-        <a class="work" href="https://matuslenicky.github.io/ofk-kovarce/" target="_blank" rel="noopener">
-          <div class="work-media"><div class="frame"><img src="assets/img/klub-kovarce-640.webp" width="640" height="400" loading="lazy" alt="Návrh klubového webu so zápasmi v mesačnom kalendári"></div></div>
+        <a class="work" href="ukazky/recepcia/">
+          <div class="work-media"><div class="frame"><img src="assets/img/recepcia-640.webp" width="640" height="400" loading="lazy" alt="Aplikácia Recepcia so zoznamom dopytov"></div></div>
           <div class="work-body">
-            <h3>Klub s&nbsp;kalendárom zápasov</h3>
-            <p>Každý klub má vlastný vzhľad podľa erbu a&nbsp;obce.</p>
-            <span class="work-link">Otvoriť návrh</span>
+            <h3>Aplikácia Recepcia</h3>
+            <p>To, čo vidí majiteľ: dopyty, kalendár parciel, platby a&nbsp;šablóny odpovedí.</p>
+            <span class="work-link">Otvoriť aplikáciu</span>
           </div>
         </a>
-        <a class="work" href="https://matuslenicky.github.io/hlbina/" target="_blank" rel="noopener">
-          <div class="work-media"><div class="frame"><img src="assets/img/hlbina-640.webp" width="640" height="400" loading="lazy" alt="Úvod webu HLBINA: sklenená fľaša vody na kameni v krajine"></div></div>
+        <a class="work" href="ukazky/dvanastka/">
+          <div class="work-media"><div class="frame"><img src="assets/img/dvanastka-640.webp" width="640" height="400" loading="lazy" alt="Aplikácia na rezervácie stolov: stoly baru po hodinách s potvrdenými a čakajúcimi rezerváciami"></div></div>
           <div class="work-body">
-            <h3>Značka vody HLBINA</h3>
-            <p>Koncept značky: web aj zábery fliaš vznikli v&nbsp;3D, bez fotenia.</p>
-            <span class="work-link">Otvoriť web</span>
+            <h3>Rezervácie stolov</h3>
+            <p>Pre bar alebo reštauráciu v&nbsp;areáli: dopyty, stoly po hodinách a&nbsp;hostia večera.</p>
+            <span class="work-link">Otvoriť ukážku pre bar</span>
           </div>
         </a>
       </div>
@@ -450,84 +444,70 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   <section class="sec sec-tint" id="pre-koho" aria-labelledby="h-koho">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-koho">Pre firmy, ktoré denne vybavujú dopyty a&nbsp;termíny</h2>
-        <p>Rovnaký základ prispôsobíme vášmu odboru, aby ste od zákazníka dostali presne tie údaje, s&nbsp;ktorými viete hneď pracovať. Na Slovensku aj v&nbsp;zahraničí, v&nbsp;jazyku vašich zákazníkov.</p>
+        <h2 id="h-koho">Pre kempy, ktoré chcú viac priamych rezervácií</h2>
+        <p>Venujeme sa len kempom. Vďaka tomu vieme, na čo sa hosť pýta a&nbsp;čo recepcia potrebuje vedieť ešte pred jeho príchodom.</p>
       </div>
       <dl class="who" id="who-list">
-        <div><dt>Výroba, montáž a&nbsp;remeslá</dt><dd>Rozmery, požiadavky a&nbsp;fotky pripravené na cenovú ponuku.</dd></div>
-        <div><dt>Kempy, chaty a&nbsp;penzióny</dt><dd>Pobyt, počet hostí a&nbsp;konkrétne miesto v&nbsp;jednej žiadosti.</dd></div>
-        <div><dt>Reštaurácie a&nbsp;kaviarne</dt><dd>Čas, počet hostí a&nbsp;stôl bez telefonovania.</dd></div>
-        <div><dt>Autoservisy a&nbsp;pneuservisy</dt><dd>Auto, problém a&nbsp;želaný termín ešte pred príchodom.</dd></div>
-        <div><dt>Kaderníctva, salóny a&nbsp;štúdiá</dt><dd>Služba, pracovník a&nbsp;voľný termín v&nbsp;jednom kalendári.</dd></div>
-        <div><dt>Športoviská, kluby a&nbsp;požičovne</dt><dd>Kurt, vybavenie alebo termín bez ručného zapisovania.</dd></div>
-        <div><dt>Markízy, pergoly, ploty a&nbsp;brány</dt><dd>Rozmery a&nbsp;vyhotovenie zostavené priamo na webe.</dd></div>
-        <div><dt>Kuchyne a&nbsp;nábytok na mieru</dt><dd>Pôdorys, rozmery a&nbsp;predstava ešte pred stretnutím.</dd></div>
-        <div><dt>Kúrenie, klimatizácie a&nbsp;fotovoltika</dt><dd>Typ domu, požiadavky a&nbsp;fotky pripravené na obhliadku.</dd></div>
-        <div><dt>Karosárne, lakovne a&nbsp;detailing</dt><dd>Fotky poškodenia a&nbsp;údaje o&nbsp;aute ešte pred obhliadkou.</dd></div>
-        <div><dt>Upratovanie domov a&nbsp;firiem</dt><dd>Plocha, typ upratovania a&nbsp;pravidelnosť v&nbsp;jednom dopyte.</dd></div>
-        <div><dt>Sťahovanie a&nbsp;vypratávanie</dt><dd>Adresy, poschodia a&nbsp;objem pripravené na cenu.</dd></div>
-        <div><dt>Záhrady a&nbsp;údržba exteriéru</dt><dd>Plocha, fotky a&nbsp;termín sezónnych prác.</dd></div>
-        <div><dt>Veterinári a&nbsp;psie salóny</dt><dd>Zviera, dôvod návštevy a&nbsp;voľný termín.</dd></div>
-        <div><dt>Autoškoly a&nbsp;kurzy</dt><dd>Voľné jazdy, lekcie a&nbsp;miesta v&nbsp;skupine.</dd></div>
-        <div><dt>Sály, svadby a&nbsp;podujatia</dt><dd>Dátum, počet hostí a&nbsp;priestor v&nbsp;jednej žiadosti.</dd></div>
-        <div><dt>Zážitky a&nbsp;atrakcie</dt><dd>Únikové hry, motokáry a&nbsp;výlety s&nbsp;časom a&nbsp;počtom ľudí.</dd></div>
-        <div><dt>Privátne wellness a&nbsp;sauny</dt><dd>Voľná hodina a&nbsp;počet osôb bez telefonovania.</dd></div>
+        <div><dt>Kempy a&nbsp;autokempy</dt><dd>Parcely, voľné státie aj stanová lúka s&nbsp;vaším cenníkom a&nbsp;sezónami.</dd></div>
+        <div><dt>Státia pre karavany a&nbsp;obytné autá</dt><dd>Rozmery miest, prípojky a&nbsp;dĺžka vozidla ešte pred príchodom.</dd></div>
+        <div><dt>Chatové osady a&nbsp;glamping</dt><dd>Chatky a&nbsp;stany podľa počtu lôžok, každá na svojom mieste v&nbsp;areáli.</dd></div>
+        <div><dt>Kemp s&nbsp;reštauráciou alebo barom</dt><dd>Rezervácia stola v&nbsp;tom istom systéme, podnik v&nbsp;3D ako doplnok.</dd></div>
+        <div><dt>Sezónne aj celoročné areály</dt><dd>Iné ceny mimo sezóny, zľava za dlhší pobyt a&nbsp;zatvorené termíny.</dd></div>
+        <div><dt>Hostia zo zahraničia</dt><dd>Odpovede po slovensky, anglicky aj nemecky jedným ťuknutím.</dd></div>
       </dl>
-      <div class="who-toggle" id="who-toggle" hidden><button class="btn btn-line btn-small" id="who-btn" type="button" aria-expanded="false" aria-controls="who-list">Ukázať ďalších 12 odborov</button></div>
-      <p class="who-more">Váš odbor tu nie je? <a href="#kontakt">Napíšte nám</a>, čo robíte. Ak riešite dopyty alebo termíny, základ bude rovnaký.</p>
+      <p class="who-more">Neviete, či sa to hodí pre váš areál? <a href="#kontakt">Napíšte nám</a>, pozrieme sa na váš web a&nbsp;povieme to na rovinu.</p>
     </div>
   </section>
 
   <section class="sec" id="cennik" aria-labelledby="h-cennik">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-cennik">Tri úrovne podľa toho, koľko dopytov vybavujete</h2>
-        <p>Cena závisí od rozsahu, nie od odvetvia. Presnú sumu dostanete písomne po krátkom hovore, ešte pred začatím práce.</p>
+        <h2 id="h-cennik">Cenník pre kempy</h2>
+        <p>Presnú sumu dostanete písomne po krátkom hovore, ešte pred začatím práce. Hostia platia priamo vám, cez nás nejdú žiadne ich peniaze.</p>
       </div>
       <div class="packs">
         <article class="pack">
-          <h3>Web</h3>
-          <p class="pack-for">Služby, cenník a&nbsp;kontakt na jednej adrese.</p>
-          <p class="pack-price"><strong>od 390&nbsp;€</strong><span>jednorazovo</span></p>
+          <h3>Rezervácie bez 3D</h3>
+          <p class="pack-for">Nový alebo prerobený web kempu a&nbsp;aplikácia Recepcia.</p>
+          <p class="pack-price"><strong>na mieru</strong><span>cenu napíšeme<br>po hovore</span></p>
           <ul>
-            <li>Služby, cenník, fotky a&nbsp;kontakt</li>
-            <li>Formulár, ktorý sa opýta na všetko potrebné</li>
-            <li>Každý dopyt do <span class="nw">e-mailu</span> s&nbsp;prehľadným zadaním</li>
-            <li>Objednávka aj cez Messenger alebo Instagram</li>
-            <li>Mapa a&nbsp;otváracie hodiny</li>
-            <li>Texty upravíme z&nbsp;vašich podkladov</li>
+            <li>Úprava súčasného webu alebo nový web</li>
+            <li>Výber termínu a&nbsp;miesta zo zoznamu a&nbsp;plánu</li>
+            <li>Žiadosť so všetkými údajmi o&nbsp;pobyte</li>
+            <li>Aplikácia Recepcia: dopyty, kalendár, platby</li>
+            <li>Šablóny odpovedí v&nbsp;troch jazykoch</li>
+            <li>Evidencia faktúr a&nbsp;úhrad na mieste</li>
           </ul>
-          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Web">Mám záujem</a>
+          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Rezervácie bez 3D">Mám záujem</a>
         </article>
         <article class="pack best">
           <span class="pack-tag">Odporúčame</span>
-          <h3>Web s&nbsp;rezerváciou</h3>
-          <p class="pack-for">Termíny, miesta a&nbsp;všetky dopyty v&nbsp;jednom prehľade.</p>
-          <p class="pack-price"><strong>od 990&nbsp;€</strong><span>jednorazovo<br>+ od 29&nbsp;€ mesačne</span></p>
+          <h3>Kemp v&nbsp;3D</h3>
+          <p class="pack-for">Hosť si kemp prejde a&nbsp;parcelu si vyberie priamo v&nbsp;ňom.</p>
+          <p class="pack-price"><strong>3&nbsp;500&nbsp;€</strong><span>jednorazovo<br>+ 119&nbsp;€ mesačne</span></p>
           <ul>
-            <li>Všetko z&nbsp;úrovne Web</li>
-            <li>Výber termínu, stola alebo parcely</li>
-            <li>Prehľad dopytov so stavmi a&nbsp;pripomienkami</li>
-            <li>Dopyty z&nbsp;telefónu, <span class="nw">e-mailu</span> a&nbsp;sociálnych sietí na jednom mieste</li>
-            <li>Okamžité potvrdenie zákazníkovi</li>
-            <li>Mesačný prehľad: dopyty, zákazky, eurá</li>
+            <li>Všetko z&nbsp;úrovne Rezervácie bez 3D</li>
+            <li>3D model areálu podľa leteckej snímky a&nbsp;fotiek</li>
+            <li>Výber parcely priamo v&nbsp;3D</li>
+            <li>Zariadenie parcely: hosť si overí, či sa zmestí</li>
+            <li>Úpravy modelu, keď sa v&nbsp;areáli niečo zmení</li>
           </ul>
-          <a class="btn btn-small" href="#kontakt" data-pack="Web s rezerváciou">Mám záujem</a>
+          <a class="btn btn-small" href="#kontakt" data-pack="Kemp v 3D">Mám záujem</a>
         </article>
         <article class="pack">
-          <h3>Web s&nbsp;3D scénou</h3>
-          <p class="pack-for">Zákazník si vyberá priamo vo vašom priestore zobrazenom v&nbsp;3D.</p>
-          <p class="pack-price"><strong>od 2&nbsp;400&nbsp;€</strong><span>jednorazovo<br>+ od 79&nbsp;€ mesačne</span></p>
+          <h3>Bar alebo reštaurácia v&nbsp;3D</h3>
+          <p class="pack-for">Doplnok pre podnik v&nbsp;areáli alebo pri kempe.</p>
+          <p class="pack-price"><strong>1&nbsp;650&nbsp;€</strong><span>jednorazovo<br>+ 49&nbsp;€ mesačne</span></p>
           <ul>
-            <li>Všetko z&nbsp;úrovne Web s&nbsp;rezerváciou</li>
-            <li>3D model priestoru podľa fotiek a&nbsp;plánu</li>
-            <li>Výber miesta alebo služby priamo v&nbsp;scéne</li>
-            <li>Záloha kartou na váš účet</li>
+            <li>3D model interiéru podľa fotiek a&nbsp;pôdorysu</li>
+            <li>Hosť si vyberie stôl priamo v&nbsp;priestore</li>
+            <li>Rezervácie stolov zoradené a&nbsp;označené</li>
+            <li>Potvrdenie hosťovi zo šablóny</li>
           </ul>
-          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Web s 3D scénou">Mám záujem</a>
+          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Bar alebo reštaurácia v 3D">Mám záujem</a>
         </article>
       </div>
-      <p class="sec-note"><b>Poriadok v&nbsp;dopytoch k&nbsp;súčasnému webu.</b> Prehľad, stavy a&nbsp;pripomienky aj bez nového webu, cenu povieme po hovore. <b>Ďalšie služby.</b> Klubové weby s&nbsp;výsledkami zo Sportnetu od 49&nbsp;€ mesačne. 3D zábery produktov bez fotenia od 290&nbsp;€. Prevádzka a&nbsp;úpravy hotového webu od 15&nbsp;€ mesačne.</p>
+      <p class="sec-note"><b>Mesačná cena</b> je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. <b>Platby hostí</b> idú priamo vám: pri príchode na recepcii alebo na vašu zálohovú faktúru. Platobnú bránu k&nbsp;tomu nepotrebujete.</p>
     </div>
   </section>
 
@@ -535,13 +515,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
     <div class="wrap">
       <div class="sec-head">
         <h2 id="h-navrh">Návrh robíme na vašich podkladoch, preto je platený</h2>
-        <p>Úvodný hovor a&nbsp;cenová ponuka sú zadarmo. Návrh je už hotová práca: váš priestor v&nbsp;3D, vaše služby, ceny a&nbsp;fotky.</p>
+        <p>Úvodný hovor a&nbsp;cenová ponuka sú zadarmo. Návrh je už hotová práca: váš areál, vaše parcely, ceny a&nbsp;fotky.</p>
       </div>
       <div class="flow">
         <ol class="steps">
           <li>
             <h3>Hovor a&nbsp;cenová ponuka <span>zadarmo</span></h3>
-            <p>Za štvrť hodiny prejdeme, odkiaľ vám chodia dopyty a&nbsp;kde sa strácajú. Dostanete písomne úroveň, cenu a&nbsp;termín.</p>
+            <p>Za štvrť hodiny prejdeme, odkiaľ vám chodia rezervácie a&nbsp;kde sa strácajú. Dostanete písomne úroveň, cenu a&nbsp;termín.</p>
           </li>
           <li>
             <h3>Návrh na vašich podkladoch <span>poplatok</span></h3>
@@ -555,8 +535,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <aside class="fee" aria-labelledby="h-fee">
           <h3 id="h-fee">Poplatok za návrh</h3>
           <dl>
-            <div><dt>Web bez 3D scény</dt><dd>49&nbsp;€</dd></div>
-            <div><dt>Web s&nbsp;3D scénou alebo mapou</dt><dd>149&nbsp;€</dd></div>
+            <div><dt>Rezervácie bez 3D</dt><dd>49&nbsp;€</dd></div>
+            <div><dt>Kemp alebo podnik v&nbsp;3D</dt><dd>149&nbsp;€</dd></div>
           </dl>
           <p><b>Pri objednávke ho celý odpočítame z&nbsp;ceny.</b> Pri mesačných platbách z&nbsp;prvých splátok. Ak sa rozhodnete nepokračovať, nič ďalšie neplatíte.</p>
           <p>Návrh ostáva naším autorským dielom, kým nie je uhradená objednávka. Bez nej ho nemožno použiť ani odovzdať niekomu inému.</p>
@@ -570,12 +550,16 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       <h2 id="h-faq">Časté otázky</h2>
       <div class="faq-list">
         <details>
+          <summary>Ako hostia platia?</summary>
+          <p>Priamo vám: pri príchode na recepcii, alebo na zálohovú faktúru, ktorú im pošlete vy. Aplikácia len eviduje, kto má uhradené a&nbsp;komu faktúru ešte treba vystaviť. Cez nás nejdú žiadne peniaze hostí.</p>
+        </details>
+        <details>
           <summary>Ako zistíte, či to prinieslo viac peňazí?</summary>
-          <p>Prehľad počíta dopyty, čas do prvej odpovede, koľko z&nbsp;nich sa zmenilo na zákazku a&nbsp;akú hodnotu majú. Po prvom mesiaci vám ukážeme čísla oproti stavu na začiatku.</p>
+          <p>Aplikácia počíta dopyty, čas do prvej odpovede, koľko z&nbsp;nich sa zmenilo na pobyt a&nbsp;akú hodnotu majú. Po prvom mesiaci vám ukážeme čísla oproti stavu na začiatku.</p>
         </details>
         <details>
           <summary>Musíme kvôli tomu meniť web?</summary>
-          <p>Nie nutne. Prehľad dopytov vieme pripojiť k&nbsp;súčasnému formuláru a&nbsp;<span class="nw">e-mailu</span>. Web meníme len tam, kde z&nbsp;neho dopyty unikajú.</p>
+          <p>Nie nutne. Výber miesta a&nbsp;žiadosť vieme vložiť do súčasného webu ako novú podstránku. Web meníme len tam, kde z&nbsp;neho rezervácie unikajú.</p>
         </details>
         <details>
           <summary>Je cena z&nbsp;ponuky konečná?</summary>
@@ -583,19 +567,19 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         </details>
         <details>
           <summary>Máme už web. Dá sa rezervácia doplniť doň?</summary>
-          <p>Áno. Rezerváciu, mapu alebo 3D scénu vieme vložiť ako novú podstránku do existujúceho webu, vo vašom vzhľade. Na zvyšku webu sa nič nemení.</p>
+          <p>Áno. Rezerváciu, plán aj 3D kemp vieme vložiť ako novú podstránku do existujúceho webu, vo vašom vzhľade. Na zvyšku webu sa nič nemení.</p>
         </details>
         <details>
           <summary>Čo od nás potrebujete?</summary>
-          <p>Logo, fotky priestoru, cenník a&nbsp;otváracie hodiny. Pri 3D scéne aj plán alebo rozmery, stačí ručne nakreslený. Texty a&nbsp;zvyšok pripravíme my.</p>
+          <p>Cenník, zoznam parciel s&nbsp;rozmermi alebo plán areálu, fotky a&nbsp;logo. Pri 3D stačí adresa: areál postavíme podľa leteckej snímky a&nbsp;doladíme podľa vašich fotiek. Texty a&nbsp;zvyšok pripravíme my.</p>
         </details>
         <details>
           <summary>Komu web po dokončení patrí?</summary>
-          <p>Vám. Doména je registrovaná na vás, obsah aj údaje zákazníkov sú vaše a&nbsp;platby idú priamo na váš účet.</p>
+          <p>Vám. Doména je registrovaná na vás a&nbsp;obsah aj údaje hostí sú vaše.</p>
         </details>
         <details>
           <summary>Ako dlho trvá spustenie?</summary>
-          <p>Návrh máte do týždňa od úhrady poplatku. Jednoduchý web beží do 14&nbsp;dní od chvíle, keď máme podklady. Web s&nbsp;3D scénou má termín napísaný v&nbsp;ponuke.</p>
+          <p>Návrh máte do týždňa od úhrady poplatku. Rezervácie bez 3D bežia do 14&nbsp;dní od chvíle, keď máme podklady. Kemp v&nbsp;3D má termín napísaný v&nbsp;ponuke.</p>
         </details>
       </div>
     </div>
@@ -605,7 +589,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
     <div class="wrap contact-in">
       <div>
         <h2 id="h-kontakt">Napíšte nám, ozveme sa do jedného pracovného dňa</h2>
-        <p class="contact-lead">Stačí napísať, čím sa zaoberáte, koľko dopytov vám mesačne chodí a&nbsp;odkiaľ. Úvodný hovor a&nbsp;cenová ponuka sú zadarmo a&nbsp;k&nbsp;ničomu vás nezaväzujú.</p>
+        <p class="contact-lead">Stačí napísať, aký máte kemp, koľko rezervácií vám v&nbsp;sezóne chodí a&nbsp;odkiaľ. Úvodný hovor a&nbsp;cenová ponuka sú zadarmo a&nbsp;k&nbsp;ničomu vás nezaväzujú.</p>
         <div class="contact-ways">
           <a href="tel:+421907324441" data-contact="phone">+421 907 324 441</a>
         </div>
@@ -623,12 +607,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           <label for="f-pack">O&nbsp;čo máte záujem</label>
           <select id="f-pack" name="pack">
             <option value="">Ešte nevieme, poraďte nám</option>
-            <option>Poriadok v dopytoch k súčasnému webu</option>
-            <option>Web</option>
-            <option>Web s rezerváciou</option>
-            <option>Web s 3D scénou</option>
-            <option>Klubový web</option>
-            <option>3D zábery produktu</option>
+            <option>Kemp v 3D</option>
+            <option>Rezervácie bez 3D</option>
+            <option>Bar alebo reštaurácia v 3D</option>
           </select>
         </div>
         <div class="field">
@@ -652,7 +633,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       <a href="#otazky">Časté otázky</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <p class="foot-legal">Weby, dopyty a&nbsp;rezervácie pre firmy a&nbsp;služby. © 2026 ML&amp;T Marketing</p>
+    <p class="foot-legal">3D kempy a&nbsp;rezervácie pre kempy. © 2026 ML&amp;T Marketing</p>
   </div>
 </footer>
 
@@ -776,18 +757,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
     });
   });
 
-  /* Pre koho: na mobile najprv 6 odborov, zvyšok na tlačidlo (bez JS je vidno všetky) */
-  var whoList = document.getElementById('who-list');
-  var whoBtn = document.getElementById('who-btn');
-  var whoLabel = whoBtn.textContent;
-  whoList.classList.add('is-short');
-  document.getElementById('who-toggle').hidden = false;
-  whoBtn.addEventListener('click', function () {
-    var short = whoList.classList.toggle('is-short');
-    whoBtn.setAttribute('aria-expanded', short ? 'false' : 'true');
-    whoBtn.textContent = short ? whoLabel : 'Ukázať menej';
-    if (short) whoBtn.scrollIntoView({ block: 'center' });
-  });
 
   /* Tlačidlá úrovní predvyplnia formulár. Text data-pack sa musí zhodovať s <option>. */
   var select = document.getElementById('f-pack');
@@ -812,7 +781,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       document.getElementById('o-p').textContent = p.value + NB + '%';
       document.getElementById('r-lost').textContent = (Math.round(lost * 10) / 10).toLocaleString('sk-SK') + (lost % 1 ? ' dopytu' : lost === 1 ? ' dopyt' : lost < 5 ? ' dopyty' : ' dopytov') + ' v hodnote ' + fmt(val);
       document.getElementById('r-gain').textContent = '+' + fmt(gain) + ' mesačne';
-      document.getElementById('r-year').textContent = 'to je ' + fmt(gain * 12) + ' za rok';
+      document.getElementById('r-year').textContent = 'to je ' + fmt(gain * 5) + ' za päť mesiacov sezóny';
     }
     [n, v, p].forEach(function (el) { el.addEventListener('input', calc); });
     calc();

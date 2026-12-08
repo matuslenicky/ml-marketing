@@ -68,6 +68,7 @@ svg { display: block; flex: none; }
 .nav:not(.has-thumb) button[aria-current="page"] { background: var(--card); box-shadow: var(--sh-1); }
 .nav button[aria-current="page"] .ic { color: var(--accent); }
 .nav .lbl { flex: 1; min-width: 0; }
+.rail-link[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--sh-1); }
 .badge { min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 11px; background: var(--accent-deep); color: #fff; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .badge[data-n="0"] { display: none; }
 .badge[data-badge="dopyty"] { background: var(--c-wait); color: var(--c-wait-ink); }
@@ -342,10 +343,10 @@ svg { display: block; flex: none; }
 @media (max-width: 760px) {
   :root { --tabs-h: calc(62px + env(safe-area-inset-bottom)); --bar-h: 60px; }
   .app { display: block; }
-  .rail { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 40; height: auto; flex-direction: row; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-right: 0; background: rgba(236, 236, 239, .82); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 -1px 0 var(--hair); }
+  .rail { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 40; height: auto; flex-direction: row; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-right: 0; background: rgba(236, 236, 239, .95); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 -1px 0 var(--hair); }
   .brand, .rail-foot { display: none; }
-  .nav { flex: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
-  .nav-thumb { height: 50px; width: 20%; }
+  .nav { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .nav-thumb { height: 50px; width: 25%; }
   .nav button { flex-direction: column; justify-content: center; gap: 3px; min-height: 50px; padding: 0 2px; font-size: .6875rem; font-weight: 600; letter-spacing: .01em; text-align: center; }
   .nav .lbl { flex: none; }
   .nav .badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; font-size: .6875rem; }
@@ -418,6 +419,7 @@ svg { display: block; flex: none; }
     </div>
     <nav class="nav" id="nav" aria-label="Časti aplikácie"></nav>
     <div class="rail-foot">
+      <button class="rail-link" type="button" id="toTpl" title="Šablóny odpovedí"><span>Šablóny odpovedí</span></button>
       <a class="rail-link" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener" title="Web pre hostí"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.500S14.600 18.100 12 20.500c-2.600-2.400-3.900-5.200-3.900-8.500S9.400 5.900 12 3.500z"/></svg><span>Web pre hostí</span></a>
       <button class="rail-link" type="button" id="reset" title="Obnoviť ukážku"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400"/><path d="M4.500 4.500v4h4"/></svg><span>Obnoviť ukážku</span></button>
     </div>
@@ -447,7 +449,7 @@ svg { display: block; flex: none; }
    Údaje. Cenník a časy sú z webu kempu (cenník platný od 1. 3. 2026, ubytovací poriadok 2026).
    Hostia a rezervácie sú vymyslené. Ukážka beží na vzorovom dni v sezóne, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-recepcia-v2', INBOX = 'mlt-kemp-dopyty';
+const KEY = 'mlt-recepcia-v3', INBOX = 'mlt-kemp-dopyty';
 const TODAY = '2027-07-14', NOW = '2027-07-14T09:40';
 const DAY = 86400000;
 const TYPES = {
@@ -461,7 +463,7 @@ const UNITS = [];
 ['XL1', 'XL2'].forEach(id => UNITS.push({ id, t: 'XL' }));
 for (let i = 1; i <= 8; i++) UNITS.push({ id: 'L' + i, t: 'L' });
 for (let i = 1; i <= 23; i++) UNITS.push({ id: 'M' + i, t: 'M' });
-['A', 'C', 'D', 'F'].forEach(id => UNITS.push({ id, t: 'V' }));
+['A', 'C', 'D'].forEach(id => UNITS.push({ id, t: 'V' }));
 ['B', 'E', 'G'].forEach(id => UNITS.push({ id, t: 'S' }));
 const UNIT = {}; UNITS.forEach(u => { UNIT[u.id] = u; });
 const PARCELS = UNITS.filter(u => !TYPES[u.t].zone);
@@ -642,7 +644,7 @@ function pullInbox(quiet) {
     if (!TYPES[UNIT[g.unit].t].zone) DB.res = DB.res.filter(o => !(o.bg && o.unit === g.unit && o.status === 'schvalene' && o.from < g.to && g.from < o.to));
     const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
       created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false,
-      vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'zaloha' ? 'zaloha' : 'miesto', note: String(g.note || '').slice(0, 800), inv: null, depositPaid: null, paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
+      vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'zaloha' ? 'zaloha' : g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), inv: null, depositPaid: null, paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
     DB.res.push(r); n++;
   });
   if (n) { save(); if (!quiet) { toast(n === 1 ? 'Prišiel nový dopyt z webu.' : 'Prišli nové dopyty z webu: ' + n + '.'); render(); } }
@@ -657,19 +659,21 @@ const clashOf = r => TYPES[UNIT[r.unit].t].zone ? null : DB.res.find(o => o !== 
 const freeUnits = (from, to, except) => UNITS.filter(u => TYPES[u.t].zone || !DB.res.some(o => o !== except && o.unit === u.id && o.status === 'schvalene' && o.from < to && from < o.to));
 const needsInvoice = r => r.status !== 'zamietnute' && r.pay === 'zaloha' && !r.inv;
 const invoiceOpen = r => r.status !== 'zamietnute' && r.pay === 'zaloha' && !r.depositPaid && !r.paid;
+const cashInvoice = r => r.status !== 'zamietnute' && r.pay === 'faktura' && !r.paid;   // faktúra na recepcii (napr. príspevok na rekreáciu): platí sa v hotovosti, pri karte sa číslo faktúry nedá uviesť
 const dueNow = r => { const q = quote(r).total; return r.paid ? 0 : r.depositPaid ? q - r.inv.amount : q; };
 const overdue = r => !r.paid && ((r.inv && !r.depositPaid && r.inv.due < TODAY) || (r.status === 'schvalene' && r.from < TODAY));
 const counts = () => ({
   wait: DB.res.filter(r => r.status === 'caka').length,
-  inv: DB.res.filter(invoiceOpen).length,
+  inv: DB.res.filter(r => invoiceOpen(r) || cashInvoice(r)).length,
   unpaid: DB.res.filter(r => r.status === 'schvalene' && !r.paid).length
 });
 /* kategória dopytu: podľa nej je zoznam rozdelený do skupín a riadok dostane farebnú ikonu */
-const CATS = { caka: ['wait', 'clock', 'Čakajú na odpoveď'], faktura: ['inv', 'doc', 'Zálohová faktúra'], schvalene: ['ok', 'check', 'Schválené'], zamietnute: ['off', 'x', 'Zamietnuté'] };
+const CATS = { caka: ['wait', 'clock', 'Čakajú na odpoveď'], faktura: ['inv', 'doc', 'Faktúra'], schvalene: ['ok', 'check', 'Schválené'], zamietnute: ['off', 'x', 'Zamietnuté'] };
 const CAT_ORDER = { caka: 0, faktura: 1, schvalene: 2, zamietnute: 3 };
-const catOf = r => r.status === 'caka' ? 'caka' : r.status === 'zamietnute' ? 'zamietnute' : invoiceOpen(r) ? 'faktura' : 'schvalene';
+const catOf = r => r.status === 'caka' ? 'caka' : r.status === 'zamietnute' ? 'zamietnute' : invoiceOpen(r) || cashInvoice(r) ? 'faktura' : 'schvalene';
 function catIcon(r) { const c = r.status === 'caka' && clashOf(r) ? ['bad', 'warn'] : CATS[catOf(r)]; return '<span class="cat ' + c[0] + '" aria-hidden="true">' + ic(c[1]) + '</span>'; }
 /* štítky: mode 'row' = riadok zoznamu (stav už ukazuje ikona a nadpis skupiny), 'full' = detail aj so zdrojom dopytu */
+const rowTags = r => { const x = tagsOf(r, 'row'); return x ? '<span class="tags">' + x + '</span>' : ''; };
 function tagsOf(r, mode) {
   const t = [];
   if (mode !== 'row') {
@@ -680,11 +684,12 @@ function tagsOf(r, mode) {
   if (r.status === 'caka' && clashOf(r)) t.push(['bad', 'warn', 'Termín sa prekrýva']);
   if (r.status !== 'zamietnute') {
     if (r.paid) t.push(['ok', 'cash', 'Uhradené']);
+    else if (r.pay === 'faktura') t.push(['inv', 'doc', 'Faktúra, platí v hotovosti']);
     else if (r.pay === 'zaloha' && !r.inv) t.push(['inv', 'doc', 'Chce zálohovú faktúru']);
     else if (r.pay === 'zaloha' && !r.depositPaid) t.push([r.inv.due < TODAY ? 'bad' : 'inv', 'doc', r.inv.due < TODAY ? 'Faktúra po splatnosti' : 'Faktúra vystavená']);
     else if (r.depositPaid) t.push(['ok', 'doc', 'Záloha uhradená']);
     else if (r.status === 'schvalene' && r.from < TODAY) t.push(['bad', 'cash', 'Neuhradené']);
-    else t.push(['', 'cash', 'Platba na mieste']);
+    else if (mode !== 'row') t.push(['', 'cash', 'Platba na mieste']);
   }
   if (mode === 'full') t.push(['plain', r.source === 'web' ? 'globe' : r.source === 'email' ? 'mail' : 'phone', SOURCES[r.source]]);
   return t.map(x => '<span class="chip ' + x[0] + '">' + ic(x[1], 's') + esc(x[2]) + '</span>').join('');
@@ -746,22 +751,22 @@ const L10N = {
   sk: {
     range: (a, b) => fmtRange(a, b, true).replace(/\u00a0/g, ' '), day: s => dd(s) + '. ' + MON[mm(s) - 1] + ' ' + yy(s), nights: n => nightsTxt(n).replace(/\u00a0/g, ' '),
     crew: r => crewTxt(r).replace(/\u00a0/g, ' '), unit: (id, z) => z ? 'plocha ' + id + ' (' + TYPES[UNIT[id].t].name.toLowerCase() + ')' : 'parcela ' + id + ' (' + TYPES[UNIT[id].t].size + ')',
-    payOn: 'Pobyt sa platí pri príchode na recepcii.', payInv: (z, d) => 'Zálohovú faktúru na ' + z + ' Vám pošleme samostatným e-mailom. Zvyšok (' + d + ') sa platí pri príchode na recepcii.' },
+    payOn: 'Pobyt sa platí pri príchode na recepcii.', payCash: 'Pobyt sa platí pri príchode na recepcii. Faktúru Vám vystavíme na mieste, platí sa v hotovosti.', payInv: (z, d) => 'Zálohovú faktúru na ' + z + ' Vám pošleme samostatným e-mailom. Zvyšok (' + d + ') sa platí pri príchode na recepcii.' },
   en: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '–' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b) : dd(a) + ' ' + MON_EN[mm(a) - 1] + ' – ' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + ' ' + MON_EN[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' night' : ' nights'),
     crew: r => [r.adults + (r.adults === 1 ? ' adult' : ' adults'), r.kids ? r.kids + (r.kids === 1 ? ' child' : ' children') : '', r.pet ? 'dog' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'area ' + id + ' (free-standing space)' : 'pitch ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'approx.').replace(',', '.') + ')',
-    payOn: 'The stay is paid on arrival at the reception.', payInv: (z, d) => 'We will send you a deposit invoice for ' + z + ' in a separate e-mail. The balance (' + d + ') is paid on arrival at the reception.' },
+    payOn: 'The stay is paid on arrival at the reception.', payCash: 'The stay is paid on arrival at the reception. We will issue your invoice on site; invoices are paid in cash.', payInv: (z, d) => 'We will send you a deposit invoice for ' + z + ' in a separate e-mail. The balance (' + d + ') is paid on arrival at the reception.' },
   de: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '.–' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b) : dd(a) + '. ' + MON_DE[mm(a) - 1] + ' – ' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + '. ' + MON_DE[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' Nacht' : ' Nächte'),
     crew: r => [r.adults + (r.adults === 1 ? ' Erwachsener' : ' Erwachsene'), r.kids ? r.kids + (r.kids === 1 ? ' Kind' : ' Kinder') : '', r.pet ? 'Hund' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'Fläche ' + id + ' (freie Stellfläche)' : 'Stellplatz ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'ca.') + ')',
-    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payInv: (z, d) => 'Die Anzahlungsrechnung über ' + z + ' senden wir Ihnen in einer separaten E-Mail. Der Restbetrag (' + d + ') wird bei der Anreise an der Rezeption bezahlt.' }
+    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payCash: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt. Die Rechnung stellen wir Ihnen vor Ort aus; Rechnungen werden bar bezahlt.', payInv: (z, d) => 'Die Anzahlungsrechnung über ' + z + ' senden wir Ihnen in einer separaten E-Mail. Der Restbetrag (' + d + ') wird bei der Anreise an der Rezeption bezahlt.' }
 };
 function fillTpl(text, r, lang, o) {
   o = o || {};
   const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr), m = v => money(v).replace(/\u00a0/g, ' ');
   const inv = o.inv || r.inv, dep = inv ? inv.amount : q.deposit;
   const map = { meno: lang === 'sk' ? (r.name.split(' ').length > 1 ? r.name : firstName(r.name)) : r.name, termin: L.range(r.from, r.to), noci: L.nights(nightsOf(r)), miesto: L.unit(rr.unit, TYPES[UNIT[rr.unit].t].zone), posadka: L.crew(r), suma: m(q.total),
-    platba: r.pay === 'zaloha' ? L.payInv(m(dep), m(q.total - dep)) : L.payOn, poznamka: (o.note || '').trim(), faktura: inv ? inv.no : '', zaloha: m(dep), splatnost: inv ? L.day(inv.due) : '', doplatok: m(q.total - dep) };
+    platba: r.pay === 'zaloha' ? L.payInv(m(dep), m(q.total - dep)) : r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim(), faktura: inv ? inv.no : '', zaloha: m(dep), splatnost: inv ? L.day(inv.due) : '', doplatok: m(q.total - dep) };
   return text.replace(/\{(\w+)\}/g, (all, k) => k in map ? map[k] : all).replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -769,8 +774,8 @@ function fillTpl(text, r, lang, o) {
    Rozhranie
    ==================================================================================================== */
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
-const VIEWS = [['prehlad', 'Prehľad', 'home'], ['dopyty', 'Dopyty', 'inbox'], ['kalendar', 'Kalendár', 'cal'], ['platby', 'Platby', 'pay'], ['sablony', 'Šablóny', 'tpl']];
-const ui = { view: 'prehlad', sel: null, filter: 'vsetky', q: '', calStart: '2027-07-12', calType: 'all', payTab: 'neuhradene', tpl: 'schvalenie', tplLang: 'sk' };
+const VIEWS = [['prehlad', 'Prehľad', 'home'], ['dopyty', 'Dopyty', 'inbox'], ['kalendar', 'Kalendár', 'cal'], ['platby', 'Platby', 'pay'], ['sablony', 'Šablóny odpovedí', 'tpl', 1]];   // štvrtý údaj = nie je v hlavnom menu
+const ui = { view: 'prehlad', sel: null, filter: 'caka', q: '', calStart: '2027-07-12', calType: 'all', payTab: 'neuhradene', tpl: 'schvalenie', tplLang: 'sk' };
 const view = $('#view'), nav = $('#nav'), note = $('#note'), bar = $('#bar');
 const PHONE = window.matchMedia('(max-width: 760px)'), RM = () => Spring.reduced();
 document.addEventListener('touchstart', function () {}, { passive: true });   // iOS ukáže stlačenie (:active) až s týmto
@@ -782,8 +787,9 @@ if (window.ResizeObserver) new ResizeObserver(measure).observe(note);
 window.addEventListener('scroll', () => bar.classList.toggle('is-scrolled', window.scrollY > 4), { passive: true });
 
 /* navigácia: biely „palec“ pod aktívnou položkou ide pružinou z miesta, kde práve je */
-nav.innerHTML = '<span class="nav-thumb" aria-hidden="true"></span>' + VIEWS.map(v => '<button type="button" data-view="' + v[0] + '">' + ic(v[2]) + '<span class="lbl">' + v[1] + '</span>' + (v[0] === 'dopyty' || v[0] === 'platby' ? '<span class="badge" data-badge="' + v[0] + '" data-n="0"></span>' : '') + '</button>').join('');
+nav.innerHTML = '<span class="nav-thumb" aria-hidden="true"></span>' + VIEWS.filter(v => !v[3]).map(v => '<button type="button" data-view="' + v[0] + '">' + ic(v[2]) + '<span class="lbl">' + v[1] + '</span>' + (v[0] === 'dopyty' || v[0] === 'platby' ? '<span class="badge" data-badge="' + v[0] + '" data-n="0"></span>' : '') + '</button>').join('');
 nav.classList.add('has-thumb');
+$('#toTpl').insertAdjacentHTML('afterbegin', ic('tpl')); $('#toTpl').addEventListener('click', () => go('sablony'));
 const thumb = $('.nav-thumb', nav), tx = new Spring(0, { response: 0.32, damping: 1, eps: 0.2 }), ty = new Spring(0, { response: 0.32, damping: 1, eps: 0.2 });
 function paintThumb() { thumb.style.transform = 'translate(' + tx.x.toFixed(1) + 'px,' + ty.x.toFixed(1) + 'px)'; }
 tx.onUpdate = ty.onUpdate = paintThumb;
@@ -836,41 +842,34 @@ function vPrehlad() {
   const oldest = waiting[0];
   const bits = [];
   if (c.wait) bits.push('<b>' + pl(c.wait, 'dopyt čaká', 'dopyty čakajú', 'dopytov čaká') + '</b> na odpoveď');
-  if (c.inv) bits.push('<b>' + pl(c.inv, 'hosť chce', 'hostia chcú', 'hostí chce') + '</b> zálohovú faktúru');
+  if (c.inv) bits.push('<b>' + pl(c.inv, 'hosť chce', 'hostia chcú', 'hostí chce') + '</b> faktúru');
   if (arr.length) bits.push('dnes ' + (arr.length === 1 ? 'prichádza' : 'prichádzajú') + ' <b>' + pl(arr.length, 'posádka', 'posádky', 'posádok') + '</b>');
   let h = '<p class="lead">' + (bits.length ? bits.join(', ').replace(/^./, m => m.toUpperCase()) + '.' : 'Všetko je vybavené. Žiadny dopyt nečaká na odpoveď.') + '</p>';
-  h += '<div class="tiles">' +
-    tile('dopyty', 'caka', 'wait', 'clock', 'Čakajú na odpoveď', c.wait, oldest ? 'najdlhšie ' + ago(oldest.created).replace('pred ', '') : 'nič nečaká') +
-    tile('dopyty', 'faktura', 'inv', 'doc', 'Zálohová faktúra', c.inv, DB.res.filter(needsInvoice).length ? 'treba vystaviť: ' + DB.res.filter(needsInvoice).length : 'všetky vystavené') +
-    tile('kalendar', '', 'ink', 'in', 'Dnes prichádzajú', arr.length, 'odchádzajú: ' + dep.length) +
-    tile('platby', 'neuhradene', 'ink', 'cash', 'Na úhradu dnes', money(owed), unpaid.length ? 'od ' + pl(unpaid.length, 'posádky', 'posádok', 'posádok') + ' v kempe' : 'všetci v kempe majú zaplatené') + '</div>';
   h += '<div class="cols"><div class="stack">';
   h += '<section class="card"><div class="card-h"><h2>Treba vybaviť</h2>' + (waiting.length ? '<button class="link" type="button" data-go="dopyty" data-filter="caka">Všetky dopyty</button>' : '') + '</div>';
-  h += waiting.length ? '<ul class="list">' + waiting.slice(0, 6).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + nightsTxt(nightsOf(r)) + ' · ' + esc(r.unit) + ' · ' + ago(r.created) + '</span><span class="tags">' + tagsOf(r, 'row') + '</span></button>' +
+  h += waiting.length ? '<ul class="list">' + waiting.slice(0, 6).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + nightsTxt(nightsOf(r)) + ' · ' + esc(r.unit) + ' · ' + ago(r.created) + '</span>' + rowTags(r) + '</button>' +
     '<button class="btn btn-tint btn-sm" type="button" data-act="' + (clashOf(r) ? 'ina' : 'schvalit') + '" data-id="' + r.id + '">' + (clashOf(r) ? 'Ponúknuť iné' : 'Schváliť') + '</button></li>').join('') + '</ul>' : '<p class="empty"><b>Hotovo</b>Všetky dopyty majú odpoveď.</p>';
+  const toInv = DB.res.filter(r => r.status === 'schvalene' && needsInvoice(r));   // schválené pobyty, ktorým treba poslať zálohovú faktúru
+  if (toInv.length) h += '<ul class="list">' + toInv.slice(0, 4).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + esc(r.unit) + ' · chce zálohovú faktúru</span></button>' +
+    '<button class="btn btn-tint btn-sm" type="button" data-act="faktura" data-id="' + r.id + '">Vystaviť faktúru</button></li>').join('') + '</ul>';
   h += '</section></div><div class="stack">';
   h += '<section class="card"><div class="card-h"><h2>Dnes v kempe</h2><span class="hint num">' + fmtDay(TODAY) + '</span></div>';
   const today = arr.map(r => [r, 'in']).concat(dep.map(r => [r, 'out']));
   h += today.length ? '<ul class="list">' + today.map(x => { const r = x[0]; return '<li class="todo"><span class="cat sm ' + (x[1] === 'in' ? 'ink' : 'off') + '" aria-hidden="true">' + ic(x[1]) + '</span><button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + (x[1] === 'in' ? 'Príchod' : 'Odchod') + ' · ' + esc(unitTxt(r.unit)) + ' · ' + crewTxt(r) + '</span></button>' +
     (r.paid ? '<span class="chip ok">' + ic('check', 's') + 'Uhradené</span>' : '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať ' + money(dueNow(r)) + '</button>') + '</li>'; }).join('') + '</ul>' : '<p class="empty">Dnes nikto neprichádza ani neodchádza.</p>';
   h += '</section>';
-  h += '<section class="card"><div class="card-h"><h2>Obsadenosť parciel</h2><span class="hint">z ' + PARCELS.length + ' parciel</span></div><div class="occ" role="img" aria-label="Obsadenosť parciel na najbližších 7 dní: ' + [0, 1, 2, 3, 4, 5, 6].map(i => DOW2[dow(addDays(TODAY, i))] + ' ' + occ(addDays(TODAY, i))).join(', ') + '">';
-  for (let i = 0; i < 7; i++) { const d = addDays(TODAY, i), n = occ(d); h += '<div class="occ-d' + (i ? '' : ' today') + '" aria-hidden="true"><b>' + n + '</b><div class="occ-bar"><i style="height:' + Math.round(n / PARCELS.length * 100) + '%"></i></div><span>' + (i ? DOW2[dow(d)] : 'dnes') + '</span></div>'; }
-  h += '</div></section></div></div>';
-  h += '<p class="foot-links"><a class="btn btn-soft btn-sm" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">' + ic('globe') + 'Web pre hostí</a><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
+  h += '</div></div>';
+  h += '<p class="foot-links"><a class="btn btn-soft btn-sm" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">' + ic('globe') + 'Web pre hostí</a><button class="btn btn-soft btn-sm" type="button" data-go="sablony" data-filter="">' + ic('tpl') + 'Šablóny odpovedí</button><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
   return h;
-}
-function tile(goTo, filter, cls, icon, k, v, s) {
-  return '<button class="tile" type="button" data-go="' + goTo + '" data-filter="' + filter + '"><span class="tile-k"><span class="cat sm ' + cls + '" aria-hidden="true">' + ic(icon) + '</span>' + k + '</span><span class="tile-v">' + v + '</span><span class="tile-s">' + s + '</span></button>';
 }
 
 /* ---------- DOPYTY ---------- */
-const FILTERS = [['vsetky', 'Všetky', ''], ['caka', 'Čakajú', 'wait'], ['faktura', 'Zálohová faktúra', 'inv'], ['schvalene', 'Schválené', 'ok'], ['zamietnute', 'Zamietnuté', 'off']];
+const FILTERS = [['caka', 'Čakajú', 'wait'], ['faktura', 'Faktúra', 'inv'], ['schvalene', 'Schválené', 'ok'], ['zamietnute', 'Zamietnuté', 'off'], ['vsetky', 'Všetky', '']];
 function listOf() {
   const q = ui.q.trim().toLowerCase();
   return DB.res.filter(r => {
     if (ui.filter === 'caka' && r.status !== 'caka') return false;
-    if (ui.filter === 'faktura' && !invoiceOpen(r)) return false;
+    if (ui.filter === 'faktura' && !invoiceOpen(r) && !cashInvoice(r)) return false;
     if (ui.filter === 'schvalene' && r.status !== 'schvalene') return false;
     if (ui.filter === 'zamietnute' && r.status !== 'zamietnute') return false;
     if (ui.filter !== 'zamietnute' && ui.filter !== 'vsetky' && r.status === 'zamietnute') return false;
@@ -889,7 +888,7 @@ function vDopyty() {
     const k = catOf(r);
     if (k !== last) { rows += (last ? '</ul>' : '') + '<h2 class="sect"><span class="dot ' + CATS[k][0] + '" aria-hidden="true"></span>' + CATS[k][2] + '<i>' + list.filter(x => catOf(x) === k).length + '</i></h2><ul class="list">'; last = k; }
     rows += '<li><button class="row' + (r.fresh ? ' unread' : '') + '" type="button" data-sel="' + r.id + '" aria-current="' + (r.id === ui.sel) + '">' + catIcon(r) + '<span class="row-main"><span class="row-top"><b>' + esc(r.name) + '</b><span>' + (r.status === 'caka' ? ago(r.created) : fmtDay(r.from)) + '</span></span>' +
-      '<span class="row-mid">' + fmtRange(r.from, r.to) + ' · ' + nightsTxt(nightsOf(r)) + ' · ' + esc(r.unit) + '<span class="sr">, ' + CATS[k][2].toLowerCase() + '</span></span><span class="tags">' + tagsOf(r, 'row') + '</span></span></button></li>';
+      '<span class="row-mid">' + fmtRange(r.from, r.to) + ' · ' + nightsTxt(nightsOf(r)) + ' · ' + esc(r.unit) + '<span class="sr">, ' + CATS[k][2].toLowerCase() + '</span></span>' + rowTags(r) + '</span></button></li>';
   });
   h += list.length ? rows + '</ul>'
     : '<p class="empty"><b>Nič tu nie je</b>' + (ui.q ? 'Hľadaniu „' + esc(ui.q) + '“ nič nezodpovedá.' : 'V tomto filtri nie je žiadny dopyt.') + '</p>';
@@ -903,6 +902,7 @@ function detail(r) {
     const alt = freeUnits(r.from, r.to, r).filter(u => u.t === UNIT[r.unit].t)[0];
     h += '<p class="alert">' + ic('warn') + '<span><b>' + esc(unitTxt(r.unit)) + ' je v tomto termíne obsadená.</b> ' + esc(clash.name) + ', ' + fmtRange(clash.from, clash.to) + '.' + (alt ? ' Voľná je ' + esc(alt.id) + ' rovnakej veľkosti.' : '') + '</span></p>';
   }
+  if (cashInvoice(r)) h += '<p class="alert info">' + ic('doc') + '<span><b>Hosť potrebuje faktúru.</b> Platí sa v hotovosti na recepcii. Pri platbe kartou sa číslo faktúry nedá uviesť.</span></p>';
   if (r.status === 'schvalene' && needsInvoice(r)) h += '<p class="alert info">' + ic('doc') + '<span><b>Hosť chce zálohovú faktúru.</b> Vystavte ju a pošlite jedným ťuknutím nižšie.</span></p>';
   h += '<dl class="facts"><div><dt>Termín</dt><dd>' + fmtRange(r.from, r.to, true) + '<small>' + nightsTxt(nightsOf(r)) + ', príchod ' + DOW[dow(r.from)] + '</small></dd></div>' +
     '<div><dt>Miesto</dt><dd>' + esc(unitTxt(r.unit)) + '<small>' + esc(T.name) + ' · ' + T.size + '</small></dd></div>' +
@@ -910,7 +910,7 @@ function detail(r) {
     '<div><dt>Kontakt</dt><dd>' + (r.email ? '<span style="overflow-wrap:anywhere">' + esc(r.email) + '</span>' : esc(r.phone || 'neuvedený')) + (r.email && r.phone ? '<small>' + esc(r.phone) + '</small>' : '') + '</dd></div></dl>';
   if (r.note) h += '<div><h3 class="sub">' + (r.source === 'telefon' ? 'Poznámka recepcie' : 'Správa od hosťa') + '</h3><blockquote class="msg"' + (r.lang !== 'sk' && r.source !== 'telefon' ? ' lang="' + r.lang + '"' : '') + '>' + esc(r.note) + '</blockquote></div>';
   h += '<div><h3 class="sub">Cena pobytu podľa cenníka</h3><table class="bill"><tbody>' + q.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] < 0 ? '−' + NB + money(-x[1]) : money(x[1])) + '</td></tr>').join('') + '<tr class="sum"><td>Spolu</td><td>' + money(q.total) + '</td></tr></tbody></table>';
-  h += '<div class="pay-line"><span>' + (r.paid ? 'Uhradené ' + fmtDay(r.paid.at) + ' · ' + METHODS[r.paid.m].toLowerCase() : r.pay === 'zaloha' ? (r.inv ? 'Zálohová faktúra ' + esc(r.inv.no) + ' na ' + money(r.inv.amount) + (r.depositPaid ? ' · uhradená ' + fmtDay(r.depositPaid.at) : ' · splatná ' + fmtDay(r.inv.due)) : 'Hosť chce zálohovú faktúru (záloha ' + money(q.deposit) + ')') : 'Platí na mieste pri príchode') + '</span>' +
+  h += '<div class="pay-line"><span>' + (r.paid ? 'Uhradené ' + fmtDay(r.paid.at) + ' · ' + METHODS[r.paid.m].toLowerCase() : r.pay === 'zaloha' ? (r.inv ? 'Zálohová faktúra ' + esc(r.inv.no) + ' na ' + money(r.inv.amount) + (r.depositPaid ? ' · uhradená ' + fmtDay(r.depositPaid.at) : ' · splatná ' + fmtDay(r.inv.due)) : 'Hosť chce zálohovú faktúru (záloha ' + money(q.deposit) + ')') : r.pay === 'faktura' ? 'Faktúra na recepcii, platí sa v hotovosti' : 'Platí na mieste pri príchode') + '</span>' +
     (r.status === 'schvalene' && !r.paid ? '<b class="num">' + (r.depositPaid ? 'Doplatok ' : 'Na úhradu ') + money(dueNow(r)) + '</b>' : '') + '</div></div>';
   h += '<div><h3 class="sub">História</h3><ol class="hist">' + r.events.map(e => '<li><span>' + evText(e) + '</span><time>' + stamp(e.t) + '</time>' + (e.body ? '<details><summary>Zobraziť e-mail</summary><pre>' + esc(e.subject + '\n\n' + e.body) + '</pre></details>' : '') + '</li>').join('') + '</ol></div>';
   h += '</div><footer class="d-actions">';
@@ -965,9 +965,7 @@ function vPlatby() {
   const paid = appr.filter(r => r.paid && r.paid.at >= addDays(TODAY, -7)).sort((a, b) => a.paid.at > b.paid.at ? -1 : a.paid.at < b.paid.at ? 1 : 0);
   const cashWeek = un.filter(r => r.from >= TODAY && r.from < week).reduce((s, r) => s + dueNow(r), 0), late = un.filter(overdue);
   const got = paid.reduce((s, r) => s + quote(r).total, 0);
-  let h = '<div class="sums"><div class="sum"><span>Na úhradu pri príchodoch do 7 dní</span><b>' + money(cashWeek) + '</b><small>hostia platia na recepcii</small></div>' +
-    '<div class="sum"><span>Po termíne</span><b>' + late.length + '</b><small>' + (late.length ? 'faktúra po splatnosti alebo neuhradený pobyt' : 'nič nemešká') + '</small></div>' +
-    '<div class="sum"><span>Prijaté za 7 dní</span><b>' + money(got) + '</b><small>hotovosť, karta, prevod</small></div></div>';
+  let h = '<p class="lead">Do 7 dní treba na recepcii prijať <b>' + money(cashWeek) + '</b>' + (late.length ? ', <b>' + pl(late.length, 'platba je', 'platby sú', 'platieb je') + '</b> po termíne' : '') + '.</p>';
   h += '<div class="tools">' + seg('paytab', [['neuhradene', 'Neuhradené', un.length], ['uhradene', 'Uhradené', paid.length]], ui.payTab, 'Stav platby') + '</div><section class="card">';
   const list = ui.payTab === 'neuhradene' ? un : paid;
   h += list.length ? '<ul class="list">' + list.map(r => {
@@ -975,7 +973,7 @@ function vPlatby() {
     if (r.paid) due = '<span class="chip ok">' + ic('check', 's') + METHODS[r.paid.m] + '</span><span>' + fmtDay(r.paid.at) + '</span>';
     else if (needsInvoice(r)) { due = '<span class="chip inv">' + ic('doc', 's') + 'Chce zálohovú faktúru</span><span>záloha ' + money(q.deposit) + '</span>'; act = '<button class="btn btn-tint btn-sm" type="button" data-act="faktura" data-id="' + r.id + '">Vystaviť faktúru</button>'; }
     else if (r.inv && !r.depositPaid) { const od = r.inv.due < TODAY; due = '<span class="chip ' + (od ? 'bad' : 'inv') + '">' + ic('doc', 's') + (od ? 'Po splatnosti' : 'Faktúra vystavená') + '</span><span>' + esc(r.inv.no) + ' · ' + money(r.inv.amount) + ' · splatná ' + fmtDay(r.inv.due) + '</span>'; act = '<button class="btn btn-tint btn-sm" type="button" data-act="zaloha" data-id="' + r.id + '">Záloha prijatá</button>'; }
-    else { const od = r.from < TODAY; due = '<span class="chip ' + (od ? 'bad' : '') + '">' + ic('cash', 's') + (od ? 'Neuhradené' : r.depositPaid ? 'Doplatok na mieste' : 'Platba na mieste') + '</span><span>' + (r.from === TODAY ? 'prichádza dnes' : od ? 'v kempe od ' + fmtDay(r.from) : 'príchod ' + fmtDay(r.from)) + '</span>'; act = '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať platbu</button>'; }
+    else { const od = r.from < TODAY; due = '<span class="chip ' + (od ? 'bad' : '') + '">' + ic('cash', 's') + (od ? 'Neuhradené' : r.depositPaid ? 'Doplatok na mieste' : r.pay === 'faktura' ? 'Faktúra, hotovosť' : 'Platba na mieste') + '</span><span>' + (r.from === TODAY ? 'prichádza dnes' : od ? 'v kempe od ' + fmtDay(r.from) : 'príchod ' + fmtDay(r.from)) + '</span>'; act = '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať platbu</button>'; }
     return '<li class="pay"><button class="pay-who" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + esc(r.unit) + '</span></button><div class="pay-due">' + due + '</div><div class="pay-amt">' + money(r.paid ? q.total : dueNow(r)) + '</div>' + act + '</li>';
   }).join('') + '</ul>' : '<p class="empty"><b>' + (ui.payTab === 'neuhradene' ? 'Všetko je uhradené' : 'Za posledný týždeň žiadna platba') + '</b></p>';
   h += '<p class="more">' + (ui.payTab === 'neuhradene' ? (later ? 'Ďalších schválených pobytov s príchodom neskôr ako o týždeň: ' + later + '. Platia pri príchode na recepcii.' : 'Neskoršie pobyty sa sem doplnia týždeň pred príchodom.') : 'Platby prijaté za posledných 7 dní.') + '</p>';
@@ -1001,9 +999,11 @@ function render(moved) {
   $$('[data-badge]').forEach(b => { const n = b.dataset.badge === 'dopyty' ? c.wait : DB.res.filter(overdue).length; b.dataset.n = n; b.textContent = n; b.setAttribute('aria-label', b.dataset.badge === 'dopyty' ? ', čaká ' + n : ', po termíne ' + n); });
   $$('button[data-view]', nav).forEach(b => { if (b.dataset.view === ui.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   placeThumb(true);
+  thumb.style.opacity = $('button[aria-current="page"]', nav) ? '' : '0';
+  if (ui.view === 'sablony') $('#toTpl').setAttribute('aria-current', 'page'); else $('#toTpl').removeAttribute('aria-current');
   const v = VIEWS.find(x => x[0] === ui.view);
   $('#title').textContent = v[1];
-  $('#subtitle').textContent = ui.view === 'prehlad' ? 'Dnes je ' + fmtLong(TODAY) : ui.view === 'dopyty' ? 'Web, e-mail aj telefón na jednom mieste' : ui.view === 'kalendar' ? 'Schválené rezervácie sa zapíšu samy' : ui.view === 'platby' ? 'Hotovosť na mieste aj zálohové faktúry' : 'Odpovede hosťom v troch jazykoch';
+  $('#subtitle').textContent = ui.view === 'prehlad' ? 'Dnes je ' + fmtLong(TODAY) : ui.view === 'dopyty' ? 'Web, e-mail aj telefón na jednom mieste' : ui.view === 'kalendar' ? 'Schválené rezervácie sa zapíšu samy' : ui.view === 'platby' ? 'Hotovosť, karta aj faktúry' : 'Odpovede hosťom v troch jazykoch';
   document.title = v[1] + ' – Recepcia (ukážka) | ML&T Marketing';
   bar.classList.toggle('has-search', ui.view === 'dopyty');
   const keepTop = !changed && $('#cal') ? [$('#cal').scrollTop, $('#cal').scrollLeft] : null, dTop = !moved && $('#detail') ? $('#detail').scrollTop : 0;
@@ -1151,8 +1151,8 @@ sheetIn.addEventListener('submit', e => {
 /* prijatie platby: jedno ťuknutie na spôsob úhrady */
 function takePay(r, deposit, from) {
   const amt = deposit ? r.inv.amount : dueNow(r);
-  let h = head(deposit ? 'Záloha prijatá' : 'Prijať platbu') + '<div class="sh-body"><div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + fmtRange(r.from, r.to) + ' · ' + esc(unitTxt(r.unit)) + (deposit ? ' · ' + esc(r.inv.no) : '') + '</span></div><b class="num" style="font:650 1.5rem/1 var(--display);letter-spacing:-.03em">' + money(amt) + '</b></div><p class="lab">Ako hosť zaplatil?</p><div class="opts">';
-  (deposit ? ['prevod', 'hotovost', 'karta'] : ['hotovost', 'karta', 'prevod']).forEach((m, i) => { h += '<button class="opt" type="button" data-method="' + m + '" data-id="' + r.id + '" data-dep="' + (deposit ? 1 : 0) + '"' + (i ? '' : ' data-focus') + '>' + ic(m === 'prevod' ? 'doc' : 'cash') + '<span>' + METHODS[m] + '<small>' + (m === 'hotovost' ? 'na recepcii' : m === 'karta' ? 'terminál na recepcii' : 'pripísané na účet kempu') + '</small></span></button>'; });
+  let h = head(deposit ? 'Záloha prijatá' : 'Prijať platbu') + '<div class="sh-body"><div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + fmtRange(r.from, r.to) + ' · ' + esc(unitTxt(r.unit)) + (deposit ? ' · ' + esc(r.inv.no) : '') + '</span></div><b class="num" style="font:650 1.5rem/1 var(--display);letter-spacing:-.03em">' + money(amt) + '</b></div>' + (!deposit && r.pay === 'faktura' ? '<p class="alert info" style="margin:0">' + ic('doc') + '<span>Hosť potrebuje faktúru, preto platí v hotovosti. Pri karte sa číslo faktúry nedá uviesť.</span></p>' : '') + '<p class="lab">Ako hosť zaplatil?</p><div class="opts">';
+  (deposit ? ['prevod', 'hotovost', 'karta'] : r.pay === 'faktura' ? ['hotovost', 'prevod'] : ['hotovost', 'karta', 'prevod']).forEach((m, i) => { h += '<button class="opt" type="button" data-method="' + m + '" data-id="' + r.id + '" data-dep="' + (deposit ? 1 : 0) + '"' + (i ? '' : ' data-focus') + '>' + ic(m === 'prevod' ? 'doc' : 'cash') + '<span>' + METHODS[m] + '<small>' + (m === 'hotovost' ? 'na recepcii' : m === 'karta' ? 'terminál na recepcii' : 'pripísané na účet kempu') + '</small></span></button>'; });
   openSheet(h + '</div></div>', from);
 }
 sheetIn.addEventListener('click', e => {
@@ -1174,7 +1174,7 @@ function newForm(unit, day, from) {
     '<div class="two"><div class="field"><span id="lA">Dospelí</span><div class="stepper" role="group" aria-labelledby="lA"><button type="button" data-step="-1" data-for="adults" aria-label="Menej dospelých">−</button><output id="oAdults">2</output><button type="button" data-step="1" data-for="adults" aria-label="Viac dospelých">+</button></div></div>' +
     '<div class="field"><span id="lK">Deti 3 – 12 r.</span><div class="stepper" role="group" aria-labelledby="lK"><button type="button" data-step="-1" data-for="kids" aria-label="Menej detí">−</button><output id="oKids">0</output><button type="button" data-step="1" data-for="kids" aria-label="Viac detí">+</button></div></div></div>' +
     '<label class="sw">Elektrina<input type="checkbox" name="elec" role="switch" checked></label><label class="sw">Pes<input type="checkbox" name="pet" role="switch"></label>' +
-    '<div class="field"><span id="lP">Platba</span>' + seg('newpay', [['miesto', 'Na mieste'], ['zaloha', 'Zálohová faktúra']], 'miesto', 'Platba') + '</div>' +
+    '<div class="field"><span id="lP">Platba</span>' + seg('newpay', [['miesto', 'Na mieste'], ['faktura', 'S faktúrou'], ['zaloha', 'Záloha vopred']], 'miesto', 'Platba') + '</div>' +
     '<div class="field"><label for="nNote">Poznámka</label><textarea id="nNote" name="note" rows="2"></textarea></div>' +
     '<div class="pay-line" style="margin:0"><span>Cena pobytu podľa cenníka</span><b class="num" id="nSum"></b></div></div>' +
     '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn" type="submit">' + ic('check') + 'Uložiť rezerváciu</button></footer></form>';
@@ -1264,9 +1264,9 @@ view.addEventListener('submit', e => e.preventDefault());
 /* kalendár z klávesnice: šípky posúvajú, bunky dňa sú dostupné tabulátorom cez pásy pobytov */
 view.addEventListener('keydown', e => { if (e.target.id === 'cal' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.target.scrollLeft += e.key === 'ArrowRight' ? 120 : -120; e.preventDefault(); } });
 let qT = 0;
-$('#q').addEventListener('input', e => { ui.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { if (ui.view !== 'dopyty') { ui.filter = 'vsetky'; go('dopyty'); } else render(); }, 120); });
+$('#q').addEventListener('input', e => { ui.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { if (ui.q.trim()) ui.filter = 'vsetky'; if (ui.view !== 'dopyty') go('dopyty'); else render(); }, 120); });
 $('#add').addEventListener('click', e => newForm('', '', e.currentTarget));
-function resetDemo() { try { localStorage.removeItem(KEY); localStorage.removeItem(INBOX); } catch (e) { /* bez úložiska nie je čo mazať */ } DB = seed(); save(); ui.sel = null; ui.filter = 'vsetky'; ui.q = ''; $('#q').value = ''; go('prehlad', null, true); render(true); toast('Ukážka je vrátená do pôvodného stavu.'); }
+function resetDemo() { try { localStorage.removeItem(KEY); localStorage.removeItem(INBOX); } catch (e) { /* bez úložiska nie je čo mazať */ } DB = seed(); save(); ui.sel = null; ui.filter = 'caka'; ui.q = ''; $('#q').value = ''; go('prehlad', null, true); render(true); toast('Ukážka je vrátená do pôvodného stavu.'); }
 $('#reset').addEventListener('click', resetDemo);
 PHONE.addEventListener('change', () => render());
 

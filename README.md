@@ -1,6 +1,6 @@
 # ML&T Marketing
 
-Firemný web: poriadok v dopytoch firiem (telefón, e-mail, web, sociálne siete v jednom prehľade, stavy, pripomienky, výsledok v eurách), aby sa viac dopytov zmenilo na zákazky. Ukážky: weby s rezerváciou, výberom miesta alebo opravy, s 3D scénou z Blendera.
+Firemný web. Od 8. 12. 2026 jediné zameranie: kempy. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník na stránke: Rezervácie bez 3D (cena po hovore), Kemp v 3D 3 500 € + 119 € mesačne, Bar alebo reštaurácia v 3D 1 650 € + 49 € mesačne. Hostia platia priamo kempu (na mieste alebo na jeho zálohovú faktúru), cez ML&T nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
 
 Živá verzia: https://matuslenicky.github.io/ml-marketing/
 
@@ -18,6 +18,13 @@ Obe ukážky majú len miestnosť, služby a samotnú rezerváciu (bez úvodu, l
 - `ukazky/autoservis/` – RAMPA 7: auto na dvojstĺpovom zdviháku, pri skrolovaní vyjde hore (`assets/seq/`). Klik na službu priblíži diel a ukáže detailný záber (`assets/det/det-<služba>.webp`): otvorená kapota s motorom, zložené koleso s kotúčom, regloskop, stanica klimatizácie, diagnostický tablet, výfuk zospodu. V karte služby sa vyberá „S čím máte problém?“ alebo „Neviem príčinu – opíšem“, výber sa prenesie do objednávky aj do `admin.html`. Kapotu `blender/scena.py` vyreže z karosérie modelu `blender/auto.py` (generátor zo susedného projektu `parcela`). Render: `sh blender/blender.sh blender/scena.py --out <dir> --detaily all`, potom `python blender/webp.py <dir>`.
 
 Blender skripty berú zámok `.blender.lock` v koreni repozitára, aby naraz nebežali dva Blendery.
+
+### Ukážky pre kempy (odkazuje na ne hlavná stránka)
+
+- `ukazky/recepcia/` – aplikácia pre majiteľa kempu na údajoch Camping Pullmann (cenník je skutočný, hostia a obsadenosť vymyslení). Jeden súbor, stav v `localStorage` (`mlt-recepcia-v3`), „dnes“ je pevne 14. 7. 2027. Od 8. 12. 2026 zjednodušená: prehľad má len vetu, „Treba vybaviť“ a „Dnes v kempe“, menu má štyri časti (šablóny odpovedí sú dole v bočnom paneli), dopyty sa otvárajú na čakajúcich. Platba `faktura` = faktúra na recepcii, platí sa v hotovosti (pri karte sa číslo faktúry nedá uviesť). Žiadosti z webu pre hostí číta z `localStorage` kľúča `mlt-kemp-dopyty` (rovnaká doména github.io).
+- Web pre hostí je v repozitári `parcela` (`kempy/pullmann/`, šablóna `kempy/demo-template-3d.html`, lebo `camp.json` má `flow: '3d'`; `node kempy/build-demo.js pullmann`). Hosť zvolí termín a veľkosť (M, L, XL) a parcelu si vyberie priamo v 3D pohľade zhora; voľné státie a stanovú lúku prideľuje recepcia na mieste. Obsadené miesta pre 16. – 19. 7. 2027 musia sedieť s ručne napísanými pobytmi v Recepcii.
+- `ukazky/dvanastka/` – rezervácie stolov pre bar alebo reštauráciu v areáli (dopyty, stoly po hodinách, hostia večera, šablóny). Rovnaká stavba ako Recepcia; hostia, rezervácie aj rozloženie stolov sú vymyslené, skutočné údaje podniku v nej nie sú.
+- `ukazky/restauracia/` a `ukazky/autoservis/` ostali v repozitári, hlavná stránka na ne už neodkazuje.
 
 ## Ako je to postavené
 
