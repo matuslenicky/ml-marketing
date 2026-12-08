@@ -211,22 +211,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .cap h3 { font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.3125rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.018em; }
 .cap p { margin-top: 10px; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 
-/* Kalkulačka: koľko dopytov a eur dnes uniká */
-.calc { display: grid; gap: clamp(24px, 3vw, 40px); margin-top: clamp(20px, 2.4vw, 32px); padding: clamp(24px, 3.2vw, 44px); border-radius: var(--r-xl); background: var(--white); box-shadow: var(--sh-card); }
-@media (min-width: 900px) { .calc { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } }
-.calc h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.024em; }
-.calc-sub { margin-top: 8px; color: var(--muted); font-size: 1rem; }
-.calc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; margin-top: 22px; }
-.calc-row label { font-weight: 500; }
-.calc-row output { font: 600 1.125rem/1.3 var(--display); font-variant-numeric: tabular-nums; color: var(--brand); }
-.calc-row input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--brand); cursor: pointer; }
-.calc-out { padding: clamp(22px, 2.6vw, 34px); border-radius: var(--r-lg); background: var(--brand); color: var(--white); }
-.calc-k { font-size: 0.9375rem; color: var(--brand-soft); }
-.calc-v { margin: 4px 0 18px; font: 600 1.375rem/1.25 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.calc-big { margin-top: 4px; font: 600 clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem)/1.05 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.calc-y { margin-top: 6px; font-weight: 500; }
-.calc-fine { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.875rem; line-height: 1.45; color: var(--brand-soft); }
-
 /* Pre koho: dlaždice; na mobile prvých 6 a tlačidlo na zvyšok */
 .who { display: grid; gap: clamp(12px, 1.4vw, 18px); margin: clamp(44px, 5vw, 72px) 0 0; }
 @media (min-width: 640px) { .who { grid-template-columns: repeat(2, 1fr); } }
@@ -345,7 +329,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <p class="hero-lead">Hosť si kemp prejde v&nbsp;3D, vyberie termín a&nbsp;parcelu a&nbsp;pošle žiadosť. Vám príde do aplikácie Recepcia zoradená a&nbsp;označená: čo čaká na odpoveď, kto chce faktúru, kto má uhradené. Odpoviete zo šablóny na dve ťuknutia a&nbsp;kalendár sa zapíše sám.</p>
         <div class="hero-cta">
           <a class="btn" href="#kontakt">Napísať nám</a>
-          <a class="btn btn-line" href="#prinos">Koľko vám uniká</a>
+          <a class="btn btn-line" href="#moznosti">Ako to funguje</a>
         </div>
       </div>
 
@@ -386,23 +370,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <li class="cap"><h3>Odpoveď zo šablóny</h3><p>Schválenie, iná parcela alebo zamietnutie na dve ťuknutia. Po slovensky, anglicky aj nemecky, s&nbsp;vašou poznámkou.</p></li>
         <li class="cap"><h3>Kalendár a&nbsp;platby bez zošita</h3><p>Schválený pobyt sa zapíše do kalendára sám. Pri príchode jedným ťuknutím označíte, kto zaplatil.</p></li>
       </ul>
-      <div class="calc" id="prinos" role="group" aria-labelledby="h-calc">
-        <div class="calc-in">
-          <h3 id="h-calc">Koľko vám dnes uniká</h3>
-          <p class="calc-sub">Posuňte čísla podľa vášho kempu. Výpočet beží len vo vašom prehliadači.</p>
-          <div class="calc-row"><label for="c-n">Dopyty za mesiac v&nbsp;sezóne</label><output for="c-n" id="o-n"></output><input id="c-n" type="range" min="5" max="400" step="5" value="80"></div>
-          <div class="calc-row"><label for="c-v">Priemerná cena pobytu</label><output for="c-v" id="o-v"></output><input id="c-v" type="range" min="40" max="1200" step="10" value="160"></div>
-          <div class="calc-row"><label for="c-p">Dopyty bez odpovede alebo bez ponuky</label><output for="c-p" id="o-p"></output><input id="c-p" type="range" min="5" max="50" step="1" value="15"></div>
-        </div>
-        <div class="calc-out" aria-live="polite">
-          <p class="calc-k">Nevybavené dopyty za mesiac sezóny</p>
-          <p class="calc-v" id="r-lost"></p>
-          <p class="calc-k">Keď z&nbsp;nich premeníte čo i&nbsp;len štvrtinu</p>
-          <p class="calc-big" id="r-gain"></p>
-          <p class="calc-y" id="r-year"></p>
-          <p class="calc-fine">Odhad z&nbsp;vašich čísel, nie sľub. Skutočný stav zmeriame v&nbsp;prvom mesiaci v&nbsp;prehľade dopytov.</p>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -768,24 +735,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       if (o.text === want) select.value = o.value;
     });
   });
-
-  /* Kalkulačka ušlých zákaziek */
-  (function () {
-    var n = document.getElementById('c-n'), v = document.getElementById('c-v'), p = document.getElementById('c-p');
-    if (!n) return;
-    function fmt(x) { return Math.round(x).toLocaleString('sk-SK').replace(/\s/g, NB) + NB + '€'; }
-    function calc() {
-      var lost = Math.round(n.value * p.value / 10) / 10, val = lost * v.value, gain = Math.round(val / 4);
-      document.getElementById('o-n').textContent = n.value;
-      document.getElementById('o-v').textContent = fmt(+v.value);
-      document.getElementById('o-p').textContent = p.value + NB + '%';
-      document.getElementById('r-lost').textContent = (Math.round(lost * 10) / 10).toLocaleString('sk-SK') + (lost % 1 ? ' dopytu' : lost === 1 ? ' dopyt' : lost < 5 ? ' dopyty' : ' dopytov') + ' v hodnote ' + fmt(val);
-      document.getElementById('r-gain').textContent = '+' + fmt(gain) + ' mesačne';
-      document.getElementById('r-year').textContent = 'to je ' + fmt(gain * 5) + ' za päť mesiacov sezóny';
-    }
-    [n, v, p].forEach(function (el) { el.addEventListener('input', calc); });
-    calc();
-  })();
 
   /* Formulár skladá e-mail alebo SMS, nič neodosiela na server */
   var form = document.getElementById('form');

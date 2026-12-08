@@ -208,6 +208,13 @@ svg { display: block; flex: none; }
 .sub { font: 650 .8125rem/1.3 var(--text); color: var(--muted); letter-spacing: .01em; margin-bottom: 8px; }
 .msg { padding: 14px 16px; border-radius: 16px 16px 16px 5px; background: var(--fill); font-size: .9688rem; line-height: 1.5; }
 .msg cite { display: block; margin-top: 6px; font-style: normal; font-size: .8125rem; color: var(--muted); }
+/* slovenský preklad v zátvorke pod cudzojazyčnou správou hosťa alebo odpoveďou */
+.msg-sk { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair); color: var(--muted); }
+.sk-tr { display: grid; gap: 6px; }
+.sk-lab { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.sk-text { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; font: 400 .9375rem/1.5 var(--text); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hist pre.sk-text { margin-top: 6px; background: none; font-size: .875rem; }
+.field > .sk-sub { font-weight: 400; overflow-wrap: anywhere; }
 .gbox { display: grid; gap: 6px; padding: 13px 15px 4px; border-radius: 14px; background: var(--fill); font-size: .9375rem; }
 .gbox b { font-weight: 650; }
 .gbox .link { justify-self: start; }
@@ -512,6 +519,17 @@ function until(r) {   // o koľko má hosť prísť
 const stamp = t => fmtDay(t.slice(0, 10)) + ' ' + t.slice(11, 16);
 
 /* ---------- vzorové údaje: rezervácie okolo piatka 16. 7. 2027 a zopár stálych hostí ---------- */
+/* Slovenský preklad správ od hostí, ktorí píšu po nemecky alebo po anglicky; češtinu obsluha číta bez prekladu.
+   V ukážke sú preklady napísané vopred (kľúčom je pôvodný text správy), rezervácia môže niesť aj vlastný v r.noteSk. */
+const NOTE_SK = {
+  "Guten Abend, wir sind am Wochenende in Piešťany und würden am Samstag gern einen Tisch am Fenster reservieren. Vielen Dank!":
+    "Dobrý večer, cez víkend sme v Piešťanoch a na sobotu by sme si radi rezervovali stôl pri okne. Ďakujeme!",
+  "Guten Tag, wir möchten am Freitag gegen halb sechs zu dritt kommen.":
+    "Dobrý deň, v piatok by sme chceli prísť traja, okolo pol šiestej.",
+  "Guten Tag, wir kommen am Freitagabend zu fünft und hätten gern wieder den Tisch am Fenster.":
+    "Dobrý deň, v piatok večer prídeme piati a radi by sme mali opäť stôl pri okne."
+};
+const noteSk = r => r.note && r.source !== 'telefon' && (r.lang === 'de' || r.lang === 'en') ? (r.noteSk || NOTE_SK[r.note] || '') : '';
 function seed() {
   const res = []; let n = 100;
   const add = o => {
@@ -864,9 +882,9 @@ function detail(r) {
     '<div><dt>Stôl</dt><dd>' + tablesTxt(r.tables) + '<small>' + z.name + ' · ' + miestaTxt(seatsOf(r.tables)) + '</small></dd></div>' +
     '<div><dt>Počet osôb</dt><dd>' + osobyTxt(r.people) + (r.occasion ? '<small>' + esc(r.occasion) + '</small>' : '') + '</dd></div>' +
     '<div><dt>Kontakt</dt><dd>' + contact + '</dd></div></dl>';
-  if (r.note) h += '<div><h3 class="sub">' + (r.source === 'telefon' ? 'Poznámka obsluhy' : 'Správa od hosťa') + '</h3><blockquote class="msg"' + (r.lang !== 'sk' && r.source !== 'telefon' ? ' lang="' + r.lang + '"' : '') + '>' + esc(r.note) + '</blockquote></div>';
+  if (r.note) h += '<div><h3 class="sub">' + (r.source === 'telefon' ? 'Poznámka obsluhy' : 'Správa od hosťa') + '</h3><blockquote class="msg"' + (r.lang !== 'sk' && r.source !== 'telefon' ? ' lang="' + r.lang + '"' : '') + '>' + esc(r.note) + (noteSk(r) ? '<span class="msg-sk" lang="sk"><span class="sr">Preklad: </span>(' + esc(noteSk(r)) + ')</span>' : '') + '</blockquote></div>';
   if (g) h += '<div><h3 class="sub">Stály hosť</h3><div class="gbox"><p><b>' + pl(g.visits, 'návšteva', 'návštevy', 'návštev') + '</b> · naposledy ' + fmtDay(g.last) + (g.fav ? ' · obľúbený stôl ' + g.fav : '') + '</p>' + (g.note ? '<p>' + esc(g.note) + '</p>' : '') + (g.allergy ? '<p class="tags">' + chip('', 'warn', 'Alergia: ' + g.allergy) + '</p>' : '') + '<button class="link" type="button" data-guest="' + g.id + '">Upraviť poznámku</button></div></div>';
-  h += '<div><h3 class="sub">História</h3><ol class="hist">' + r.events.map(e => '<li><span>' + evText(e) + '</span><time>' + stamp(e.t) + '</time>' + (e.body ? '<details><summary>Zobraziť správu</summary><pre>' + esc(e.subject + '\n\n' + e.body) + '</pre></details>' : '') + '</li>').join('') + '</ol></div>';
+  h += '<div><h3 class="sub">História</h3><ol class="hist">' + r.events.map(e => '<li><span>' + evText(e) + '</span><time>' + stamp(e.t) + '</time>' + (e.body ? '<details><summary>Zobraziť správu</summary><pre>' + esc(e.subject + '\n\n' + e.body) + '</pre>' + (e.sk ? '<pre class="sk-text" lang="sk">(' + esc(e.sk.s + '\n\n' + e.sk.b) + ')</pre>' + (e.sk.edited ? '<p class="hint">Text bol pred odoslaním upravený ručne, slovenské znenie je zo šablóny.</p>' : '') : '') + '</details>' : '') + '</li>').join('') + '</ol></div>';
   h += '</div><footer class="d-actions">';
   if (r.status === 'caka') {
     h += clash ? '<button class="btn grow" type="button" data-act="ina" data-id="' + r.id + '">' + ic('swap') + 'Ponúknuť iný stôl alebo čas</button>' : '<button class="btn grow" type="button" data-act="potvrdit" data-id="' + r.id + '">' + ic('check') + 'Potvrdiť a odpovedať</button>';
@@ -958,7 +976,8 @@ function vSablony() {
     '<div class="field"><label for="tS">Predmet</label><input id="tS" value="' + esc(t.s) + '"></div>' +
     '<div class="field"><label for="tB">Text správy</label><textarea id="tB" rows="14">' + esc(t.b) + '</textarea></div>' +
     '<div><p class="lab" style="margin-bottom:8px">Vložiť údaj z rezervácie</p><div class="vars">' + VARS.map(v => '<button class="chipbtn" type="button" data-var="' + v[0] + '" title="' + v[1] + '">' + v[0] + '<span class="sr"> – ' + v[1] + '</span></button>').join('') + '</div></div>' +
-    '<div><h3 class="sub">Náhľad na vzorovej rezervácii (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.' })) + '</pre></div></form></div>';
+    '<div><h3 class="sub">Náhľad na vzorovej rezervácii (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.' })) + '</pre></div>' +
+    (l === 'sk' ? '' : '<div class="sk-tr"><p class="sk-lab">Slovenské znenie tej istej šablóny</p><pre class="sk-text" lang="sk">(' + esc(skMail(k, sample, { note: 'Sem príde vaša poznámka.' }).b) + ')</pre></div>') + '</form></div>';
   return h;
 }
 
@@ -1068,6 +1087,9 @@ const head = t => '<header class="sh-head"><h2 id="sheetT" tabindex="-1">' + t +
 
 /* odpoveď zo šablóny: potvrdenie, iný stôl alebo čas, zamietnutie, pripomienka */
 let cmp = null;
+/* slovenské znenie odpovede, ktorá hosťovi odchádza po anglicky alebo po nemecky (tá istá šablóna, tie isté údaje) */
+function skMail(kind, r, o) { const t = tplText(kind, 'sk'); return { s: fillTpl(t.s, r, 'sk', o), b: fillTpl(t.b, r, 'sk', o) }; }
+
 const reachTxt = r => [r.email, r.phone, r.source === 'ig' ? 'Instagram' : ''].filter(Boolean).slice(0, 2).join(' · ') || 'bez kontaktu';
 function compose(r, kind, from) {
   const lang = mailLang(r), alts = kind === 'ina' ? altsFor(r) : [], moved = r.status === 'potvrdene';
@@ -1079,7 +1101,8 @@ function compose(r, kind, from) {
   if (!r.email) h += '<p class="alert info">' + ic(r.source === 'ig' ? 'ig' : 'phone') + '<span><b>Hosť nenechal e-mail.</b> Text si skopírujte do ' + (r.source === 'ig' ? 'správy na Instagrame' : 'SMS') + ', rezervácia sa uloží rovnako.</span></p>';
   if (kind === 'ina') h += '<div class="field"><label for="cAlt">' + (moved ? 'Presunúť na' : 'Ponúknuť') + '</label><select id="cAlt">' + (alts.length ? alts.map((a, i) => { const s = SPOT[a.spot]; return '<option value="' + i + '">' + tablesTxt(s.tables) + ' · ' + ZONES[s.z].name + ' · ' + miestaTxt(s.seats) + ' · ' + (a.time === r.time ? 'o ' + a.time : 'iný čas: ' + a.time) + (a.pending ? ' · žiada oň aj iný hosť' : '') + '</option>'; }).join('') : '<option value="">V tento večer nie je nič vhodné voľné</option>') + '</select><span class="hint">Ponúkajú sa len dosť veľké stoly a časy bez inej potvrdenej rezervácie.</span></div>';
   h += '<div class="field"><label for="cNote">Vaša poznámka pre hosťa <span style="font-weight:400">(nepovinné)</span></label><textarea id="cNote" rows="2" data-focus placeholder="Napríklad: stôl Vám podržíme o pár minút dlhšie."></textarea></div>';
-  h += '<div class="field"><label for="cSub">Predmet</label><input id="cSub"></div><div class="field"><label for="cBody">Text správy</label><textarea id="cBody" rows="13"></textarea><span class="hint" id="cHint"></span></div>';
+  h += '<div class="field"><label for="cSub">Predmet</label><input id="cSub"><span class="sk-sub" id="cSubSk" lang="sk" hidden></span></div><div class="field"><label for="cBody">Text správy</label><textarea id="cBody" rows="13"></textarea><span class="hint" id="cHint"></span></div>';
+  h += '<div class="sk-tr" id="cSk" hidden><p class="sk-lab" id="cSkLab"></p><pre class="sk-text" id="cSkText" lang="sk"></pre></div>';
   h += '<p class="hint">V ukážke sa nič neodosiela. V ostrej verzii odíde správa hosťovi e-mailom z adresy podniku a uloží sa k rezervácii.</p></div>';
   h += '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn' + (kind === 'zamietnutie' ? ' btn-bad' : '') + '" type="submit"' + (kind === 'ina' && !alts.length ? ' disabled' : '') + '>' + ic(kind === 'ina' && moved ? 'swap' : 'send') + send + '</button></footer></form>';
   openSheet(h, from); fillCompose();
@@ -1089,6 +1112,9 @@ function fillCompose() {
   $('#cSub').value = fillTpl(t.s, r, cmp.lang, o);
   if (!cmp.dirty) $('#cBody').value = fillTpl(t.b, r, cmp.lang, o);
   $('#cHint').innerHTML = cmp.dirty ? 'Text ste upravili ručne, poznámka sa doň už nevkladá. <button class="link" type="button" id="cRe">Obnoviť zo šablóny</button>' : 'Predvyplnené zo šablóny „' + TPL[cmp.kind].name + '“. Text môžete pred odoslaním upraviť.';
+  const sk = cmp.lang === 'sk' ? null : skMail(cmp.kind, r, o);   // odpoveď po anglicky alebo nemecky: slovenské znenie v zátvorke, len pre obsluhu
+  $('#cSubSk').hidden = $('#cSk').hidden = !sk;
+  if (sk) { $('#cSubSk').textContent = '(' + sk.s + ')'; $('#cSkText').textContent = '(' + sk.b + ')'; $('#cSkLab').textContent = (cmp.dirty ? 'Slovenské znenie šablóny, bez vašich ručných úprav.' : 'Slovenské znenie, len pre vás.') + ' Hosťovi odíde iba text hore.'; }
 }
 sheetIn.addEventListener('input', e => {
   if (!cmp) return;
@@ -1106,6 +1132,7 @@ sheetIn.addEventListener('submit', e => {
   if (e.target.id === 'cmpForm' && cmp) {
     const c = cmp, subject = $('#cSub').value, body = $('#cBody').value; cmp = null;
     const mail = { t: NOW, k: 'mail', name: TPL[c.kind].name, subject, body }, edit = fn => () => { const x = byId(c.id); delete x.fresh; fn(x); x.events.push(mail); };
+    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, byId(c.id), { note: c.note, alt: c.alt }), c.dirty ? { edited: true } : {});
     closeSheet();
     if (c.kind === 'potvrdenie') commit('Rezervácia potvrdená a zapísaná na časovú os.', edit(x => { x.status = 'potvrdene'; x.events.push({ t: NOW, k: 'potvrdene' }); }));
     else if (c.kind === 'zamietnutie') commit('Rezervácia zamietnutá, hosť dostal odpoveď.', edit(x => { x.status = 'zamietnute'; x.events.push({ t: NOW, k: 'zamietnute' }); }));
