@@ -688,6 +688,36 @@ svg { display: block; flex: none; }
 .k3-other { align-items: center; }
 .k3-other span { flex: 1; min-width: 0; }
 .k3-other .btn { flex: none; background: rgba(255, 255, 255, .7); }
+/* posudok miesta, iné možnosti pre hosťa, zoznam pred príchodom a obsadenosť plôch */
+.k3-fit { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--ok-bg); color: #0f3d22; font-size: .9375rem; }
+.k3-fit.bad { background: var(--bad-bg); color: #6f2313; }
+.k3-fit-h { display: flex; align-items: center; gap: 8px; }
+.k3-fit-h .ic { flex: none; color: var(--ok); }
+.k3-fit.bad .k3-fit-h .ic { color: var(--bad); }
+.k3-alts ul, .k3-check ul, .k3-zones ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.k3-alts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 10px 12px; border-radius: 14px; background: var(--fill); }
+.k3-alts li > div { display: grid; gap: 1px; }
+.k3-alts li > div:first-child { grid-row: span 2; }
+.k3-alts span { color: var(--muted); font-size: .875rem; }
+.k3-alt-p { justify-items: end; text-align: right; font-variant-numeric: tabular-nums; }
+.k3-alts .btn { justify-self: end; background: var(--card); box-shadow: 0 0 0 1px var(--hair); }
+.k3-go, .k3-zone { display: grid; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 14px; background: var(--fill); text-align: left; transition: transform .22s var(--ease), background-color .15s; }
+.k3-go { grid-template-columns: minmax(0, 1fr) auto; }
+.k3-go > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.k3-go i, .k3-zone > span > i { font-style: normal; color: var(--muted); font-size: .875rem; }
+.k3-zone { grid-template-columns: 1.3em minmax(0, 1fr) auto; }
+.k3-zone > span { display: grid; gap: 5px; min-width: 0; }
+.k3-go:active, .k3-zone:active { transform: scale(.98); transition-duration: .1s; }
+@media (hover: hover) { .k3-go:hover, .k3-zone:hover, .k3-crew:hover { background: var(--fill-2); } }
+.k3-meter { display: block; height: 8px; border-radius: 4px; background: var(--fill-2); overflow: hidden; }
+.k3-meter i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
+.k3-meter.full i { background: var(--c-bad); }
+.k3-occ { display: grid; gap: 8px; }
+.k3-occ p { color: var(--muted); }
+.k3-occ b { margin-right: 4px; font: 650 1.375rem/1.1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.k3-sug { justify-self: start; }
+.pre-in { display: grid; gap: 12px; justify-items: start; padding: 4px 20px 18px; font-size: .9375rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .k3-go:active, .k3-zone:active { transform: none !important; opacity: .72; } }
 .facts .link { min-height: 44px; font-size: .9375rem; }
 @media (max-width: 1120px) {
   .k3 { grid-template-columns: minmax(0, 1fr); }
@@ -746,7 +776,7 @@ svg { display: block; flex: none; }
    Údaje. Cenník a časy sú z webu kempu (cenník platný od 1. 3. 2026, ubytovací poriadok 2026).
    Hostia a rezervácie sú vymyslené. Ukážka beží na vzorovom dni v sezóne, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-recepcia-v6', INBOX = 'mlt-kemp-dopyty-v2';   // v2: staré žiadosti z webu mali v zostave značky a modely
+const KEY = 'mlt-recepcia-v7', INBOX = 'mlt-kemp-dopyty-v2';   // v7: celá letná sezóna, každá posádka má zostavu; v2: staré žiadosti z webu mali v zostave značky a modely
 const TODAY = '2027-07-14', NOW = '2027-07-14T09:40';
 const DAY = 86400000;
 const TYPES = {
@@ -823,6 +853,56 @@ function quote(r) {
   return { rows, total };
 }
 
+/* ---------- zostavy hostí: veci z katalógu izby parcely ----------
+   Názvy sú ako v katalógu (druh a veľkosť, nie značka). id: [názov, druh, dĺžka m, šírka m];
+   druh: a auto, d obytná dodávka, o obytné auto, k karavan, s stan, r strešný stan, m markíza alebo predstan, c prístrešok, v výbava */
+const KIT = {
+  fiat500: ['Menšie mestské auto', 'a', 3.6, 1.6], swift: ['Stredné mestské auto', 'a', 3.9, 1.7], fabia: ['Väčšie mestské auto', 'a', 4.1, 1.8], golf: ['Menší hatchback', 'a', 4.3, 1.8], ceed: ['Stredný hatchback', 'a', 4.3, 1.8],
+  mazda3: ['Väčší hatchback', 'a', 4.5, 1.8], bmw3: ['Menší sedan', 'a', 4.7, 1.8], model3: ['Stredný sedan', 'a', 4.7, 1.9], superb: ['Väčší sedan', 'a', 4.9, 1.9], octaviacombi: ['Menšie kombi', 'a', 4.7, 1.8],
+  v60: ['Stredné kombi', 'a', 4.8, 1.9], passat: ['Väčšie kombi', 'a', 4.9, 1.9], troc: ['Malé SUV', 'a', 4.2, 1.8], duster: ['Stredné SUV', 'a', 4.3, 1.8], kodiaq: ['Väčšie SUV', 'a', 4.8, 1.9], x5: ['Veľké SUV', 'a', 4.9, 2],
+  caddylife: ['Malé MPV', 'a', 4.5, 1.9], touran: ['Stredné MPV', 'a', 4.5, 1.8], jogger: ['Väčšie MPV', 'a', 4.6, 1.8], sharan: ['Veľké MPV', 'a', 4.9, 1.9], hilux: ['Menší pick-up', 'a', 5.3, 1.9],
+  gladiator: ['Stredný pick-up', 'a', 5.5, 1.9], ram1500: ['Väčší pick-up', 'a', 5.9, 2.1], caddy: ['Malá dodávka', 'a', 4.5, 1.9], transporter: ['Stredná dodávka', 'a', 4.9, 1.9], transitbus: ['Väčšia dodávka', 'a', 6.7, 2.1],
+  sprinter: ['Veľká dodávka', 'a', 7, 2], california: ['Menšia obytná dodávka', 'd', 4.9, 1.9], summit600: ['Stredná obytná dodávka', 'd', 6, 2.1], boxstar630: ['Väčšia obytná dodávka', 'd', 6.4, 2.1],
+  sunlightt58: ['Menšie obytné auto', 'o', 6, 2.3], caradoa464: ['Stredné obytné auto', 'o', 7.3, 2.3], hymerbml890: ['Väčšie obytné auto', 'o', 9, 2.4], troll530: ['Menší karavan', 'k', 6, 2.1],
+  hobby495: ['Stredný karavan', 'k', 7.1, 2.3], hobby720: ['Väčší karavan', 'k', 9, 2.5], q2seconds: ['Menší stan', 's', 2.3, 1.4], darwin3: ['Stredný stan', 's', 2.7, 1.8], bizon3: ['Väčší stan', 's', 3.3, 2.3],
+  arpenaz41: ['Menší rodinný stan', 's', 4.6, 2.6], vail4: ['Stredný rodinný stan', 's', 4.7, 3], tent6: ['Väčší rodinný stan', 's', 4.3, 3.8], foothill: ['Menší strešný stan', 'r', 2.1, 1.2],
+  kukenam3: ['Stredný strešný stan', 'r', 2.4, 1.4], skycamp: ['Väčší strešný stan', 'r', 2.2, 2], f45s260: ['Menšia markíza', 'm', 2.6, 2], f45s350: ['Stredná markíza', 'm', 3.5, 2.5], f45s450: ['Väčšia markíza', 'm', 4.5, 2.5],
+  rally260: ['Menší predstan', 'm', 2.6, 2.5], rally330: ['Stredný predstan', 'm', 3.3, 2.5], rally390: ['Väčší predstan', 'm', 3.9, 2.5], eventm: ['Menší altánok', 'c', 3, 3], eventl: ['Stredný altánok', 'c', 3.7, 3.7],
+  eventxl: ['Väčší altánok', 'c', 4.5, 4.5], set2: ['Stôl a 2 stoličky', 'v', 1.7, 0.8], set4: ['Stôl a 4 stoličky', 'v', 1.7, 1.2], set6: ['Stôl a 6 stoličiek', 'v', 1.9, 1.7], goanywhere: ['Menší gril', 'v', 0.5, 0.3],
+  mastertouch: ['Stredný gril', 'v', 0.8, 0.7], spirit310: ['Väčší gril', 'v', 1.3, 0.7], bike20: ['Detský bicykel', 'v', 1.3, 0.5], bike29: ['Bicykel', 'v', 1.9, 0.7], cargobike: ['Nákladný bicykel', 'v', 2.7, 0.7],
+  intex183: ['Menší bazén', 'v', 1.8, 1.8], intex244: ['Stredný bazén', 'v', 2.4, 2.4], intex305: ['Väčší bazén', 'v', 3.1, 3.1], lounger: ['Ležadlo', 'v', 2.1, 0.7], loungers2: ['Dve ležadlá so stolíkom', 'v', 2.1, 2],
+  hammock: ['Hojdacia sieť so stojanom', 'v', 3.3, 1.1], tarp3: ['Plachta 3 × 3 m', 'c', 3, 3], tarp4: ['Plachta 4 × 3 m', 'c', 4, 3]
+};
+const kitId = a => typeof a === 'string' ? a : Array.isArray(a) ? a[0] : a.id;
+/* zostava v tvare, aký ukladá izba parcely; parcel: null = veci sa na mieste poukladajú samy, kým ich niekto neuloží inak */
+const kitMake = list => ({ parcel: null,
+  items: list.map(a => Array.isArray(a) ? { id: a[0], x: 0, z: 0, rot: 0, host: a[1], slide: 0, side: 1 } : { id: kitId(a), x: 0, z: 0, rot: 0, host: -1, slide: 0, side: 1, color: (a && a.color) || null }),
+  names: list.map(a => KIT[kitId(a)][0]) });
+const hasKit = r => !!(r && r.kit && Array.isArray(r.kit.items) && r.kit.items.length);
+const kitKind = (r, kinds) => hasKit(r) ? r.kit.items.map(i => KIT[i.id]).find(k => k && kinds.indexOf(k[1]) > -1) || null : null;
+const mLen = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' m';
+function vehicleOf(r) {   // krátky opis „s čím prídu“ podľa zostavy
+  const car = kitKind(r, 'a'), k = kitKind(r, 'k'), o = kitKind(r, 'o'), d = kitKind(r, 'd');
+  if (k) return 'Karavan' + (car ? ' s autom' : '') + ', ' + mLen(k[2]) + (r.kit.items.some(i => /^rally/.test(i.id)) ? ', predstan' : '');
+  if (o) return 'Obytné auto, ' + mLen(o[2]);
+  if (d) return 'Obytná dodávka, ' + mLen(d[2]);
+  if (kitKind(r, 'r')) return 'Auto so strešným stanom';
+  if (kitKind(r, 's')) return car ? 'Auto a stan' : 'Stan';
+  return car ? 'Auto' : '';
+}
+/* ---------- voľné státie a plochy pre stany: obsadenosť v percentách ----------
+   Plocha nemá čísla miest, posádky stoja voľne. Výmera je približná, z plánu kempu. Posádka zaberie toľko, koľko jej veci s metrovým odstupom
+   okolo (najviac 50 m², ako dovoľuje cenník); bez zostavy sa počíta celých 50 m². Keď na ploche ostáva 20 % a menej voľného miesta,
+   web hosťom miesto nesľubuje: či sa zmestia, potvrdí recepcia podľa toho, čo v kempe naozaj vidí. */
+const ZONE_M2 = { A: 463, C: 430, D: 148, B: 381, G: 543, E: 131 }, ZONE_FULL = 80;
+function crewM2(r) {   // pôdorys zostavy s metrovým odstupom okolo: najdlhšia vec krát všetko, čo stojí vedľa seba
+  if (!hasKit(r)) return 50;
+  let len = 0, wid = 0, small = 0;
+  let cover = 0;
+  r.kit.items.forEach(i => { const k = KIT[i.id]; if (!k || k[1] === 'r') return; if (k[1] === 'v') small = 1.5; else if (k[1] === 'm') cover += k[3]; else { len = Math.max(len, k[2]); wid += k[3] + 0.5; } });
+  return Math.max(20, Math.min(50, Math.round((len + 2) * (wid + (cover || small) + 1.5))));   // stôl a stoličky stoja pod markízou, ak ju posádka má
+}
+
 /* ---------- vzorové údaje ---------- */
 function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 /* Slovenský preklad správ od hostí, ktorí píšu po nemecky alebo po anglicky; češtinu obsluha číta bez prekladu.
@@ -864,13 +944,13 @@ function seed() {
   add({ status: 'caka', name: 'Marek Hudák', country: 'SK', phone: '+421 900 555 031', email: '', source: 'telefon', created: '2027-07-14T09:10', from: '2027-07-16', to: '2027-07-18', unit: 'M9', adults: 2, vehicle: 'Karavan s autom',
     note: 'Volal na recepciu. Príde s karavanom, chce M9 ako vlani. Odpoveď poslať SMS.' });
   /* schválené, čakajú na platbu */
-  ok(add({ name: 'Sabine Reuter', country: 'DE', lang: 'de', email: 'sabine.reuter@example.de', created: '2027-07-11T10:12', from: '2027-07-22', to: '2027-07-29', unit: 'L7', adults: 2, kids: 1, vehicle: 'Karavan s autom, 6,8 m',
+  ok(add({ name: 'Sabine Reuter', country: 'DE', lang: 'de', email: 'sabine.reuter@example.de', created: '2027-07-11T10:12', from: '2027-07-22', to: '2027-07-29', unit: 'L7', adults: 2, kids: 1, vehicle: 'Karavan s autom, 7,1 m, predstan',
     note: 'Guten Tag, wir möchten gern eine Woche bleiben. Wir bezahlen bei der Anreise.' }), '2027-07-12T08:05');
-  ok(add({ name: 'Tomáš Beneš', country: 'CZ', lang: 'cs', email: 'tomas.benes@example.cz', created: '2027-07-03T16:40', from: '2027-07-18', to: '2027-07-22', unit: 'M17', adults: 2, kids: 2, vehicle: 'Obytné auto, 7 m', pay: 'faktura',
+  ok(add({ name: 'Tomáš Beneš', country: 'CZ', lang: 'cs', email: 'tomas.benes@example.cz', created: '2027-07-03T16:40', from: '2027-07-18', to: '2027-07-22', unit: 'M17', adults: 2, kids: 2, vehicle: 'Karavan s autom, 9 m, predstan', pay: 'faktura',
     note: 'Dobrý den, budu potřebovat fakturu na příspěvek na rekreaci.' }), '2027-07-04T09:00');
   ok(add({ name: 'Roman Lacko', country: 'SK', email: 'roman.lacko@example.sk', created: '2027-07-01T12:10', from: '2027-07-19', to: '2027-07-24', unit: 'L1', adults: 2, vehicle: 'Obytné auto, 7,2 m', note: '' }), '2027-07-01T15:30');
   /* dnes prichádzajú */
-  ok(add({ name: 'Hendrik de Vries', country: 'NL', lang: 'en', email: 'h.devries@example.nl', created: '2027-06-28T19:22', from: '2027-07-14', to: '2027-07-21', unit: 'XL2', adults: 2, kids: 2, pet: true, vehicle: 'Karavan s autom, 7,5 m', note: 'We will arrive in the afternoon. Cash payment please.' }), '2027-06-29T08:10');
+  ok(add({ name: 'Hendrik de Vries', country: 'NL', lang: 'en', email: 'h.devries@example.nl', created: '2027-06-28T19:22', from: '2027-07-14', to: '2027-07-21', unit: 'XL2', adults: 2, kids: 2, pet: true, vehicle: 'Karavan s autom, 9 m, predstan', note: 'We will arrive in the afternoon. Cash payment please.' }), '2027-06-29T08:10');
   ok(add({ name: 'Zsófia Kardos', country: 'HU', lang: 'en', email: 'zsofia.kardos@example.hu', created: '2027-07-08T11:05', from: '2027-07-14', to: '2027-07-17', unit: 'M6', adults: 2, vehicle: 'Auto a stan', note: '' }), '2027-07-08T13:00');
   ok(add({ name: 'Martin Oravec', country: 'SK', phone: '+421 900 555 077', email: '', source: 'telefon', created: '2027-07-12T17:45', from: '2027-07-14', to: '2027-07-16', unit: 'A', adults: 2, vehicle: 'Obytná dodávka', elec: false, note: 'Telefonická rezervácia, príde okolo 17:00.' }), '2027-07-12T17:45');
   /* dnes odchádzajú */
@@ -889,37 +969,59 @@ function seed() {
   const lind = add({ status: 'zamietnute', name: 'Sven Arvidsson', country: 'SE', lang: 'en', email: 'sven.arvidsson@example.se', created: '2027-07-09T14:02', from: '2027-07-10', to: '2027-07-12', unit: 'XL2', adults: 4, vehicle: 'Obytné auto, 8,6 m', note: 'Hi, do you have an XL pitch for this weekend?' });
   lind.events.push({ t: '2027-07-09T15:10', k: 'zamietnute' });
 
-  /* zostavy z 3D izby parcely, ako si ich hostia poskladali na webe (veci z katalógu; na parcele sa poukladajú pri prvom otvorení) */
-  const KN = { caradoa464: 'Stredné obytné auto', sunlightt58: 'Menšie obytné auto', hobby495: 'Stredný karavan', troll530: 'Menší karavan', passat: 'Väčšie kombi', octaviacombi: 'Menšie kombi', v60: 'Stredné kombi', kodiaq: 'Väčšie SUV', arpenaz41: 'Menší rodinný stan', vail4: 'Stredný rodinný stan',
-    rally330: 'Stredný predstan', f45s350: 'Stredná markíza', f45s260: 'Menšia markíza', set4: 'Stôl a 4 stoličky', set2: 'Stôl a 2 stoličky', bike29: 'Bicykel', bike20: 'Detský bicykel', goanywhere: 'Menší gril', loungers2: 'Dve ležadlá so stolíkom' };   // názvy ako v katalógu izby parcely: druh a veľkosť, nie značka
-  const kit = (name, ids) => { const r = res.find(x => x.name === name); if (r) r.kit = { parcel: null, items: ids.map(a => typeof a === 'string' ? { id: a, x: 0, z: 0, rot: 0, host: -1 } : { id: a[0], x: 0, z: 0, rot: 0, host: a[1], slide: 0, side: 1 }), names: ids.map(a => KN[typeof a === 'string' ? a : a[0]]) }; };
+  /* zostavy: s čím hostia prídu (veci z katalógu izby parcely; farba je lak auta) */
+  const kit = (name, list) => { const r = res.find(x => x.name === name); if (r) r.kit = kitMake(list); };
   kit('Jürgen Albrecht', ['caradoa464', ['f45s350', 0], 'set4', 'bike29', 'bike29']);
-  kit('Anneke Visser', ['hobby495', ['rally330', 0], 'passat', 'set4', 'loungers2']);
+  kit('Simona Krajčírová', [{ id: 'v60', color: '#5d6268' }, 'arpenaz41', 'set2', 'bike20', 'bike20']);
+  kit('Katarzyna Wrona', ['summit600', 'set2']);
+  kit('Anneke Visser', ['hobby495', ['rally330', 0], { id: 'passat', color: '#1e3757' }, 'set4', 'loungers2']);
   kit('Petra Součková', ['sunlightt58', ['f45s260', 0], 'set2']);
-  kit('Marek Hudák', ['troll530', 'octaviacombi', 'set4']);
-  kit('Simona Krajčírová', ['v60', 'arpenaz41', 'set2']);
-  kit('Zsófia Kardos', ['octaviacombi', 'vail4', 'set4']);
+  kit('Marek Hudák', ['troll530', { id: 'octaviacombi', color: '#c8cbcd' }, 'set4']);
+  kit('Sabine Reuter', ['hobby495', ['rally330', 0], { id: 'touran', color: '#16181b' }, 'set4', 'bike20']);
+  kit('Tomáš Beneš', ['hobby720', ['rally390', 0], { id: 'kodiaq', color: '#2d4a39' }, 'set4', 'bike29', 'bike29']);   // veľký karavan s predstanom a autom na parcele M: recepcia to vidí skôr, než príde
+  kit('Roman Lacko', ['caradoa464', ['f45s350', 0], 'set4']);
+  kit('Hendrik de Vries', ['hobby720', ['rally390', 0], { id: 'x5', color: '#16181b' }, 'set6', 'loungers2', 'bike20', 'bike20']);
+  kit('Zsófia Kardos', [{ id: 'octaviacombi', color: '#7b2020' }, 'vail4', 'set4']);
+  kit('Martin Oravec', ['california', 'set2']);
+  kit('Lukas Brandstetter', ['caradoa464', ['f45s350', 0], 'set4']);
+  kit('Pavel Dvořáček', ['troll530', { id: 'octaviacombi', color: '#1e3757' }, 'set2']);
   kit('Georg Aichinger', ['caradoa464', ['f45s350', 0], 'set4', 'goanywhere']);
-  kit('Marloes Kok', ['troll530', 'kodiaq', 'set4', 'bike29', 'bike20']);
+  kit('Marloes Kok', ['troll530', { id: 'kodiaq', color: '#f1f1ee' }, 'set4', 'bike29', 'bike20']);
   kit('Jana Mikulová', ['sunlightt58', 'set2', 'loungers2']);
-  kit('Ondřej Kubát', ['troll530', 'octaviacombi', 'set2']);
+  kit('Ondřej Kubát', ['troll530', { id: 'octaviacombi', color: '#5d6268' }, 'set2']);
   kit('Thomas Weidner', ['sunlightt58', ['f45s260', 0], 'set4', 'bike29', 'bike29']);
+  kit('Dušan Remeň', ['hobby495', ['rally330', 0], { id: 'superb', color: '#c8cbcd' }, 'set4', 'mastertouch']);
+  kit('Heike Brandl', ['caradoa464', ['f45s350', 0], 'set2', 'bike29', 'bike29']);
+  kit('Filip Zbořil', ['troll530', { id: 'duster', color: '#b7a887' }, 'set2']);
+  kit('Lucia Ďurišová', ['sunlightt58', ['f45s260', 0], 'set4', 'bike29']);
+  res.forEach(r => { if (hasKit(r) && !/\d/.test(r.vehicle)) r.vehicle = vehicleOf(r); });   // opis bez dĺžky sa doplní podľa zostavy
+  /* jedna poznámka pre hosťa už odišla: recepcia si zostavu pozrela vopred */
+  const lacko = res.find(x => x.name === 'Roman Lacko');
+  lacko.staffNote = 'Vašu zostavu sme si vopred pozreli na pláne kempu: na parcelu L1 sa zmestí aj s markízou.'; lacko.noteSent = '2027-07-12T10:05'; lacko.events.push({ t: '2027-07-12T10:05', k: 'mail', name: 'Správa hosťovi' });
 
-  /* zvyšok sezóny: ďalšie pobyty rozložené po miestach, aby kalendár vyzeral ako počas prevádzky */
+  /* celé leto: ďalšie pobyty od polovice júna do začiatku septembra, najhustejšie v júli a v prvej polovici augusta.
+     Každá posádka má zostavu podľa veľkosti miesta; občas si niekto vyberie parcelu, na ktorú sa nezmestí, alebo väčšiu, než potrebuje. */
   /* mená sa skladajú z krstných mien a priezvisk podľa krajiny (pri SK a CZ zvlášť mužské a ženské tvary), žiadne sa nezopakuje */
   const R = rng(41), NAMES = {
-    SK: [['Peter', 'Andrej', 'Michal', 'Dušan', 'Juraj', 'Ivan', 'Róbert', 'Matej'], ['Šimko', 'Kováčik', 'Tureček', 'Remeň', 'Bielik', 'Ondruš', 'Gregor'], ['Lucia', 'Zuzana', 'Eva', 'Karin', 'Mária', 'Veronika', 'Katarína'], ['Ďurišová', 'Baloghová', 'Hrnčiarová', 'Olejárová', 'Vargová', 'Krnáčová', 'Poláková']],
-    CZ: [['Jiří', 'Filip', 'Radek', 'Vojtěch', 'Libor', 'Zdeněk'], ['Vondráček', 'Zbořil', 'Hanák', 'Koudelka', 'Šebesta', 'Matoušek'], ['Hana', 'Markéta', 'Lenka', 'Tereza', 'Ivana', 'Kamila'], ['Pospíšilová', 'Šafránková', 'Hrubá', 'Vaňková', 'Kratochvílová', 'Doležalová']],
-    DE: [['Monika', 'Rainer', 'Heike', 'Jens', 'Anke', 'Uwe', 'Birgit', 'Holger'], ['Lehnert', 'Possel', 'Brandl', 'Kattner', 'Wiegand', 'Ebeling', 'Rauch', 'Thiele']],
-    AT: [['Ursula', 'Florian', 'Gerlinde', 'Manfred', 'Katrin'], ['Moser', 'Pichler', 'Steiner', 'Hofer', 'Gruber']],
-    NL: [['Pieter', 'Bram', 'Sanne', 'Joost', 'Femke', 'Ruud'], ['van Dalen', 'Hoekstra', 'Bakker', 'Kuipers', 'Dekker', 'Postma']],
-    PL: [['Piotr', 'Agnieszka', 'Marcin', 'Dorota', 'Tomasz'], ['Zawada', 'Lis', 'Mazur', 'Kubiak', 'Sikora']],
-    HU: [['Gábor', 'Ildikó', 'Zoltán', 'Réka', 'Balázs'], ['Szűts', 'Pásztor', 'Fekete', 'Varga', 'Molnár']]
+    SK: [['Peter', 'Andrej', 'Michal', 'Dušan', 'Juraj', 'Ivan', 'Róbert', 'Matej', 'Tomáš', 'Marek', 'Ľuboš', 'Vladimír', 'Patrik', 'Samuel', 'Jozef', 'Štefan'],
+      ['Šimko', 'Kováčik', 'Tureček', 'Remeň', 'Bielik', 'Ondruš', 'Gregor', 'Hrivnák', 'Baláž', 'Sedlák', 'Krajčí', 'Lukáč', 'Mihálik', 'Chovanec', 'Urban', 'Pavlík'],
+      ['Lucia', 'Zuzana', 'Eva', 'Karin', 'Mária', 'Veronika', 'Katarína', 'Jana', 'Monika', 'Petra', 'Ivana', 'Daniela', 'Martina', 'Barbora'],
+      ['Ďurišová', 'Baloghová', 'Hrnčiarová', 'Olejárová', 'Vargová', 'Krnáčová', 'Poláková', 'Švecová', 'Mrázová', 'Kubicová', 'Hudecová', 'Bartošová', 'Lacková', 'Zemanová']],
+    CZ: [['Jiří', 'Filip', 'Radek', 'Vojtěch', 'Libor', 'Zdeněk', 'Karel', 'Lukáš', 'Aleš', 'Roman', 'Václav', 'Miloš'],
+      ['Vondráček', 'Zbořil', 'Hanák', 'Koudelka', 'Šebesta', 'Matoušek', 'Vacek', 'Kadlec', 'Říha', 'Sýkora', 'Bartoš', 'Šimek', 'Holub', 'Navrátil'],
+      ['Hana', 'Markéta', 'Lenka', 'Tereza', 'Ivana', 'Kamila', 'Jitka', 'Alena', 'Radka', 'Simona', 'Klára', 'Zdeňka'],
+      ['Pospíšilová', 'Šafránková', 'Hrubá', 'Vaňková', 'Kratochvílová', 'Doležalová', 'Benešová', 'Fialová', 'Machová', 'Urbanová', 'Kolářová', 'Staňková', 'Jelínková', 'Musilová']],
+    DE: [['Monika', 'Rainer', 'Heike', 'Jens', 'Anke', 'Uwe', 'Birgit', 'Holger', 'Sabine', 'Dieter', 'Petra', 'Matthias', 'Ines', 'Bernd', 'Silke', 'Frank'],
+      ['Lehnert', 'Possel', 'Brandl', 'Kattner', 'Wiegand', 'Ebeling', 'Rauch', 'Thiele', 'Hartwig', 'Schuster', 'Kranz', 'Lindner', 'Vogt', 'Reimann', 'Dorn', 'Albers']],
+    AT: [['Ursula', 'Florian', 'Gerlinde', 'Manfred', 'Katrin', 'Stefan', 'Elfriede', 'Dominik'], ['Moser', 'Pichler', 'Steiner', 'Hofer', 'Gruber', 'Leitner', 'Wallner', 'Eder']],
+    NL: [['Pieter', 'Bram', 'Sanne', 'Joost', 'Femke', 'Ruud', 'Marijke', 'Daan', 'Lotte', 'Wouter'], ['van Dalen', 'Hoekstra', 'Bakker', 'Kuipers', 'Dekker', 'Postma', 'Mulder', 'Smit', 'Jansen', 'Bos']],
+    PL: [['Piotr', 'Agnieszka', 'Marcin', 'Dorota', 'Tomasz', 'Ewa', 'Krzysztof', 'Beata'], ['Zawada', 'Lis', 'Mazur', 'Kubiak', 'Sikora', 'Wilk', 'Baran', 'Duda']],
+    HU: [['Gábor', 'Ildikó', 'Zoltán', 'Réka', 'Balázs', 'Eszter', 'Attila', 'Judit'], ['Szűts', 'Pásztor', 'Fekete', 'Varga', 'Molnár', 'Kiss', 'Bodnár', 'Szabó']]
   }, LANDS = ['SK', 'SK', 'SK', 'SK', 'CZ', 'CZ', 'CZ', 'CZ', 'DE', 'DE', 'DE', 'AT', 'NL', 'NL', 'PL', 'HU'], used = {};
   res.forEach(r => { used[r.name] = 1; });
   const pick = a => a[Math.floor(R() * a.length)];
   const person = () => {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 24; i++) {
       const c = pick(LANDS), g = NAMES[c], f = g.length === 4 && R() < 0.5 ? 2 : 0, name = pick(g[f]) + ' ' + pick(g[f + 1]);
       if (!used[name]) { used[name] = 1; return [name, c]; }
     }
@@ -927,24 +1029,66 @@ function seed() {
   };
   const LANG = { SK: 'sk', CZ: 'cs', DE: 'de', AT: 'de', NL: 'en', PL: 'en', HU: 'en' };
   const free = (unit, from, to) => !res.some(r => r.unit === unit && r.status !== 'zamietnute' && r.from < to && from < r.to);
-  UNITS.forEach(u => {
-    const zone = TYPES[u.t].zone, tracks = zone ? 2 : 1;
-    for (let k = 0; k < tracks; k++) {
-      let d = addDays('2027-07-03', Math.floor(R() * 5));
-      while (d < '2027-08-06') {
-        const from = addDays(d, Math.floor(R() * 4)), len = 2 + Math.floor(R() * (u.t === 'M' ? 5 : 7)), to = addDays(from, len);
-        d = addDays(to, R() < 0.35 ? 0 : 1);
-        if (R() < (zone ? 0.5 : 0.24)) continue;
-        if (from === TODAY || to === TODAY) continue;   // dnešné príchody a odchody sú len tie ručne napísané, prehľad ostane krátky
-        if (!zone && !free(u.id, from, to)) continue;
-        const p = person(); if (!p) continue;
-        const kids = R() < 0.4 ? 1 + Math.floor(R() * 2) : 0;
-        const r = ok(add({ bg: true, name: p[0], country: p[1], lang: LANG[p[1]], email: p[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.') + '@example.' + p[1].toLowerCase(),
-          source: R() < 0.2 ? 'telefon' : R() < 0.35 ? 'email' : 'web', created: addDays(from, -6 - Math.floor(R() * 30)) + 'T' + pad(8 + Math.floor(R() * 12)) + ':' + pad(Math.floor(R() * 6) * 10),
-          from, to, unit: u.id, adults: 2, kids, pet: R() < 0.2, elec: u.t !== 'S' && R() < 0.9,
-          vehicle: u.t === 'S' ? (R() < 0.5 ? 'Stan' : 'Auto a stan') : ['Obytné auto', 'Karavan s autom', 'Obytná dodávka', 'Auto a stan'][Math.floor(R() * (u.t === 'V' ? 4 : 3))] }), addDays(from, -5) + 'T09:00');
-        r.events[1].t = r.created.slice(0, 10) + 'T' + pad(Math.min(21, +r.created.slice(11, 13) + 2)) + ':15';
-        if (from < TODAY) { r.paid = { m: R() < 0.7 ? 'hotovost' : 'karta', at: from }; r.events.push({ t: from + 'T' + pad(13 + Math.floor(R() * 6)) + ':10', k: 'platba', m: r.paid.m }); }
+  /* zostava podľa miesta (vlastný rad náhodných čísel, aby sa termíny a mená pri zmene zostáv nepohli) */
+  const RK = rng(73), pk = a => a[Math.floor(RK() * a.length)], maybe = (p, x) => RK() < p ? [x] : [];
+  const PAINT = ['#f1f1ee', '#c8cbcd', '#5d6268', '#16181b', '#1e3757', '#7b2020', '#2d4a39', '#b7a887'], car = ids => ({ id: pk(ids), color: RK() < 0.85 ? pk(PAINT) : null });
+  const BIG = ['x5', 'sharan', 'kodiaq', 'passat', 'superb'], MID = ['octaviacombi', 'v60', 'touran', 'duster', 'golf', 'ceed', 'jogger', 'troc'], SMALL = ['fabia', 'swift', 'golf', 'troc', 'duster'];
+  function kitFor(t, kids) {
+    const x = RK(); let l;
+    if (t === 'XL') l = x < 0.5 ? ['hobby720', [pk(['rally390', 'rally330']), 0], car(BIG), pk(['set6', 'set4'])] : x < 0.85 ? ['hymerbml890', [pk(['f45s450', 'f45s350']), 0], pk(['set6', 'set4']), 'bike29', 'bike29'] : ['caradoa464', ['f45s350', 0], 'set4'];
+    else if (t === 'L') l = x < 0.34 ? [pk(['hobby495', 'hobby720']), [pk(['rally330', 'rally390']), 0], car(BIG.concat(MID)), 'set4'] : x < 0.6 ? [pk(['caradoa464', 'hymerbml890']), [pk(['f45s350', 'f45s450']), 0], 'set4', 'bike29', 'bike29']
+      : x < 0.74 ? ['hobby495', car(MID), 'set4'] : x < 0.87 ? ['troll530', car(MID), 'set2'] : [car(MID), pk(['vail4', 'tent6']), 'set4'];
+    else if (t === 'M') l = x < 0.07 ? ['hobby720', ['rally390', 0], car(BIG), 'set4'] : x < 0.32 ? [pk(['troll530', 'hobby495'])].concat(maybe(0.6, [pk(['rally260', 'rally330']), 0]), [car(MID), pk(['set2', 'set4'])])
+      : x < 0.56 ? [pk(['sunlightt58', 'caradoa464']), [pk(['f45s260', 'f45s350']), 0], pk(['set2', 'set4'])].concat(maybe(0.5, 'bike29'), maybe(0.4, 'bike29'))
+      : x < 0.74 ? [pk(['summit600', 'boxstar630', 'california'])].concat(maybe(0.5, ['f45s260', 0]), ['set2']) : [car(MID), pk(['arpenaz41', 'vail4', 'tent6']), pk(['set2', 'set4'])];
+    else if (t === 'V') l = x < 0.4 ? [pk(['california', 'summit600', 'boxstar630'])].concat(maybe(0.4, ['f45s260', 0]), ['set2']) : x < 0.58 ? ['sunlightt58', 'set2'] : x < 0.82 ? [car(SMALL), pk(['darwin3', 'bizon3', 'arpenaz41']), 'set2']
+      : [car(['duster', 'troc', 'hilux']), [pk(['foothill', 'kukenam3', 'skycamp']), 0], 'set2'];
+    else l = x < 0.3 ? [pk(['q2seconds', 'darwin3', 'bizon3']), 'bike29', 'bike29'] : x < 0.86 ? [car(SMALL), pk(['arpenaz41', 'vail4', 'tent6', 'bizon3']), pk(['set2', 'set4'])] : [car(['duster', 'troc']), ['kukenam3', 0], 'set2'];
+    const zone = t === 'V' || t === 'S';
+    if (!zone && RK() < 0.3) l.push('loungers2');
+    if (RK() < (zone ? 0.15 : 0.3)) l.push(pk(['goanywhere', 'mastertouch']));
+    if (!zone && kids && RK() < 0.6) l.push('bike20');
+    if ((t === 'XL' || t === 'L') && RK() < 0.15) l.push('hammock');
+    return kitMake(l);
+  }
+  const mail = name => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.');
+  function stay(u, from, to, kit) {
+    const p = person(); if (!p) return null;
+    const kids = R() < 0.4 ? 1 + Math.floor(R() * 2) : 0;
+    let made = addDays(from, -6 - Math.floor(R() * 30)); if (made >= TODAY) made = addDays(TODAY, -1 - Math.floor(R() * 24));   // dopyt na neskorší termín prišiel najneskôr včera
+    const hh = 8 + Math.floor(R() * 12), r = ok(add({ bg: true, name: p[0], country: p[1], lang: LANG[p[1]], email: mail(p[0]) + '@example.' + p[1].toLowerCase(),
+      source: R() < 0.2 ? 'telefon' : R() < 0.35 ? 'email' : 'web', created: made + 'T' + pad(hh) + ':' + pad(Math.floor(R() * 6) * 10),
+      from, to, unit: u.id, adults: 2, kids, pet: R() < 0.2, elec: u.t !== 'S' && R() < 0.9, kit: kit || kitFor(u.t, kids) }), made + 'T' + pad(Math.min(21, hh + 2)) + ':15');
+    r.vehicle = vehicleOf(r);
+    if (from < TODAY) { r.paid = { m: R() < 0.7 ? 'hotovost' : 'karta', at: from }; r.events.push({ t: from + 'T' + pad(13 + Math.floor(R() * 6)) + ':10', k: 'platba', m: r.paid.m }); }
+    return r;
+  }
+  const FIRST = '2027-06-11', LAST = '2027-09-03';
+  const gapAt = d => d < '2027-06-26' ? 0.55 : d < '2027-07-03' ? 0.32 : d < '2027-08-16' ? 0.08 : d < '2027-08-27' ? 0.34 : 0.6;   // podiel vynechaných pobytov na parcele
+  PARCELS.forEach(u => {
+    let d = addDays(FIRST, Math.floor(R() * 6));
+    while (d < LAST) {
+      const from = addDays(d, Math.floor(R() * (d < '2027-07-01' || d > '2027-08-20' ? 5 : 2))), len = 2 + Math.floor(R() * (u.t === 'M' ? 5 : 7)), to = addDays(from, len);   // na vrchole sezóny ostáva parcela medzi pobytmi voľná najviac deň
+      d = addDays(to, R() < 0.35 ? 0 : 1);
+      if (R() < gapAt(from)) continue;
+      if (from === TODAY || to === TODAY) continue;   // dnešné príchody a odchody sú len tie ručne napísané, prehľad ostane krátky
+      if (!free(u.id, from, to)) continue;
+      if ((u.id === 'L3' || u.id === 'L6') && from < '2027-07-25' && '2027-07-16' < to) continue;   // dve parcely L sú v tom týždni voľné: recepcia má čo ponúknuť
+      stay(u, from, to);
+    }
+  });
+  /* plochy: posádky pribúdajú, kým plocha nedosiahne obsadenosť bežnú pre ten týždeň (v júni a koncom augusta poloprázdna, cez víkendy na vrchole sezóny takmer plná) */
+  const BIAS = { A: 0.1, C: -0.04, D: 0.16, B: 0, G: -0.1, E: 0.12 };
+  const aim = (id, d) => Math.min(0.97, (d < '2027-06-26' ? 0.2 : d < '2027-07-08' ? 0.42 : d < '2027-08-15' ? 0.66 : d < '2027-08-27' ? 0.4 : 0.2) + (dow(d) === 5 || dow(d) === 6 ? 0.14 : 0) + BIAS[id]);
+  UNITS.filter(u => TYPES[u.t].zone).forEach(u => {
+    for (let d = FIRST; d < LAST; d = addDays(d, 1)) {
+      if (d === TODAY) continue;
+      for (let k = 0; k < 4; k++) {
+        const now = res.reduce((s, r) => s + (r.unit === u.id && r.status === 'schvalene' && r.from <= d && d < r.to ? crewM2(r) : 0), 0);
+        if (now > aim(u.id, d) * ZONE_M2[u.id] - 16 || R() < 0.3) break;
+        const kit = kitFor(u.t, 0); if (now + crewM2({ kit }) > 0.97 * ZONE_M2[u.id]) break;   // plocha sa nepreplní
+        let to = addDays(d, 2 + Math.floor(R() * 6)); if (to === TODAY) to = addDays(to, 1);
+        if (!stay(u, d, to, kit)) break;
       }
     }
   });
@@ -958,7 +1102,8 @@ function load() {
   if (!DB) DB = seed();
   pullInbox(true);
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* súkromný režim: ukážka funguje aj bez ukladania */ } }
+let advMemo = new Map();   // posudky miest (advise): po každej zmene údajov sa rátajú nanovo
+function save() { advMemo.clear(); try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* súkromný režim: ukážka funguje aj bez ukladania */ } }
 /* žiadosti odoslané z ukážky webu pre hostí (ten istý prehliadač): pribudnú ako nové dopyty */
 function inboxKit(g) {   // rozloženie vecí z 3D izby parcely na webe pre hostí; berie sa len to, čo má tvar zostavy
   const l = g.layout; if (!l || l.parcel !== g.unit || !Array.isArray(l.items) || !l.items.length) return null;
@@ -1068,7 +1213,11 @@ const TPL = {
   poznamka: { name: 'Správa hosťovi', does: 'mail',
     sk: { s: 'K Vášmu pobytu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nk Vášmu pobytu v termíne {termin} ({miesto}) Vám posielame informáciu z recepcie:\n\n{poznamka}\n\nTešíme sa na Vás.\nCamping Pullmann, Piešťany' },
     en: { s: 'About your stay – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nhere is a note from our reception about your stay on {termin} ({miesto}):\n\n{poznamka}\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
-    de: { s: 'Zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nzu Ihrem Aufenthalt im Zeitraum {termin} ({miesto}) senden wir Ihnen einen Hinweis von der Rezeption:\n\n{poznamka}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' } }
+    de: { s: 'Zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nzu Ihrem Aufenthalt im Zeitraum {termin} ({miesto}) senden wir Ihnen einen Hinweis von der Rezeption:\n\n{poznamka}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' } },
+  lepsie: { name: 'Ponuka vhodnejšieho miesta', does: 'lepsie',
+    sk: { s: 'Návrh k Vášmu pobytu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\npred Vaším príchodom sme si pozreli, s čím k nám prídete, a máme návrh k pobytu v termíne {termin}.\n\n{poznamka}\n\nPonúkame Vám: {miesto}\nCena pobytu: {suma}\n\nAk Vám ponuka vyhovuje, stačí odpovedať na tento e-mail. Ak chcete ostať pri pôvodnom mieste, dajte nám, prosím, tiež vedieť.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
+    en: { s: 'A suggestion for your stay – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nbefore your arrival we looked at what you are coming with, and we have a suggestion for your stay on {termin}.\n\n{poznamka}\n\nWe can offer you: {miesto}\nTotal price: {suma}\n\nIf this suits you, simply reply to this e-mail. If you prefer to keep your original pitch, please let us know as well.\n\nKind regards\nCamping Pullmann, Piešťany' },
+    de: { s: 'Ein Vorschlag zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvor Ihrer Anreise haben wir uns angesehen, womit Sie zu uns kommen, und haben einen Vorschlag zu Ihrem Aufenthalt im Zeitraum {termin}.\n\n{poznamka}\n\nWir können Ihnen anbieten: {miesto}\nGesamtpreis: {suma}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail. Wenn Sie lieber bei Ihrem ursprünglichen Stellplatz bleiben möchten, geben Sie uns bitte ebenfalls Bescheid.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } }
 };
 const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela alebo plocha'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{poznamka}', 'vaša poznámka']];
 const LANGS = { sk: 'Slovensky', en: 'English', de: 'Deutsch' };
@@ -1184,6 +1333,8 @@ function vPrehlad() {
   h += today.length ? '<ul class="list">' + today.map(x => { const r = x[0]; return '<li class="todo"><span class="cat sm ' + (x[1] === 'in' ? 'ink' : 'off') + '" aria-hidden="true">' + ic(x[1]) + '</span><button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + (x[1] === 'in' ? 'Príchod' : 'Odchod') + ' · ' + esc(unitTxt(r.unit)) + ' · ' + crewTxt(r) + '</span></button>' +
     (r.paid ? '<span class="chip ok">' + ic('check', 's') + 'Uhradené</span>' : '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať ' + money(dueNow(r)) + '</button>') + '</li>'; }).join('') + '</ul>' : '<p class="empty">Dnes nikto neprichádza ani neodchádza.</p>';
   h += '</section>';
+  const soon = DB.res.filter(r => r.status !== 'zamietnute' && r.from > TODAY && r.from <= addDays(TODAY, 7)).length;
+  h += '<section class="card"><div class="card-h"><h2>Pred príchodom</h2><span class="hint num">do 7 dní ' + pl(soon, 'posádka', 'posádky', 'posádok') + '</span></div><div class="pre-in"><p>V kalendári v 3D stojí na každom mieste to, s čím hosť príde. Uvidíte, komu sa zostava na parcelu nezmestí a komu viete ponúknuť vhodnejšie alebo lacnejšie miesto.</p><button class="btn btn-soft btn-sm" type="button" data-c3list>' + ic('cube') + 'Skontrolovať zostavy</button></div></section>';
   h += '</div></div>';
   h += '<p class="foot-links"><a class="btn btn-soft btn-sm" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">' + ic('globe') + 'Web pre hostí</a><button class="btn btn-soft btn-sm" type="button" data-go="sablony" data-filter="">' + ic('tpl') + 'Šablóny odpovedí</button><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
   return h;
@@ -1252,7 +1403,8 @@ function detail(r) {
 }
 function evText(e) {
   return { prijate: 'Dopyt prijatý', schvalene: 'Rezervácia schválená', zamietnute: 'Dopyt zamietnutý', ina: 'Ponúknuté iné miesto: ' + esc(e.unit || ''),
-    platba: 'Pobyt uhradený · ' + (METHODS[e.m] || '').toLowerCase(), mail: 'Odoslaný e-mail: ' + esc(e.name || ''), rucne: 'Rezervácia zapísaná recepciou', obnovene: 'Vrátené medzi čakajúce' }[e.k] || e.k;
+    platba: 'Pobyt uhradený · ' + (METHODS[e.m] || '').toLowerCase(), mail: 'Odoslaný e-mail: ' + esc(e.name || ''), rucne: 'Rezervácia zapísaná recepciou', obnovene: 'Vrátené medzi čakajúce',
+    ponuka: 'Ponúknuté vhodnejšie miesto: ' + esc(e.unit || ''), presun: 'Presunuté na ' + esc(e.unit || '') + ', hosť s ponukou súhlasil', ostava: 'Hosť ostáva na pôvodnom mieste' }[e.k] || e.k;
 }
 
 /* ---------- KALENDÁR ---------- */
@@ -1309,11 +1461,173 @@ const kitTxt = names => { const n = {}; names.forEach(x => { n[x] = (n[x] || 0) 
 const lowFirst = s => s.charAt(0) !== s.charAt(0).toLowerCase() && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;   // skratku na začiatku nechá
 function c3Word(id) {   // krátky stav miesta: na tabuľke nad parcelou aj v zozname miest
   const o = c3Of(id, ui.calDay), n = o.stay.length + o.wait.length;
-  if (TYPES[UNIT[id].t].zone) return n ? pl(n, 'posádka', 'posádky', 'posádok').replace(/ /g, ' ') : 'voľná';
+  if (TYPES[UNIT[id].t].zone) return n ? zoneOcc(id, ui.calDay) + ' % · ' + pl(n, 'posádka', 'posádky', 'posádok').replace(/\u00a0/g, ' ') : 'voľná';
   return o.stay[0] ? surname(o.stay[0]) : o.wait[0] ? surname(o.wait[0]) + ', čaká' : 'voľná';
 }
 const c3NoteHint = r => r.staffNote && r.staffNote.trim() && r.noteSent ? 'Odoslaná hosťovi ' + stamp(r.noteSent) + '.' : r.status === 'caka' ? 'Vloží sa do odpovede, keď dopyt schválite alebo ponúknete iné miesto.' : 'Ukladá sa pri rezervácii. Hosťovi ju pošlete tlačidlom nižšie.';
 const c3Sub = () => cap(fmtLong(ui.calDay)) + ' · obsadené parcely: ' + PARCELS.filter(p => c3Of(p.id, ui.calDay).stay.length).length + ' z ' + PARCELS.length;
+
+/* ---------- ZOSTAVY V 3D A POSUDOK MIESTA ----------
+   Na každom mieste stojí to, s čím hosť príde (zostavy kreslí 3D prehliadač, api.kits). Prehliadač vie aj posúdiť, či sa zostava
+   na miesto zmestí (view.fit: veci poukladá rovnako ako v izbe parcely). Recepcia tak pred príchodom a pred vystavením faktúry vidí,
+   či miesto hosťovi sedí, a vie mu napísať poznámku alebo ponúknuť vhodnejšie či lacnejšie miesto. */
+/* poradie posádky na ploche: najnižšie číslo, ktoré je počas celého pobytu voľné (posádky sa tak medzi dňami čo najmenej presúvajú) */
+function zoneSlots(id) {
+  const list = DB.res.filter(r => r.unit === id && r.status !== 'zamietnute').sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : a.id < b.id ? -1 : 1), out = {}, busy = [];
+  list.forEach(r => { let s = 0; while (busy[s] && busy[s] > r.from) s++; busy[s] = r.to; out[r.id] = s; });
+  return out;
+}
+const c3Shown = (u, o) => u.id === ui.c3Sel ? c3Pick(o) : o.stay[0] || o.wait[0] || null;   // koho zostava na parcele v zvolený deň stojí
+function c3Kits() {
+  const day = ui.calDay, out = [];
+  UNITS.forEach(u => {
+    if (!c3On(u)) return;
+    const o = c3Of(u.id, day);
+    if (TYPES[u.t].zone) { const sl = zoneSlots(u.id); o.stay.concat(o.wait).forEach(r => { if (hasKit(r)) out.push({ key: r.id, unit: u.id, slot: sl[r.id] || 0, layout: r.kit }); }); return; }
+    const r = c3Shown(u, o); if (hasKit(r)) out.push({ key: u.id, unit: u.id, layout: r.kit });
+  });
+  return out;
+}
+/* obsadenosť plochy v zvolený deň: schválené posádky, každá s pôdorysom svojej zostavy (crewM2) */
+const zoneOcc = (id, day, except) => Math.round(DB.res.reduce((s, r) => s + (r.unit === id && r !== except && r.status === 'schvalene' && r.from <= day && day < r.to ? crewM2(r) : 0), 0) / ZONE_M2[id] * 100);
+function zonePeak(id, from, to, except) { let m = 0; for (let d = from; d < to; d = addDays(d, 1)) m = Math.max(m, zoneOcc(id, d, except)); return m; }
+/* zmestí sa zostava hosťa na dané miesto? null, kým nie je načítaný 3D prehliadač (rozmery parciel a stromy sú v ňom) */
+const fitOn = (r, unit) => view3d && view3d.fit && hasKit(r) ? view3d.fit(unit, unit === r.unit ? r.kit : { parcel: null, items: r.kit.items }) : null;
+/* čo miesto ponúka podľa cenníka: L a XL elektrina, voda a odpad; M a voľné státie elektrina; plochy pre stany sú bez prípojok */
+const SERV = { XL: 2, L: 2, M: 1, V: 1, S: 0 }, WATER = /wasser|water|vodu|vody|voda|vodou/i;
+function altFor(r, unit, why) {
+  const t = UNIT[unit].t, total = quote(Object.assign({}, r, { unit })).total;
+  return { unit, t, why, total, diff: Math.round((total - quote(r).total) * 100) / 100, less: SERV[t] < SERV[UNIT[r.unit].t] };
+}
+function advise(r) {
+  if (advMemo.has(r.id)) return advMemo.get(r.id);
+  const own = fitOn(r, r.unit); if (!own) return null;
+  const t = UNIT[r.unit].t, T = TYPES[t], out = { own, alts: [], water: WATER.test(r.note || '') ? SERV[t] > 1 : null, tight: own.ok && !T.zone && own.used / own.area > 0.42 };
+  advMemo.set(r.id, out);
+  if (r.status === 'zamietnute' || r.to <= TODAY) return out;
+  const asked = id => DB.res.some(q => q !== r && q.unit === id && q.status === 'caka' && q.from < r.to && r.from < q.to);   // o miesto žiada iný hosť
+  const free = freeUnits(r.from, r.to, r).filter(u => u.id !== r.unit && !asked(u.id)), tents = !kitKind(r, 'kod');
+  ['S', 'V', 'M', 'L', 'XL'].forEach(k => {
+    if (k === t) return;
+    const K = TYPES[k], why = !own.ok ? 'fit' : out.water === false && SERV[k] > 1 ? 'water' : K.price < T.price ? 'save' : out.tight && !K.zone && !T.zone ? 'room' : '';
+    if (!why || (K.zone && why !== 'fit' && !tents)) return;              // na plochu sa z parcely ponúka len posádka so stanom
+    if (k === 'S' && (!tents || r.elec)) return;                           // na plochách pre stany stoja len stany a nie je tam elektrina
+    if (why === 'save' && out.water && SERV[k] < 2) return;                // hosť chce vodu: miesto bez nej sa neponúka
+    const u = free.find(x => {
+      if (x.t !== k) return false;
+      if (K.zone && zonePeak(x.id, r.from, r.to, r) + crewM2(r) / ZONE_M2[x.id] * 100 > ZONE_FULL) return false;   // takmer plná plocha sa neponúka
+      const f = fitOn(r, x.id); return !!(f && f.ok);
+    });
+    if (!u) return;
+    const a = altFor(r, u.id, why);
+    if (why === 'save' && a.diff > -5) return;                             // pár eur za celý pobyt nestojí za sťahovanie
+    out.alts.push(a);
+  });
+  const rank = { fit: 0, water: 0, save: 1, room: 2 };
+  out.alts.sort((a, b) => rank[a.why] - rank[b.why] || a.total - b.total); out.alts = out.alts.slice(0, 3);
+  return out;
+}
+/* text poznámky z posudku v jazyku hosťa (český hosť dostane slovenský text); slovenské znenie vidí obsluha v zátvorke */
+const ADV = {
+  sk: { unit: (id, z, c) => (z ? ['plocha', 'plochu', 'ploche'] : ['parcela', 'parcelu', 'parcele'])[c] + ' ' + id,
+    seen: 'Vašu zostavu sme si vopred pozreli na pláne kempu', fit: u => ': na ' + u + ' sa zmestí.', nofit: (u, a) => '. Na ' + u + ' sa celá nezmestí. Zmestí sa na ' + a + ', ktorá je vo Vašom termíne voľná.',
+    save: (a, d) => '. Zmestí sa aj na ' + a + ', pobyt by Vás tam vyšiel o ' + d + ' lacnejšie.', room: (u, a, d) => '. Na ' + u + ' sa zmestí, ale tesne. Viac miesta by ste mali na ' + a + (d ? ', pobyt by tam stál o ' + d + ' viac.' : ', za rovnakú cenu.'),
+    also: (u, a, d) => '. Na ' + u + ' sa zmestí. Vo Vašom termíne je voľná aj ' + a + (d ? ', pobyt by tam stál o ' + d + ' viac.' : ', za rovnakú cenu.'),
+    water: (u, a) => 'Pýtali ste sa na prípojku vody. ' + cap(u) + ' má len elektrinu. Vodu aj odpad má ' + a + ', ktorá je vo Vašom termíne voľná.', less: 'Toto miesto nemá prípojku vody a odpadu.', zone: 'Presné miesto na ploche Vám ukážeme pri príchode.' },
+  en: { unit: (id, z) => (z ? 'area ' : 'pitch ') + id,
+    seen: 'We have checked your set-up on our camp plan in advance', fit: u => ': it fits on ' + u + '.', nofit: (u, a) => '. It does not fully fit on ' + u + '. It does fit on ' + a + ', which is free for your dates.',
+    save: (a, d) => '. It also fits on ' + a + ', where your stay would cost ' + d + ' less.', room: (u, a, d) => '. It fits on ' + u + ', but it will be tight. You would have more space on ' + a + (d ? '; the stay there would cost ' + d + ' more.' : ', at the same price.'),
+    also: (u, a, d) => '. It fits on ' + u + '. ' + cap(a) + ' is also free for your dates' + (d ? '; the stay there would cost ' + d + ' more.' : ', at the same price.'),
+    water: (u, a) => 'You asked about a water connection. ' + cap(u) + ' has electricity only. ' + cap(a) + ' has water and waste connections and is free for your dates.', less: 'Please note that this place has no water and waste connection.', zone: 'We will show you the exact spot in the area on arrival.' },
+  de: { unit: (id, z) => (z ? 'Fläche ' : 'Stellplatz ') + id,
+    seen: 'Wir haben Ihre Ausstattung vorab auf unserem Platzplan geprüft', fit: u => ': Sie passt auf ' + u + '.', nofit: (u, a) => '. Auf ' + u + ' passt sie nicht vollständig. Auf ' + a + ' passt sie, und dieser Platz ist in Ihrem Zeitraum frei.',
+    save: (a, d) => '. Sie passt auch auf ' + a + '; der Aufenthalt wäre dort um ' + d + ' günstiger.', room: (u, a, d) => '. Auf ' + u + ' passt sie, aber nur knapp. Mehr Platz hätten Sie auf ' + a + (d ? '; der Aufenthalt würde dort ' + d + ' mehr kosten.' : ', zum gleichen Preis.'),
+    also: (u, a, d) => '. Sie passt auf ' + u + '. ' + a + ' ist in Ihrem Zeitraum ebenfalls frei' + (d ? '; der Aufenthalt würde dort ' + d + ' mehr kosten.' : ', zum gleichen Preis.'),
+    water: (u, a) => 'Sie haben nach einem Wasseranschluss gefragt. ' + u + ' hat nur Strom. ' + a + ' hat Wasser- und Abwasseranschluss und ist in Ihrem Zeitraum frei.', less: 'Bitte beachten Sie: Dieser Platz hat keinen Wasser- und Abwasseranschluss.', zone: 'Den genauen Platz auf der Fläche zeigen wir Ihnen bei der Anreise.' }
+};
+function adviceNote(r, kind, alt, lang) {   // kind: fit (zmestí sa), nofit, save, room (tesne), also (ďalšie voľné miesto), water
+  const A = ADV[lang], zone = id => TYPES[UNIT[id].t].zone, U = c => A.unit(r.unit, zone(r.unit), c), X = c => A.unit(alt.unit, zone(alt.unit), c), d = alt && alt.diff ? money(Math.abs(alt.diff)).replace(/\u00a0/g, ' ') : '';
+  let t = kind === 'water' ? A.water(U(0), X(0)) : A.seen + (kind === 'fit' ? A.fit(U(1)) : kind === 'nofit' ? A.nofit(U(1), X(1)) : kind === 'save' ? A.save(X(1), d) : kind === 'also' ? A.also(U(1), X(0), d) : A.room(U(1), X(2), d));
+  if (alt && alt.less && kind !== 'water') t += ' ' + A.less;
+  if (alt && zone(alt.unit)) t += ' ' + A.zone;
+  return t;
+}
+const altKind = x => x.why === 'fit' ? 'nofit' : x.why;
+function c3Suggest(r, kind, alt) {
+  const lang = mailLang(r);
+  r.staffNote = adviceNote(r, kind, alt, lang); delete r.noteSent;
+  if (lang === 'sk') delete r.staffNoteSk; else r.staffNoteSk = adviceNote(r, kind, alt, 'sk');
+  save();
+}
+const m1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const diffTxt = d => d < 0 ? 'o ' + money(-d) + ' menej' : d > 0 ? 'o ' + money(d) + ' viac' : 'rovnaká cena';
+/* posudok v karte miesta */
+/* parcely pre skupinu: susedia, ktorých kríky delia len do polovice hĺbky (z údajov kempu, camp.json links). Skupine ich recepcia ponúka spolu. */
+const GROUP_LINKS = [['L7', 'L8']];
+function groupMate(id) { const l = GROUP_LINKS.find(x => x.includes(id)); return l ? l.find(x => x !== id) : null; }
+function c3Group(id, day) {
+  const m = groupMate(id); if (!m) return '';
+  const o = c3Of(m, day), r = o.stay[0], w = o.wait[0];
+  return '<p class="alert info k3-other">' + ic('fwd') + '<span><b>Pre skupinu:</b> od parcely ' + m + ' ju delia kríky len do polovice, posádky stoja hneď pri sebe. ' + m + ' je v tento deň ' +
+    (r ? 'obsadená (' + esc(surname(r)) + ', do ' + fmtDay(r.to) + ').' : w ? 'voľná, čaká na ňu dopyt (' + esc(surname(w)) + ').' : 'voľná.') + '</span><button class="btn btn-soft btn-sm" type="button" data-c3unit="' + m + '" aria-label="Ukázať parcelu ' + m + '">' + m + '</button></p>';
+}
+function c3Verdict(r) {
+  const zone = TYPES[UNIT[r.unit].t].zone;
+  if (!hasKit(r)) return zone ? '' : '<p class="hint">Hosť neuviedol, s čím príde. Poskladajte zostavu na parcele podľa toho, čo napísal, a uvidíte, či sa zmestí.</p>';
+  const a = advise(r); if (!a) return '<p class="hint" role="status">Či sa zostava zmestí, sa ukáže po načítaní 3D modelu kempu.</p>';
+  const o = a.own;
+  let h = '<div class="k3-fit' + (o.ok ? '' : ' bad') + '"><p class="k3-fit-h">' + ic(o.ok ? 'check' : 'warn') + '<b>' + (o.ok ? 'Zostava sa na parcelu zmestí' : 'Zostava sa na parcelu nezmestí') + '</b></p>';
+  h += '<p>Veci zaberú asi ' + Math.round(o.used) + ' z ' + Math.round(o.area) + ' m². Parcela má ' + m1(o.w) + ' × ' + m1(o.h) + ' m' + (o.trees ? ' a stojí na nej strom' : '') + '.</p>';
+  if (!o.ok) {
+    const of = re => { const n = []; o.bad.forEach(b => { if (re.test(b.why) && n.indexOf(b.n) < 0) n.push(b.n); }); return n.map(lowFirst).join(', '); }, over = of(/^Prekrýva/), out = of(/^Prečnieva/), tree = of(/strom/);
+    h += '<p>' + [over ? 'Vedľa seba sa nezmestia: ' + esc(over) + '.' : '', out ? 'Cez hranicu parcely prečnieva: ' + esc(out) + '.' : '', tree ? 'Strom na parcele zavadzia: ' + esc(tree) + '.' : ''].filter(Boolean).join(' ') + '</p><p>' + (o.auto ? 'Veci poukladal počítač. V 3D ich viete presunúť ručne.' : 'Takto sú veci uložené v 3D.') + '</p>';
+  }
+  else if (a.tight) h += '<p>Stojí tesne, okolo vecí ostane málo miesta.</p>';
+  h += '</div>';
+  if (a.water !== null) h += '<p class="alert info">' + ic('doc') + '<span><b>Hosť sa pýta na vodu.</b> ' + esc(TYPES[UNIT[r.unit].t].name) + (a.water ? ' prípojku vody aj odpadu má.' : ' má len elektrinu.') + '</span></p>';
+  if (r.offer) {
+    const still = freeUnits(r.from, r.to, r).some(u => u.id === r.offer.unit);
+    h += '<p class="alert info">' + ic('send') + '<span>Hosťovi ste ' + stamp(r.offer.at) + ' ponúkli miesto <b>' + esc(r.offer.unit) + '</b>.' + (still ? ' Keď odpovie, vyberte:' : ' Medzitým ho obsadil niekto iný.') + '</span></p>' +
+      '<div class="k3-acts"><button class="btn grow" type="button" data-c3move="' + r.id + '"' + (still ? '' : ' disabled') + '>' + ic('check') + 'Súhlasí, presunúť na ' + esc(r.offer.unit) + '</button><button class="btn btn-soft" type="button" data-c3drop="' + r.id + '">Ostáva na ' + esc(r.unit) + '</button></div>';
+  } else if (a.alts.length) {
+    const WHY = { fit: 'zmestí sa', save: 'zmestí sa aj tu', room: 'viac miesta', water: 'má vodu aj odpad' };
+    h += '<div class="k3-alts"><h3 class="sub">' + (o.ok ? 'Iná možnosť pre hosťa' : 'Kam sa zostava zmestí') + '</h3><ul>' + a.alts.map(x => '<li><div><b>' + esc(unitTxt(x.unit)) + '</b><span>' + TYPES[x.t].name + ' · ' + TYPES[x.t].size + '</span><span>' + WHY[x.why] + (x.less && x.why !== 'water' ? ', bez vody a odpadu' : '') + '</span></div>' +
+      '<div class="k3-alt-p"><b>' + money(x.total) + '</b><span>' + diffTxt(x.diff) + '</span></div><button class="btn btn-soft btn-sm" type="button" data-c3offer="' + x.unit + '" aria-label="Ponúknuť hosťovi miesto ' + esc(x.unit) + '">Ponúknuť</button></li>').join('') + '</ul></div>';
+  } else if (!o.ok) h += '<p class="hint">V termíne hosťa nie je voľná žiadna parcela, na ktorú by sa zostava zmestila.</p>';
+  return h;
+}
+/* pre vedúceho: príchody najbližších 7 dní, pri ktorých treba hosťovi napísať skôr, než príde */
+function c3Check(day) {
+  let h = '<div class="k3-check"><h3 class="sub">Napísať hosťovi pred príchodom · najbližších 7 dní</h3>';
+  if (!view3d || !view3d.fit) return h + '<p class="hint" role="status">Zostavy hostí sa posúdia po načítaní 3D modelu kempu.</p></div>';
+  const end = addDays(day, 7), rows = [];
+  DB.res.forEach(r => {
+    if (r.status === 'zamietnute' || r.from < day || r.from >= end || !hasKit(r) || TYPES[UNIT[r.unit].t].zone || r.offer || (r.noteSent && r.staffNote && r.staffNote.trim())) return;
+    const a = advise(r); if (!a) return;
+    const best = a.alts.find(x => x.why === 'save' && !x.less), k = !a.own.ok ? 0 : a.water === false ? 1 : best && best.diff <= -15 ? 2 : -1;
+    if (k > -1) rows.push([k, r, k === 0 ? 'Nezmestí sa' : k === 1 ? 'Chce vodu' : 'Dá sa lacnejšie']);
+  });
+  rows.sort((x, y) => x[0] - y[0] || (x[1].from < y[1].from ? -1 : x[1].from > y[1].from ? 1 : 0));
+  if (!rows.length) return h + '<p class="k3-free">Všetky zostavy sa na svoje parcely zmestia.</p></div>';
+  h += '<ul>' + rows.slice(0, 6).map(x => '<li><button class="k3-go" type="button" data-c3go="' + x[1].id + '"><span><b>' + esc(x[1].name) + '</b><i>' + esc(unitTxt(x[1].unit)) + ' · príchod ' + fmtDay(x[1].from) + '</i></span><span class="chip ' + (x[0] ? '' : 'bad') + '">' + x[2] + '</span></button></li>').join('') + '</ul>';
+  return h + (rows.length > 6 ? '<p class="hint">A ďalšie: ' + (rows.length - 6) + '.</p>' : '') + '</div>';
+}
+/* voľné plochy: koľko percent je v zvolený deň obsadených; od 80 % web hosťom miesto nesľubuje */
+const zoneWord = p => p >= ZONE_FULL ? 'potvrdzuje recepcia' : 'voľno';
+function c3Zones(day) {
+  const zs = UNITS.filter(u => TYPES[u.t].zone && c3On(u)); if (!zs.length) return '';   // zvolený typ miesta (M, L, XL) plochy nemá: nadpis bez zoznamu sa neukazuje
+  return '<div class="k3-zones"><h3 class="sub">Voľné plochy · obsadenosť v tento deň</h3><ul>' + zs.map(u => { const p = zoneOcc(u.id, day);
+    return '<li><button class="k3-zone" type="button" data-c3unit="' + u.id + '" aria-label="Plocha ' + u.id + ', ' + TYPES[u.t].name + ', obsadená na ' + p + ' %, ' + zoneWord(p) + '"><b>' + u.id + '</b><span><span class="k3-meter' + (p >= ZONE_FULL ? ' full' : '') + '"><i style="width:' + Math.min(100, p) + '%"></i></span><i>' + TYPES[u.t].name + ' · ' + ZONE_M2[u.id] + ' m² · ' + zoneWord(p) + '</i></span><b class="num">' + p + ' %</b></button></li>'; }).join('') + '</ul></div>';
+}
+function c3Zone(id, day, crews) {
+  const p = zoneOcc(id, day), m2 = Math.round(p * ZONE_M2[id] / 100);
+  const st = view3d && view3d.state ? view3d.state().kits : null, outs = (st && st.out) || [], tight = crews.filter(c => outs.includes(c.id));   // posádky, ktorým už v nákrese nezvýšilo miesto
+  return '<div class="k3-occ"><p><b class="num">' + p + ' %</b> obsadené · asi ' + m2 + ' z ' + ZONE_M2[id] + ' m²</p><span class="k3-meter' + (p >= ZONE_FULL ? ' full' : '') + '"><i style="width:' + Math.min(100, p) + '%"></i></span></div>' +
+    (p >= ZONE_FULL ? '<p class="alert">' + ic('warn') + '<span><b>Voľného miesta ostáva 20 % alebo menej.</b> Web hosťom miesto na tejto ploche už nesľubuje. Či sa zmestia, im potvrďte podľa toho, čo v kempe naozaj vidíte.</span></p>'
+      : '<p class="hint">Výmera plochy je približná, z plánu kempu. Posádka zaberie toľko, koľko jej veci s metrovým odstupom okolo, najviac 50 m². Kým je voľnej viac než pätina plochy, web ju hosťom ponúka.</p>') +
+    (tight.length ? '<p class="alert">' + ic('warn') + '<span><b>Do nákresu sa už ' + (tight.length > 1 ? 'nezmestia' : 'nezmestí') + ': ' + tight.map(c => esc(surname(c))).join(', ') + '.</b> Veci ostatných posádok zaberú plochu aj s odstupom medzi sebou. Miesto si overte priamo v kempe.</span></p>' : '') +
+    (crews.length ? '<ul class="k3-crews">' + crews.map(c => '<li><button class="k3-crew" type="button" data-open="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + fmtRange(c.from, c.to) + (c.vehicle ? ' · ' + esc(c.vehicle) : '') + ' · asi ' + crewM2(c) + ' m²' + (c.status === 'caka' ? ' · čaká na odpoveď' : '') + (outs.includes(c.id) ? ' · do nákresu sa nezmestí' : '') + '</span></button></li>').join('') + '</ul>' : '<p class="k3-free">V tento deň tu nikto nie je.</p>');
+}
 
 const c3api = {
   card: false, catalogBase: C3_BASE + 'katalog/',
@@ -1323,6 +1637,7 @@ const c3api = {
   cat: () => ui.calType,
   setCat: k => { ui.calType = k; render(); },
   extra: () => {},
+  kits: () => c3Kits(),   // zostavy hostí na všetkých miestach v zvolený deň
   units: () => UNITS.map(u => {
     const o = c3Of(u.id, ui.calDay), z = TYPES[u.t].zone, st = o.stay.length ? 'stay' : o.wait.length ? 'wait' : 'free';
     return { id: u.id, cat: u.t, on: c3On(u), sel: ui.c3Sel === u.id, taken: st !== 'free', fit: true, color: C3_COL[st], alpha: st === 'free' ? (z ? 0.14 : 0.34) : z ? 0.5 : 0.84, ring: st === 'wait' ? 0x3a2600 : 0xffffff };
@@ -1372,7 +1687,7 @@ function c3Mount() {
   const start = () => {
     const v = window.Camp3D && window.Camp3D.mount(c3host, c3api);
     if (!v || v.ok === false) { fail(); return; }
-    view3d = v; c3load = 'ok';
+    view3d = v; c3load = 'ok'; c3Paint();   // posudky miest potrebujú rozmery parciel z modelu
     if (ui.view === 'kalendar' && ui.calMode === '3d') v.resume(); else v.pause();
   };
   c3load = 'wait'; c3host.innerHTML = '<div class="c3-load" role="status">Načítavam 3D model kempu…</div>';
@@ -1381,6 +1696,7 @@ function c3Mount() {
 }
 /* zmena dňa alebo výberu: prekreslí sa len karta miesta a farby v modeli, nástroje nad modelom ostávajú na mieste */
 function c3Paint() {
+  if (view3d) view3d.update();   // najprv 3D: karta plochy číta, ktoré posádky sa do nákresu nezmestili
   const s = $('#c3side');
   if (s) { const a = document.activeElement, keep = a && s.contains(a) ? a.id : ''; s.innerHTML = c3Side(); if (keep && $('#' + keep)) $('#' + keep).focus({ preventScroll: true }); }
   const d = $('#c3Date'); if (d && d.value !== ui.calDay) d.value = ui.calDay;
@@ -1397,19 +1713,19 @@ function c3Side() {
   }).join('') + '</select></div>';
   if (!u) {
     const arr = DB.res.filter(r => r.status === 'schvalene' && r.from === day).length, dep = DB.res.filter(r => r.status === 'schvalene' && r.to === day).length, wt = DB.res.filter(r => r.status === 'caka' && r.from <= day && day < r.to).length;
-    return h + '<div class="k3-none"><dl class="k3-sum"><div><dt>Príchody</dt><dd>' + arr + '</dd></div><div><dt>Odchody</dt><dd>' + dep + '</dd></div><div><dt>Dopyty na tento deň</dt><dd>' + wt + '</dd></div></dl><p class="hint">Ťuknite na parcelu v kempe alebo ju vyberte zo zoznamu. Uvidíte, kto na nej v tento deň je a s čím príde.</p></div>';
+    return h + '<div class="k3-none"><dl class="k3-sum"><div><dt>Príchody</dt><dd>' + arr + '</dd></div><div><dt>Odchody</dt><dd>' + dep + '</dd></div><div><dt>Dopyty na tento deň</dt><dd>' + wt + '</dd></div></dl><p class="hint">Na každom mieste stojí to, s čím hosť príde. Ťuknite na parcelu a uvidíte, či sa na ňu zostava zmestí.</p>' + c3Check(day) + c3Zones(day) + '</div>';
   }
   const T = TYPES[u.t], o = c3Of(id, day), r = c3Pick(o), crews = o.stay.concat(o.wait);
   const chip = T.zone ? (crews.length ? ['ok', 'check', pl(crews.length, 'posádka', 'posádky', 'posádok')] : ['', '', 'Voľná']) : !r ? ['', '', 'Voľná'] : r.status === 'caka' ? ['wait', 'clock', 'Čaká na odpoveď'] : r.from === day ? ['ok', 'in', 'Príchod'] : ['ok', 'check', 'Obsadená'];
-  h += '<header class="k3-h"><div><h2 id="c3T" tabindex="-1">' + esc(unitTxt(id)) + '</h2><p>' + esc(T.name) + ' · ' + T.size + '</p></div><span class="chip ' + chip[0] + '">' + (chip[1] ? ic(chip[1], 's') : '') + chip[2] + '</span></header>';
+  h += '<header class="k3-h"><div><h2 id="c3T" tabindex="-1">' + esc(unitTxt(id)) + '</h2><p>' + esc(T.name) + ' · ' + (T.zone && ZONE_M2[id] ? 'asi ' + ZONE_M2[id] + ' m², ' + T.size + ' na posádku' : T.size) + '</p></div><span class="chip ' + chip[0] + '">' + (chip[1] ? ic(chip[1], 's') : '') + chip[2] + '</span></header>';
   if (T.zone) {
-    h += crews.length ? '<ul class="k3-crews">' + crews.map(c => '<li><button class="k3-crew" type="button" data-open="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + fmtRange(c.from, c.to) + (c.vehicle ? ' · ' + esc(c.vehicle) : '') + (c.status === 'caka' ? ' · čaká na odpoveď' : '') + '</span></button></li>').join('') + '</ul>' : '<p class="k3-free">V tento deň tu nikto nie je.</p>';
+    h += c3Zone(id, day, crews);
     return h + '<p class="hint">Na ploche stoja posádky voľne, miesto im recepcia ukáže pri príchode.</p><div class="k3-acts"><button class="btn btn-soft grow" type="button" data-new="' + id + '" data-day="' + day + '">' + ic('plus') + 'Nová rezervácia</button></div>';
   }
   const leaving = o.out.length ? '<p class="alert info">' + ic('out') + '<span>Dopoludnia odchádza <b>' + esc(o.out[0].name) + '</b>, parcelu uvoľní do 12:00.</span></p>' : '';
   if (!r) {
     const next = DB.res.filter(x => x.unit === id && x.status === 'schvalene' && x.from > day).sort((a, b) => a.from < b.from ? -1 : 1)[0];
-    return h + '<p class="k3-free">V tento deň je voľná.' + (next ? ' Najbližší pobyt: ' + esc(surname(next)) + ' od ' + fmtDay(next.from) : '') + '</p>' + leaving +
+    return h + '<p class="k3-free">V tento deň je voľná.' + (next ? ' Najbližší pobyt: ' + esc(surname(next)) + ' od ' + fmtDay(next.from) : '') + '</p>' + leaving + c3Group(id, day) +
       '<div class="k3-acts"><button class="btn grow" type="button" data-new="' + id + '" data-day="' + day + '">' + ic('plus') + 'Nová rezervácia</button><button class="btn btn-soft" type="button" data-c3room>' + ic('cube') + 'Skúsiť zostavu</button></div>' +
       '<p class="hint">Na voľnej parcele si viete vyskúšať, či sa hosťovi zmestí auto, karavan aj predstan.</p>';
   }
@@ -1419,8 +1735,11 @@ function c3Side() {
   h += leaving;
   others.forEach(x => { const st = x.status === 'schvalene';   // druhá rezervácia na tej istej parcele v ten deň: recepcia si ju vie prepnúť
     h += '<p class="alert' + (st ? '' : ' info') + ' k3-other">' + ic(st ? 'warn' : 'clock') + '<span>' + (st ? 'V tento deň je parcela obsadená: ' : 'O tento termín má záujem aj ') + '<b>' + esc(x.name) + '</b>, ' + fmtRange(x.from, x.to) + (st ? '.' : '. Dopyt čaká na odpoveď.') + '</span><button class="btn btn-soft btn-sm" type="button" data-c3pref="' + x.id + '" aria-label="Ukázať rezerváciu: ' + esc(x.name) + '">Ukázať</button></p>'; });
+  h += c3Verdict(r);
+  h += c3Group(id, day);
+  const adv = hasKit(r) ? advise(r) : null, canSay = adv && adv.own.ok && r.to > TODAY && !(r.staffNote && r.staffNote.trim());
   h += '<div class="k3-acts"><button class="btn grow" type="button" data-c3room>' + ic('cube') + (has ? 'Pozrieť zostavu na parcele' : 'Poskladať zostavu na parcele') + '</button><button class="btn btn-soft" type="button" data-open="' + r.id + '">' + (r.status === 'caka' ? 'Otvoriť dopyt' : 'Otvoriť rezerváciu') + '</button></div>';
-  h += '<div class="field"><label for="c3Note">Poznámka pre hosťa</label><textarea id="c3Note" rows="3" maxlength="600" placeholder="Napríklad: karavan postavte ojom k ceste, prípojka elektriny je vzadu vľavo.">' + esc(r.staffNote || '') + '</textarea><span class="hint" id="c3NoteHint">' + c3NoteHint(r) + '</span></div>';
+  h += '<div class="field"><label for="c3Note">Poznámka pre hosťa</label>' + (canSay ? '<button class="btn btn-soft btn-sm k3-sug" type="button" data-c3sug="fit">Napísať, že sa zostava zmestí</button>' : '') + '<textarea id="c3Note" rows="4" maxlength="600" placeholder="Napríklad: karavan postavte ojom k ceste, prípojka elektriny je vzadu vľavo.">' + esc(r.staffNote || '') + '</textarea><pre class="sk-text" id="c3NoteSk" lang="sk"' + (r.staffNoteSk && mailLang(r) !== 'sk' ? '' : ' hidden') + '>(' + esc(r.staffNoteSk || '') + ')</pre><span class="hint" id="c3NoteHint">' + c3NoteHint(r) + '</span></div>';
   if (r.status === 'schvalene') h += '<div class="k3-acts"><button class="btn btn-soft grow" type="button" data-c3send="' + r.id + '"' + (r.staffNote && r.staffNote.trim() && !r.noteSent ? '' : ' hidden') + '>' + ic('send') + 'Poslať poznámku hosťovi</button></div>';
   return h;
 }
@@ -1531,7 +1850,7 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 function change(r, text, fn) {
   const snap = JSON.stringify(r), seq = DB.seq, isNew = !byId(r.id);
   fn(r); delete r.fresh; if (isNew) DB.res.push(r); save(); render();
-  toast(text, () => { if (isNew) DB.res = DB.res.filter(x => x.id !== r.id); else Object.assign(r, JSON.parse(snap), { events: JSON.parse(snap).events }); ['paid', 'staffNote', 'noteSent'].forEach(k => { if (!(k in JSON.parse(snap))) delete r[k]; }); DB.seq = seq; save(); render(); toast('Vrátené späť.'); });
+  toast(text, () => { if (isNew) DB.res = DB.res.filter(x => x.id !== r.id); else Object.assign(r, JSON.parse(snap), { events: JSON.parse(snap).events }); ['paid', 'staffNote', 'staffNoteSk', 'noteSent', 'offer'].forEach(k => { if (!(k in JSON.parse(snap))) delete r[k]; }); DB.seq = seq; save(); render(); toast('Vrátené späť.'); });
 }
 
 /* ====================================================================================================
@@ -1586,54 +1905,68 @@ const head = t => '<header class="sh-head"><h2 id="sheetT" tabindex="-1">' + t +
 let cmp = null;
 /* slovenské znenie odpovede, ktorá hosťovi odchádza po anglicky alebo po nemecky (tá istá šablóna, tie isté údaje) */
 function skMail(kind, r, o) { const t = tplText(kind, 'sk'); return { s: fillTpl(t.s, r, 'sk', o), b: fillTpl(t.b, r, 'sk', o) }; }
-function compose(r, kind, from) {
-  const lang = mailLang(r), alts = kind === 'ina' ? freeUnits(r.from, r.to, r).filter(u => u.id !== r.unit) : [];
+function compose(r, kind, from, unit, adv) {   // unit a adv: ponuka z posudku miesta v 3D (ktoré miesto a prečo)
+  const offer = kind === 'ina' || kind === 'lepsie', lang = mailLang(r), alts = offer ? freeUnits(r.from, r.to, r).filter(u => u.id !== r.unit) : [];
+  if (kind === 'lepsie' && hasKit(r)) { const fits = alts.filter(u => { const f = fitOn(r, u.id); return u.id === unit || !f || f.ok; }); alts.length = 0; fits.forEach(u => alts.push(u)); }
   const same = alts.filter(u => u.t === UNIT[r.unit].t);
-  cmp = { id: r.id, kind, lang, note: r.staffNote || '', dirty: false, unit: kind === 'ina' ? (same[0] || alts[0] || {}).id : null };
-  const title = { schvalenie: 'Schváliť a odpovedať', ina: 'Ponúknuť iné miesto', zamietnutie: 'Zamietnuť dopyt', poznamka: 'Správa hosťovi' }[kind];
-  const send = { schvalenie: 'Odoslať a schváliť', ina: 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', poznamka: 'Odoslať správu' }[kind];
+  cmp = { id: r.id, kind, lang, note: r.staffNote || '', noteSk: (lang !== 'sk' && r.staffNoteSk) || '', adv: adv || null, dirty: false, unit: kind === 'lepsie' && unit ? unit : offer ? (same[0] || alts[0] || {}).id : null };
+  const title = { schvalenie: 'Schváliť a odpovedať', ina: 'Ponúknuť iné miesto', zamietnutie: 'Zamietnuť dopyt', poznamka: 'Správa hosťovi', lepsie: 'Ponúknuť vhodnejšie miesto' }[kind];
+  const send = { schvalenie: 'Odoslať a schváliť', ina: 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', poznamka: 'Odoslať správu', lepsie: 'Odoslať ponuku' }[kind];
   let h = '<form id="cmpForm" novalidate style="display:contents">' + head(title) + '<div class="sh-body">';
   h += '<div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + esc(r.email || r.phone || 'bez kontaktu') + '</span></div>' + seg('cmplang', [['sk', 'SK'], ['en', 'EN'], ['de', 'DE']], lang, 'Jazyk odpovede') + '</div>';
   if (!r.email) h += '<p class="alert info">' + ic('phone') + '<span><b>Hosť nenechal e-mail.</b> Text si skopírujte do SMS alebo mu zavolajte, rezervácia sa uloží rovnako.</span></p>';
-  if (kind === 'ina') h += '<div class="field"><label for="cUnit">Ponúknuť miesto</label><select id="cUnit">' + (alts.length ? alts.map(u => '<option value="' + u.id + '"' + (u.id === cmp.unit ? ' selected' : '') + '>' + esc(unitTxt(u.id)) + ' · ' + TYPES[u.t].name + ' ' + TYPES[u.t].size + ' · ' + money(quote(Object.assign({}, r, { unit: u.id })).total) + '</option>').join('') : '<option value="">V tomto termíne nie je nič voľné</option>') + '</select></div>';
+  if (offer) h += '<div class="field"><label for="cUnit">Ponúknuť miesto</label><select id="cUnit">' + (alts.length ? alts.map(u => '<option value="' + u.id + '"' + (u.id === cmp.unit ? ' selected' : '') + '>' + esc(unitTxt(u.id)) + ' · ' + TYPES[u.t].name + ' ' + TYPES[u.t].size + ' · ' + money(quote(Object.assign({}, r, { unit: u.id })).total) + '</option>').join('') : '<option value="">V tomto termíne nie je nič voľné</option>') + '</select></div>';
   h += '<div class="field"><label for="cNote">Vaša poznámka pre hosťa <span style="font-weight:400">(nepovinné)</span></label><textarea id="cNote" rows="2" data-focus placeholder="Napríklad: parcela je v tieni pri potoku.">' + esc(r.staffNote || '') + '</textarea></div>';
   h += '<div class="field"><label for="cSub">Predmet</label><input id="cSub"><span class="sk-sub" id="cSubSk" lang="sk" hidden></span></div><div class="field"><label for="cBody">Text e-mailu</label><textarea id="cBody" rows="13"></textarea><span class="hint" id="cHint"></span></div>';
   h += '<div class="sk-tr" id="cSk" hidden><p class="sk-lab" id="cSkLab"></p><pre class="sk-text" id="cSkText" lang="sk"></pre></div>';
   h += '<p class="hint">V ukážke sa nič neodosiela. V ostrej verzii odíde e-mail z adresy kempu a uloží sa k rezervácii.</p></div>';
-  h += '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn' + (kind === 'zamietnutie' ? ' btn-bad' : '') + '" type="submit"' + (kind === 'ina' && !alts.length ? ' disabled' : '') + '>' + ic('send') + send + '</button></footer></form>';
+  h += '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn' + (kind === 'zamietnutie' ? ' btn-bad' : '') + '" type="submit"' + (offer && !alts.length ? ' disabled' : '') + '>' + ic('send') + send + '</button></footer></form>';
   openSheet(h, from); fillCompose();
+}
+/* poznámka z posudku miesta sa prepíše, keď recepcia v odpovedi zmení jazyk alebo ponúkané miesto */
+function reNote() {
+  if (!cmp || !cmp.adv) return;
+  const r = byId(cmp.id), a = advise(r), alt = cmp.adv.alt && cmp.unit ? altFor(r, cmp.unit, cmp.adv.alt.why) : cmp.adv.alt;
+  const kind = !alt ? cmp.adv.kind : cmp.adv.kind === 'water' && SERV[alt.t] > 1 ? 'water' : a && !a.own.ok ? 'nofit' : alt.diff < 0 ? 'save' : a && a.tight ? 'room' : 'also';
+  cmp.note = adviceNote(r, kind, alt, cmp.lang); cmp.noteSk = cmp.lang === 'sk' ? '' : adviceNote(r, kind, alt, 'sk');
+  const n = $('#cNote'); if (n) n.value = cmp.note;
 }
 function fillCompose() {
   if (!cmp) return; const r = byId(cmp.id), t = tplText(cmp.kind, cmp.lang), o = { note: cmp.note, unit: cmp.unit };
   $('#cSub').value = fillTpl(t.s, r, cmp.lang, o);
   if (!cmp.dirty) $('#cBody').value = fillTpl(t.b, r, cmp.lang, o);
   $('#cHint').innerHTML = cmp.dirty ? 'Text ste upravili ručne, poznámka sa doň už nevkladá. <button class="link" type="button" id="cRe">Obnoviť zo šablóny</button>' : 'Predvyplnené zo šablóny „' + TPL[cmp.kind].name + '“. Text môžete pred odoslaním upraviť.';
-  const sk = cmp.lang === 'sk' ? null : skMail(cmp.kind, r, o);   // odpoveď po anglicky alebo nemecky: slovenské znenie v zátvorke, len pre obsluhu
+  const sk = cmp.lang === 'sk' ? null : skMail(cmp.kind, r, { note: cmp.noteSk || cmp.note, unit: cmp.unit });   // odpoveď po anglicky alebo nemecky: slovenské znenie v zátvorke, len pre obsluhu
   $('#cSubSk').hidden = $('#cSk').hidden = !sk;
   if (sk) { $('#cSubSk').textContent = '(' + sk.s + ')'; $('#cSkText').textContent = '(' + sk.b + ')'; $('#cSkLab').textContent = (cmp.dirty ? 'Slovenské znenie šablóny, bez vašich ručných úprav.' : 'Slovenské znenie, len pre vás.') + ' Hosťovi odíde iba text hore.'; }
 }
 sheetIn.addEventListener('input', e => {
   if (!cmp) return;
-  if (e.target.id === 'cNote') { cmp.note = e.target.value; fillCompose(); }
+  if (e.target.id === 'cNote') { cmp.note = e.target.value; cmp.noteSk = ''; cmp.adv = null; fillCompose(); }
   else if (e.target.id === 'cBody') { if (!cmp.dirty) { cmp.dirty = true; fillCompose(); } }
-  else if (e.target.id === 'cUnit') { cmp.unit = e.target.value; fillCompose(); }
+  else if (e.target.id === 'cUnit') { cmp.unit = e.target.value; reNote(); fillCompose(); }
 });
 sheetIn.addEventListener('click', e => {
   if (e.target.id === 'cRe' && cmp) { cmp.dirty = false; fillCompose(); $('#cBody').focus(); }
   const lb = e.target.closest('[data-seg="cmplang"] button');
-  if (lb && cmp) { cmp.lang = lb.dataset.v; $$('[data-seg="cmplang"] button', sheetIn).forEach(b => b.setAttribute('aria-pressed', String(b === lb))); const s = lb.parentNode; const th = $('.seg-thumb', s); if (th) { th.style.transition = RM() ? 'none' : 'transform .3s var(--ease), width .3s var(--ease)'; th.style.transform = 'translateX(' + lb.offsetLeft + 'px)'; th.style.width = lb.offsetWidth + 'px'; } segPos.cmplang = { x: lb.offsetLeft, w: lb.offsetWidth }; fillCompose(); }
+  if (lb && cmp) { cmp.lang = lb.dataset.v; reNote(); $$('[data-seg="cmplang"] button', sheetIn).forEach(b => b.setAttribute('aria-pressed', String(b === lb))); const s = lb.parentNode; const th = $('.seg-thumb', s); if (th) { th.style.transition = RM() ? 'none' : 'transform .3s var(--ease), width .3s var(--ease)'; th.style.transform = 'translateX(' + lb.offsetLeft + 'px)'; th.style.width = lb.offsetWidth + 'px'; } segPos.cmplang = { x: lb.offsetLeft, w: lb.offsetWidth }; fillCompose(); }
 });
 sheetIn.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'cmpForm' && cmp) {
     const c = cmp, r = byId(c.id), subject = $('#cSub').value, body = $('#cBody').value; cmp = null;
     const mail = { t: NOW, k: 'mail', name: TPL[c.kind].name, subject, body };
-    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, r, { note: c.note, unit: c.unit }), c.dirty ? { edited: true } : {});
-    const noted = x => { const n = (c.note || '').trim(); if (n) { x.staffNote = n; x.noteSent = NOW; } };   // poznámka odišla v e-maile
+    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, r, { note: c.noteSk || c.note, unit: c.unit }), c.dirty ? { edited: true } : {});
+    const noted = x => { const n = (c.note || '').trim(); if (n) { x.staffNote = n; x.noteSent = NOW; if (c.noteSk) x.staffNoteSk = c.noteSk; else delete x.staffNoteSk; } };   // poznámka odišla v e-maile
     closeSheet();
     if (c.kind === 'schvalenie') change(r, 'Rezervácia schválená a zapísaná do kalendára.', x => { x.status = 'schvalene'; x.events.push({ t: NOW, k: 'schvalene' }, mail); noted(x); });
     else if (c.kind === 'zamietnutie') change(r, 'Dopyt zamietnutý, hosť dostal odpoveď.', x => { x.status = 'zamietnute'; x.events.push({ t: NOW, k: 'zamietnute' }, mail); noted(x); });
     else if (c.kind === 'ina') change(r, 'Ponuka miesta ' + c.unit + ' odoslaná. Dopyt čaká na odpoveď hosťa.', x => { x.unit = c.unit; x.events.push({ t: NOW, k: 'ina', unit: c.unit }, mail); noted(x); });
+    else if (c.kind === 'lepsie') {
+      if (r.status === 'caka') { if (ui.view === 'kalendar' && ui.c3Sel === r.unit) { ui.c3Sel = c.unit; ui.c3Pref = r.id; }   // dopyt ešte nie je schválený: čaká už na ponúknutom mieste
+        change(r, 'Ponuka miesta ' + c.unit + ' odoslaná. Dopyt čaká na odpoveď hosťa.', x => { x.unit = c.unit; x.events.push({ t: NOW, k: 'ina', unit: c.unit }, mail); noted(x); }); }
+      else change(r, 'Ponuka miesta ' + c.unit + ' je odoslaná. Rezervácia ostáva na ' + r.unit + ', kým hosť neodpovie.', x => { x.offer = { unit: c.unit, at: NOW }; x.events.push({ t: NOW, k: 'ponuka', unit: c.unit }, mail); noted(x); });
+    }
     else if (c.kind === 'poznamka') change(r, 'Správa hosťovi ' + r.name + ' je odoslaná.', x => { x.events.push(mail); noted(x); });
   } else if (e.target.id === 'newForm') saveNew(e.target);
 });
@@ -1732,6 +2065,14 @@ view.addEventListener('click', e => {
   if (d.c3room !== undefined) { c3Room(); return; }
   if (d.c3pref) { ui.c3Pref = d.c3pref; c3Paint(); const h2 = $('#c3T'); if (h2) h2.focus({ preventScroll: true }); return; }
   if (d.c3send) { const r = byId(d.c3send); if (r) compose(r, 'poznamka', b); return; }
+  if (d.c3list !== undefined) { ui.c3Sel = null; ui.c3Pref = null; ui.calDay = TODAY; ui.calType = 'all'; go('kalendar', '3d'); return; }
+  if (d.c3unit) { ui.c3Sel = d.c3unit; ui.c3Pref = null; c3Paint(); if (view3d && view3d.focusUnit) view3d.focusUnit(d.c3unit); const h2 = $('#c3T'); if (h2) h2.focus({ preventScroll: true }); if (PHONE.matches && !c3full) c3Show(); return; }   // telefón: ako po ťuknutí v modeli, inak nadpis karty ostane mimo obrazu
+  if (d.c3go) { const r = byId(d.c3go); if (r) { const off = !c3On(UNIT[r.unit]); if (off) ui.calType = 'all';   // zoznam pred príchodom je cez všetky skupiny: miesto mimo zvoleného typu by c3Side hneď odznačil
+      ui.calDay = r.from; ui.c3Sel = r.unit; ui.c3Pref = r.id; if (off) render(); else c3Paint(); if (view3d && view3d.focusUnit) view3d.focusUnit(r.unit); const h2 = $('#c3T'); if (h2) h2.focus({ preventScroll: true }); if (PHONE.matches && !c3full) c3Show(); } return; }
+  if (d.c3sug) { const r = c3Res(ui.c3Sel); if (r) { c3Suggest(r, d.c3sug, null); c3Paint(); const n = $('#c3Note'); if (n) n.focus({ preventScroll: true }); } return; }
+  if (d.c3offer) { const r = c3Res(ui.c3Sel), a = r && advise(r), alt = a && a.alts.find(x => x.unit === d.c3offer); if (alt) { c3Suggest(r, altKind(alt), alt); c3Paint(); compose(r, 'lepsie', $('[data-c3offer="' + alt.unit + '"]') || b, alt.unit, { kind: altKind(alt), alt }); } return; }
+  if (d.c3move) { const r = byId(d.c3move); if (r && r.offer) { const to = r.offer.unit, was = r.unit; ui.c3Sel = to; ui.c3Pref = r.id; change(r, 'Rezervácia je presunutá na ' + to + '.', x => { x.unit = to; delete x.offer; x.events.push({ t: NOW, k: 'presun', unit: to, from: was }); }); } return; }
+  if (d.c3drop) { const r = byId(d.c3drop); if (r) change(r, 'Hosť ostáva na ' + r.unit + '.', x => { delete x.offer; x.events.push({ t: NOW, k: 'ostava' }); }); return; }
   if (d.c3) { const r = byId(d.c3); ui.calDay = r.from <= TODAY && TODAY < r.to ? TODAY : r.from; ui.calType = 'all'; ui.c3Sel = r.unit; ui.c3Pref = r.id; go('kalendar', '3d'); return; }
   if (d.act) {
     const r = byId(d.id);
@@ -1761,7 +2102,8 @@ view.addEventListener('change', e => {
 view.addEventListener('input', e => {
   if (e.target.id !== 'c3Note') return;
   const r = c3Res(ui.c3Sel); if (!r) return;
-  r.staffNote = e.target.value; delete r.noteSent; save();
+  r.staffNote = e.target.value; delete r.noteSent; delete r.staffNoteSk; save();   // ručne upravený text už nemá slovenské znenie
+  const sk = $('#c3NoteSk'); if (sk) sk.hidden = true;
   $('#c3NoteHint').textContent = c3NoteHint(r);
   const b = $('[data-c3send]'); if (b) b.hidden = !r.staffNote.trim();
 });
@@ -1779,6 +2121,8 @@ PHONE.addEventListener('change', () => render());
 load();
 if (!localStorage.getItem(KEY)) save();
 parseHash();
+/* obnovenie stránky alebo priamy odkaz na rezerváciu, ktorú úvodný filter „Čakajú“ neukazuje: filter sa prepne ako pri otvorení z kalendára, inak by sa ukázal iný hosť */
+if (ui.view === 'dopyty' && ui.sel && !listOf().some(r => r.id === ui.sel)) { const r0 = byId(ui.sel); ui.filter = 'vsetky'; if (r0.status === 'schvalene' && r0.to < TODAY) ui.q = $('#q').value = r0.name; }
 render(true);
 placeThumb(false);
 })();
