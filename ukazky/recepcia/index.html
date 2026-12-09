@@ -746,7 +746,7 @@ svg { display: block; flex: none; }
    Údaje. Cenník a časy sú z webu kempu (cenník platný od 1. 3. 2026, ubytovací poriadok 2026).
    Hostia a rezervácie sú vymyslené. Ukážka beží na vzorovom dni v sezóne, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-recepcia-v5', INBOX = 'mlt-kemp-dopyty-v2';   // v2: staré žiadosti z webu mali v zostave značky a modely
+const KEY = 'mlt-recepcia-v6', INBOX = 'mlt-kemp-dopyty-v2';   // v2: staré žiadosti z webu mali v zostave značky a modely
 const TODAY = '2027-07-14', NOW = '2027-07-14T09:40';
 const DAY = 86400000;
 const TYPES = {
@@ -764,7 +764,7 @@ for (let i = 1; i <= 23; i++) UNITS.push({ id: 'M' + i, t: 'M' });
 ['B', 'E', 'G'].forEach(id => UNITS.push({ id, t: 'S' }));
 const UNIT = {}; UNITS.forEach(u => { UNIT[u.id] = u; });
 const PARCELS = UNITS.filter(u => !TYPES[u.t].zone);
-const PRICE = { adult: [7, 9.5], child: [4, 6.5], elec: 5, pet: 3, tax: 0.5, longStay: 0.1, deposit: 0.3 };   // [mimo sezóny, 19. 6. – 1. 9.]
+const PRICE = { adult: [7, 9.5], child: [4, 6.5], elec: 5, pet: 3, tax: 0.5, longStay: 0.1 };   // [mimo sezóny, 19. 6. – 1. 9.]
 const METHODS = { hotovost: 'Hotovosť', karta: 'Karta', prevod: 'Prevod na účet' };
 const SOURCES = { web: 'Web', email: 'E-mail', telefon: 'Telefón' };
 
@@ -820,7 +820,7 @@ function quote(r) {
   const tax = r.adults * n * PRICE.tax;
   rows.push(['Daň z ubytovania · ' + r.adults + ' × ' + nightsTxt(n) + ' × ' + money(PRICE.tax), tax]);
   const total = Math.round((sub + tax) * 100) / 100;
-  return { rows, total, deposit: Math.round(total * PRICE.deposit) };
+  return { rows, total };
 }
 
 /* ---------- vzorové údaje ---------- */
@@ -828,14 +828,14 @@ function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = M
 /* Slovenský preklad správ od hostí, ktorí píšu po nemecky alebo po anglicky; češtinu obsluha číta bez prekladu.
    V ukážke sú preklady napísané vopred (kľúčom je pôvodný text správy), rezervácia môže niesť aj vlastný v r.noteSk. */
 const NOTE_SK = {
-  "Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich bitte um eine Anzahlungsrechnung auf meine Firma, die Daten schicke ich gern nach.":
-    "Dobrý deň, prídeme obytným autom (7,4 m) a s dvoma bicyklami. Je voľná parcela s prípojkou vody? Poprosím zálohovú faktúru na moju firmu, údaje rád pošlem dodatočne.",
+  "Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich brauche eine Rechnung auf meine Firma, die Daten schicke ich gern nach.":
+    "Dobrý deň, prídeme obytným autom (7,4 m) a s dvoma bicyklami. Je voľná parcela s prípojkou vody? Potrebujem faktúru na moju firmu, údaje rád pošlem dodatočne.",
   "Hello, we travel with a camper van and do not need electricity. Is it fine to arrive around 19:00? We will pay on arrival.":
     "Dobrý deň, cestujeme obytnou dodávkou a elektrinu nepotrebujeme. Môžeme prísť okolo 19:00? Zaplatíme pri príchode.",
   "Hello, we would like a pitch with water connection for our caravan (7.2 m) with an awning. We arrive around 15:00. Can we pay cash on arrival?":
     "Dobrý deň, chceli by sme parcelu s prípojkou vody pre náš karavan (7,2 m) s predstanom. Prídeme okolo 15:00. Môžeme pri príchode zaplatiť v hotovosti?",
-  "Guten Tag, wir möchten gern eine Woche bleiben. Bitte senden Sie uns eine Anzahlungsrechnung.":
-    "Dobrý deň, radi by sme ostali týždeň. Pošlite nám, prosím, zálohovú faktúru.",
+  "Guten Tag, wir möchten gern eine Woche bleiben. Wir bezahlen bei der Anreise.":
+    "Dobrý deň, radi by sme ostali týždeň. Zaplatíme pri príchode.",
   "We will arrive in the afternoon. Cash payment please.":
     "Prídeme popoludní. Platiť chceme v hotovosti.",
   "Hi, do you have an XL pitch for this weekend?":
@@ -845,16 +845,16 @@ const noteSk = r => r.note && r.source !== 'telefon' && (r.lang === 'de' || r.la
 function seed() {
   const res = []; let n = 1000;
   const add = o => {
-    const r = Object.assign({ id: 'R-' + (++n), status: 'schvalene', source: 'web', lang: 'sk', kids: 0, pet: false, elec: true, pay: 'miesto', note: '', phone: '', inv: null, depositPaid: null, paid: null, events: [] }, o);
+    const r = Object.assign({ id: 'R-' + (++n), status: 'schvalene', source: 'web', lang: 'sk', kids: 0, pet: false, elec: true, pay: 'miesto', note: '', phone: '', paid: null, events: [] }, o);
     r.events.unshift({ t: r.created, k: 'prijate' });
     res.push(r); return r;
   };
   const ok = (r, t) => { r.events.push({ t, k: 'schvalene' }); return r; };
   /* čakajú na odpoveď */
-  add({ status: 'caka', name: 'Jürgen Albrecht', country: 'DE', lang: 'de', email: 'j.albrecht@example.de', phone: '+49 151 5550 172', source: 'email', created: '2027-07-13T18:20', from: '2027-07-16', to: '2027-07-21', unit: 'L4', adults: 2, vehicle: 'Obytné auto, 7,4 m', pay: 'zaloha',
-    note: 'Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich bitte um eine Anzahlungsrechnung auf meine Firma, die Daten schicke ich gern nach.' });
-  add({ status: 'caka', name: 'Simona Krajčírová', country: 'SK', email: 'simona.krajcirova@example.sk', phone: '+421 900 555 014', source: 'email', created: '2027-07-13T21:05', from: '2027-07-23', to: '2027-07-27', unit: 'M2', adults: 2, kids: 2, vehicle: 'Auto a stan', pay: 'zaloha',
-    note: 'Dobrý deň, chceli by sme parcelu blízko detského ihriska, sme rodina s dvoma deťmi (5 a 8 rokov). Poprosím zálohovú faktúru na firmu, údaje pošlem po potvrdení.' });
+  add({ status: 'caka', name: 'Jürgen Albrecht', country: 'DE', lang: 'de', email: 'j.albrecht@example.de', phone: '+49 151 5550 172', source: 'email', created: '2027-07-13T18:20', from: '2027-07-16', to: '2027-07-21', unit: 'L4', adults: 2, vehicle: 'Obytné auto, 7,4 m', pay: 'faktura',
+    note: 'Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich brauche eine Rechnung auf meine Firma, die Daten schicke ich gern nach.' });
+  add({ status: 'caka', name: 'Simona Krajčírová', country: 'SK', email: 'simona.krajcirova@example.sk', phone: '+421 900 555 014', source: 'email', created: '2027-07-13T21:05', from: '2027-07-23', to: '2027-07-27', unit: 'M2', adults: 2, kids: 2, vehicle: 'Auto a stan', pay: 'faktura',
+    note: 'Dobrý deň, chceli by sme parcelu blízko detského ihriska, sme rodina s dvoma deťmi (5 a 8 rokov). Budeme potrebovať faktúru na príspevok na rekreáciu.' });
   add({ status: 'caka', name: 'Katarzyna Wrona', country: 'PL', lang: 'en', email: 'k.wrona@example.pl', created: '2027-07-14T06:30', from: '2027-07-20', to: '2027-07-23', unit: 'C', adults: 2, vehicle: 'Obytná dodávka, 6 m', elec: false,
     note: 'Hello, we travel with a camper van and do not need electricity. Is it fine to arrive around 19:00? We will pay on arrival.' });
   add({ status: 'caka', name: 'Anneke Visser', country: 'NL', lang: 'en', email: 'anneke.visser@example.nl', phone: '+31 6 5550 0142', created: '2027-07-14T07:55', from: '2027-07-17', to: '2027-07-24', unit: 'XL1', adults: 2, kids: 2, vehicle: 'Karavan s autom, 7,2 m, predstan',
@@ -863,15 +863,12 @@ function seed() {
     note: 'Dobrý den, přijedeme obytným vozem a se psem. Pokud to půjde, prosím o parcelu ve stínu. Platit budeme hotově na místě.' });
   add({ status: 'caka', name: 'Marek Hudák', country: 'SK', phone: '+421 900 555 031', email: '', source: 'telefon', created: '2027-07-14T09:10', from: '2027-07-16', to: '2027-07-18', unit: 'M9', adults: 2, vehicle: 'Karavan s autom',
     note: 'Volal na recepciu. Príde s karavanom, chce M9 ako vlani. Odpoveď poslať SMS.' });
-  /* schválené, čakajú na faktúru alebo platbu */
-  ok(add({ name: 'Sabine Reuter', country: 'DE', lang: 'de', email: 'sabine.reuter@example.de', created: '2027-07-11T10:12', from: '2027-07-22', to: '2027-07-29', unit: 'L7', adults: 2, kids: 1, vehicle: 'Karavan s autom, 6,8 m', pay: 'zaloha',
-    note: 'Guten Tag, wir möchten gern eine Woche bleiben. Bitte senden Sie uns eine Anzahlungsrechnung.' }), '2027-07-12T08:05');
-  const benes = ok(add({ name: 'Tomáš Beneš', country: 'CZ', lang: 'cs', email: 'tomas.benes@example.cz', created: '2027-07-03T16:40', from: '2027-07-18', to: '2027-07-22', unit: 'M17', adults: 2, kids: 2, vehicle: 'Obytné auto, 7 m', pay: 'zaloha',
-    note: 'Dobrý den, prosím o zálohovou fakturu, platbu pošlu převodem.' }), '2027-07-04T09:00');
-  benes.inv = { no: 'ZF-2027-031', issued: '2027-07-04', due: '2027-07-11', amount: quote(benes).deposit }; benes.events.push({ t: '2027-07-04T09:02', k: 'faktura', no: 'ZF-2027-031' });
-  const lacko = ok(add({ name: 'Roman Lacko', country: 'SK', email: 'roman.lacko@example.sk', created: '2027-07-01T12:10', from: '2027-07-19', to: '2027-07-24', unit: 'L1', adults: 2, vehicle: 'Obytné auto, 7,2 m', pay: 'zaloha', note: '' }), '2027-07-01T15:30');
-  lacko.inv = { no: 'ZF-2027-029', issued: '2027-07-01', due: '2027-07-08', amount: quote(lacko).deposit }; lacko.depositPaid = { m: 'prevod', at: '2027-07-06' };
-  lacko.events.push({ t: '2027-07-01T15:32', k: 'faktura', no: 'ZF-2027-029' }, { t: '2027-07-06T10:00', k: 'zaloha', m: 'prevod' });
+  /* schválené, čakajú na platbu */
+  ok(add({ name: 'Sabine Reuter', country: 'DE', lang: 'de', email: 'sabine.reuter@example.de', created: '2027-07-11T10:12', from: '2027-07-22', to: '2027-07-29', unit: 'L7', adults: 2, kids: 1, vehicle: 'Karavan s autom, 6,8 m',
+    note: 'Guten Tag, wir möchten gern eine Woche bleiben. Wir bezahlen bei der Anreise.' }), '2027-07-12T08:05');
+  ok(add({ name: 'Tomáš Beneš', country: 'CZ', lang: 'cs', email: 'tomas.benes@example.cz', created: '2027-07-03T16:40', from: '2027-07-18', to: '2027-07-22', unit: 'M17', adults: 2, kids: 2, vehicle: 'Obytné auto, 7 m', pay: 'faktura',
+    note: 'Dobrý den, budu potřebovat fakturu na příspěvek na rekreaci.' }), '2027-07-04T09:00');
+  ok(add({ name: 'Roman Lacko', country: 'SK', email: 'roman.lacko@example.sk', created: '2027-07-01T12:10', from: '2027-07-19', to: '2027-07-24', unit: 'L1', adults: 2, vehicle: 'Obytné auto, 7,2 m', note: '' }), '2027-07-01T15:30');
   /* dnes prichádzajú */
   ok(add({ name: 'Hendrik de Vries', country: 'NL', lang: 'en', email: 'h.devries@example.nl', created: '2027-06-28T19:22', from: '2027-07-14', to: '2027-07-21', unit: 'XL2', adults: 2, kids: 2, pet: true, vehicle: 'Karavan s autom, 7,5 m', note: 'We will arrive in the afternoon. Cash payment please.' }), '2027-06-29T08:10');
   ok(add({ name: 'Zsófia Kardos', country: 'HU', lang: 'en', email: 'zsofia.kardos@example.hu', created: '2027-07-08T11:05', from: '2027-07-14', to: '2027-07-17', unit: 'M6', adults: 2, vehicle: 'Auto a stan', note: '' }), '2027-07-08T13:00');
@@ -951,7 +948,7 @@ function seed() {
       }
     }
   });
-  return { res, seq: n, inv: 31, seen: [], tpl: {} };
+  return { res, seq: n, seen: [], tpl: {} };
 }
 
 /* ---------- uloženie v prehliadači ---------- */
@@ -980,7 +977,7 @@ function pullInbox(quiet) {
     if (!TYPES[UNIT[g.unit].t].zone) DB.res = DB.res.filter(o => !(o.bg && o.unit === g.unit && o.status === 'schvalene' && o.from < g.to && g.from < o.to));
     const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
       created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false,
-      vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'zaloha' ? 'zaloha' : g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), kit: inboxKit(g), inv: null, depositPaid: null, paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
+      vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), kit: inboxKit(g), paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
     DB.res.push(r); n++;
   });
   if (n) { save(); if (!quiet) { toast(n === 1 ? 'Prišiel nový dopyt z webu.' : 'Prišli nové dopyty z webu: ' + n + '.'); render(); } }
@@ -993,20 +990,18 @@ const byId = id => DB.res.find(r => r.id === id);
 const overlap = (a, b) => a.from < b.to && b.from < a.to;
 const clashOf = r => TYPES[UNIT[r.unit].t].zone ? null : DB.res.find(o => o !== r && o.unit === r.unit && o.status === 'schvalene' && overlap(o, r));
 const freeUnits = (from, to, except) => UNITS.filter(u => TYPES[u.t].zone || !DB.res.some(o => o !== except && o.unit === u.id && o.status === 'schvalene' && o.from < to && from < o.to));
-const needsInvoice = r => r.status !== 'zamietnute' && r.pay === 'zaloha' && !r.inv;
-const invoiceOpen = r => r.status !== 'zamietnute' && r.pay === 'zaloha' && !r.depositPaid && !r.paid;
 const cashInvoice = r => r.status !== 'zamietnute' && r.pay === 'faktura' && !r.paid;   // faktúra na recepcii (napr. príspevok na rekreáciu): platí sa v hotovosti, pri karte sa číslo faktúry nedá uviesť
-const dueNow = r => { const q = quote(r).total; return r.paid ? 0 : r.depositPaid ? q - r.inv.amount : q; };
-const overdue = r => !r.paid && ((r.inv && !r.depositPaid && r.inv.due < TODAY) || (r.status === 'schvalene' && r.from < TODAY));
+const dueNow = r => r.paid ? 0 : quote(r).total;
+const overdue = r => !r.paid && r.status === 'schvalene' && r.from < TODAY;
 const counts = () => ({
   wait: DB.res.filter(r => r.status === 'caka').length,
-  inv: DB.res.filter(r => invoiceOpen(r) || cashInvoice(r)).length,
+  inv: DB.res.filter(cashInvoice).length,
   unpaid: DB.res.filter(r => r.status === 'schvalene' && !r.paid).length
 });
 /* kategória dopytu: podľa nej je zoznam rozdelený do skupín a riadok dostane farebnú ikonu */
 const CATS = { caka: ['wait', 'clock', 'Čakajú na odpoveď'], faktura: ['inv', 'doc', 'Faktúra'], schvalene: ['ok', 'check', 'Schválené'], zamietnute: ['off', 'x', 'Zamietnuté'] };
 const CAT_ORDER = { caka: 0, faktura: 1, schvalene: 2, zamietnute: 3 };
-const catOf = r => r.status === 'caka' ? 'caka' : r.status === 'zamietnute' ? 'zamietnute' : invoiceOpen(r) || cashInvoice(r) ? 'faktura' : 'schvalene';
+const catOf = r => r.status === 'caka' ? 'caka' : r.status === 'zamietnute' ? 'zamietnute' : cashInvoice(r) ? 'faktura' : 'schvalene';
 function catIcon(r) { const c = r.status === 'caka' && clashOf(r) ? ['bad', 'warn'] : CATS[catOf(r)]; return '<span class="cat ' + c[0] + '" aria-hidden="true">' + ic(c[1]) + '</span>'; }
 /* štítky: mode 'row' = riadok zoznamu (stav už ukazuje ikona a nadpis skupiny), 'full' = detail aj so zdrojom dopytu */
 const rowTags = r => { const x = tagsOf(r, 'row'); return x ? '<span class="tags">' + x + '</span>' : ''; };
@@ -1021,9 +1016,6 @@ function tagsOf(r, mode) {
   if (r.status !== 'zamietnute') {
     if (r.paid) t.push(['ok', 'cash', 'Uhradené']);
     else if (r.pay === 'faktura') t.push(['inv', 'doc', 'Faktúra, platí v hotovosti']);
-    else if (r.pay === 'zaloha' && !r.inv) t.push(['inv', 'doc', 'Chce zálohovú faktúru']);
-    else if (r.pay === 'zaloha' && !r.depositPaid) t.push([r.inv.due < TODAY ? 'bad' : 'inv', 'doc', r.inv.due < TODAY ? 'Faktúra po splatnosti' : 'Faktúra vystavená']);
-    else if (r.depositPaid) t.push(['ok', 'doc', 'Záloha uhradená']);
     else if (r.status === 'schvalene' && r.from < TODAY) t.push(['bad', 'cash', 'Neuhradené']);
     else if (mode !== 'row') t.push(['', 'cash', 'Platba na mieste']);
   }
@@ -1069,10 +1061,6 @@ const TPL = {
     sk: { s: 'Vaša žiadosť o rezerváciu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Miesto, ktoré ste si vybrali, je v termíne {termin} už obsadené. Vieme Vám ponúknuť: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nAk Vám ponuka vyhovuje, stačí odpovedať na tento e-mail a rezerváciu potvrdíme.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
     en: { s: 'Your booking request – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. The pitch you selected is already taken for {termin}. We can offer you: {miesto}.\n\nTotal price: {suma}\n\n{poznamka}\n\nIf this suits you, simply reply to this e-mail and we will confirm the booking.\n\nKind regards\nCamping Pullmann, Piešťany' },
     de: { s: 'Ihre Buchungsanfrage – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Der gewünschte Stellplatz ist im Zeitraum {termin} leider schon belegt. Wir können Ihnen anbieten: {miesto}.\n\nGesamtpreis: {suma}\n\n{poznamka}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail und wir bestätigen die Buchung.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } },
-  faktura: { name: 'Zálohová faktúra', does: 'faktura',
-    sk: { s: 'Zálohová faktúra {faktura} – Camping Pullmann', b: 'Dobrý deň, {meno},\n\nv prílohe posielame zálohovú faktúru č. {faktura} na {zaloha}, splatnú do {splatnost}. Rezervácia: {termin}, {miesto}.\n\nZvyšok ({doplatok}) sa platí pri príchode na recepcii.\n\n{poznamka}\n\nS pozdravom\nCamping Pullmann, Piešťany' },
-    en: { s: 'Deposit invoice {faktura} – Camping Pullmann', b: 'Hello {meno},\n\nplease find attached deposit invoice no. {faktura} for {zaloha}, due by {splatnost}. Booking: {termin}, {miesto}.\n\nThe balance ({doplatok}) is paid on arrival at the reception.\n\n{poznamka}\n\nKind regards\nCamping Pullmann, Piešťany' },
-    de: { s: 'Anzahlungsrechnung {faktura} – Camping Pullmann', b: 'Guten Tag {meno},\n\nim Anhang senden wir Ihnen die Anzahlungsrechnung Nr. {faktura} über {zaloha}, zahlbar bis {splatnost}. Buchung: {termin}, {miesto}.\n\nDer Restbetrag ({doplatok}) wird bei der Anreise an der Rezeption bezahlt.\n\n{poznamka}\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } },
   zamietnutie: { name: 'Zamietnutie – plno', does: 'zamietnute',
     sk: { s: 'Vaša žiadosť o rezerváciu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. V termíne {termin} už, žiaľ, nemáme voľné miesto, ktoré by Vám vyhovovalo.\n\n{poznamka}\n\nBudeme radi, ak sa nám ozvete s iným termínom.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
     en: { s: 'Your booking request – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. Unfortunately we have no suitable pitch available for {termin}.\n\n{poznamka}\n\nWe would be glad to welcome you on another date.\n\nKind regards\nCamping Pullmann, Piešťany' },
@@ -1082,7 +1070,7 @@ const TPL = {
     en: { s: 'About your stay – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nhere is a note from our reception about your stay on {termin} ({miesto}):\n\n{poznamka}\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
     de: { s: 'Zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nzu Ihrem Aufenthalt im Zeitraum {termin} ({miesto}) senden wir Ihnen einen Hinweis von der Rezeption:\n\n{poznamka}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' } }
 };
-const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela alebo plocha'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{poznamka}', 'vaša poznámka'], ['{faktura}', 'číslo faktúry'], ['{zaloha}', 'suma zálohy'], ['{splatnost}', 'dátum splatnosti'], ['{doplatok}', 'zvyšok po zálohe']];
+const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela alebo plocha'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{poznamka}', 'vaša poznámka']];
 const LANGS = { sk: 'Slovensky', en: 'English', de: 'Deutsch' };
 const mailLang = r => r.lang === 'de' ? 'de' : r.lang === 'en' ? 'en' : 'sk';   // český hosť dostane slovenský text
 const tplText = (k, l) => (DB.tpl[k] && DB.tpl[k][l]) || TPL[k][l];
@@ -1092,22 +1080,21 @@ const L10N = {
   sk: {
     range: (a, b) => fmtRange(a, b, true).replace(/\u00a0/g, ' '), day: s => dd(s) + '. ' + MON[mm(s) - 1] + ' ' + yy(s), nights: n => nightsTxt(n).replace(/\u00a0/g, ' '),
     crew: r => crewTxt(r).replace(/\u00a0/g, ' '), unit: (id, z) => z ? 'plocha ' + id + ' (' + TYPES[UNIT[id].t].name.toLowerCase() + ')' : 'parcela ' + id + ' (' + TYPES[UNIT[id].t].size + ')',
-    payOn: 'Pobyt sa platí pri príchode na recepcii.', payCash: 'Pobyt sa platí pri príchode na recepcii. Faktúru Vám vystavíme na mieste, platí sa v hotovosti.', payInv: (z, d) => 'Zálohovú faktúru na ' + z + ' Vám pošleme samostatným e-mailom. Zvyšok (' + d + ') sa platí pri príchode na recepcii.' },
+    payOn: 'Pobyt sa platí pri príchode na recepcii.', payCash: 'Pobyt sa platí pri príchode na recepcii. Faktúru Vám vystavíme na mieste, platí sa v hotovosti.' },
   en: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '–' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b) : dd(a) + ' ' + MON_EN[mm(a) - 1] + ' – ' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + ' ' + MON_EN[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' night' : ' nights'),
     crew: r => [r.adults + (r.adults === 1 ? ' adult' : ' adults'), r.kids ? r.kids + (r.kids === 1 ? ' child' : ' children') : '', r.pet ? 'dog' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'area ' + id + ' (free-standing space)' : 'pitch ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'approx.').replace(',', '.') + ')',
-    payOn: 'The stay is paid on arrival at the reception.', payCash: 'The stay is paid on arrival at the reception. We will issue your invoice on site; invoices are paid in cash.', payInv: (z, d) => 'We will send you a deposit invoice for ' + z + ' in a separate e-mail. The balance (' + d + ') is paid on arrival at the reception.' },
+    payOn: 'The stay is paid on arrival at the reception.', payCash: 'The stay is paid on arrival at the reception. We will issue your invoice on site; invoices are paid in cash.' },
   de: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '.–' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b) : dd(a) + '. ' + MON_DE[mm(a) - 1] + ' – ' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + '. ' + MON_DE[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' Nacht' : ' Nächte'),
     crew: r => [r.adults + (r.adults === 1 ? ' Erwachsener' : ' Erwachsene'), r.kids ? r.kids + (r.kids === 1 ? ' Kind' : ' Kinder') : '', r.pet ? 'Hund' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'Fläche ' + id + ' (freie Stellfläche)' : 'Stellplatz ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'ca.') + ')',
-    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payCash: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt. Die Rechnung stellen wir Ihnen vor Ort aus; Rechnungen werden bar bezahlt.', payInv: (z, d) => 'Die Anzahlungsrechnung über ' + z + ' senden wir Ihnen in einer separaten E-Mail. Der Restbetrag (' + d + ') wird bei der Anreise an der Rezeption bezahlt.' }
+    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payCash: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt. Die Rechnung stellen wir Ihnen vor Ort aus; Rechnungen werden bar bezahlt.' }
 };
 function fillTpl(text, r, lang, o) {
   o = o || {};
   const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr), m = v => money(v).replace(/\u00a0/g, ' ');
-  const inv = o.inv || r.inv, dep = inv ? inv.amount : q.deposit;
   const map = { meno: lang === 'sk' ? (r.name.split(' ').length > 1 ? r.name : firstName(r.name)) : r.name, termin: L.range(r.from, r.to), noci: L.nights(nightsOf(r)), miesto: L.unit(rr.unit, TYPES[UNIT[rr.unit].t].zone), posadka: L.crew(r), suma: m(q.total),
-    platba: r.pay === 'zaloha' ? L.payInv(m(dep), m(q.total - dep)) : r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim(), faktura: inv ? inv.no : '', zaloha: m(dep), splatnost: inv ? L.day(inv.due) : '', doplatok: m(q.total - dep) };
+    platba: r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim() };
   return text.replace(/\{(\w+)\}/g, (all, k) => k in map ? map[k] : all).replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -1191,9 +1178,6 @@ function vPrehlad() {
   h += '<section class="card"><div class="card-h"><h2>Treba vybaviť</h2>' + (waiting.length ? '<button class="link" type="button" data-go="dopyty" data-filter="caka">Všetky dopyty</button>' : '') + '</div>';
   h += waiting.length ? '<ul class="list">' + waiting.slice(0, 6).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + nightsTxt(nightsOf(r)) + ' · ' + esc(r.unit) + ' · ' + ago(r.created) + '</span>' + rowTags(r) + '</button>' +
     '<button class="btn btn-tint btn-sm" type="button" data-act="' + (clashOf(r) ? 'ina' : 'schvalit') + '" data-id="' + r.id + '">' + (clashOf(r) ? 'Ponúknuť iné' : 'Schváliť') + '</button></li>').join('') + '</ul>' : '<p class="empty"><b>Hotovo</b>Všetky dopyty majú odpoveď.</p>';
-  const toInv = DB.res.filter(r => r.status === 'schvalene' && needsInvoice(r));   // schválené pobyty, ktorým treba poslať zálohovú faktúru
-  if (toInv.length) h += '<ul class="list">' + toInv.slice(0, 4).map(r => '<li class="todo">' + catIcon(r) + '<button class="todo-main" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + esc(r.unit) + ' · chce zálohovú faktúru</span></button>' +
-    '<button class="btn btn-tint btn-sm" type="button" data-act="faktura" data-id="' + r.id + '">Vystaviť faktúru</button></li>').join('') + '</ul>';
   h += '</section></div><div class="stack">';
   h += '<section class="card"><div class="card-h"><h2>Dnes v kempe</h2><span class="hint num">' + fmtDay(TODAY) + '</span></div>';
   const today = arr.map(r => [r, 'in']).concat(dep.map(r => [r, 'out']));
@@ -1211,7 +1195,7 @@ function listOf() {
   const q = ui.q.trim().toLowerCase();
   return DB.res.filter(r => {
     if (ui.filter === 'caka' && r.status !== 'caka') return false;
-    if (ui.filter === 'faktura' && !invoiceOpen(r) && !cashInvoice(r)) return false;
+    if (ui.filter === 'faktura' && !cashInvoice(r)) return false;
     if (ui.filter === 'schvalene' && r.status !== 'schvalene') return false;
     if (ui.filter === 'zamietnute' && r.status !== 'zamietnute') return false;
     if (ui.filter !== 'zamietnute' && ui.filter !== 'vsetky' && r.status === 'zamietnute') return false;
@@ -1245,7 +1229,6 @@ function detail(r) {
     h += '<p class="alert">' + ic('warn') + '<span><b>' + esc(unitTxt(r.unit)) + ' je v tomto termíne obsadená.</b> ' + esc(clash.name) + ', ' + fmtRange(clash.from, clash.to) + '.' + (alt ? ' Voľná je ' + esc(alt.id) + ' rovnakej veľkosti.' : '') + '</span></p>';
   }
   if (cashInvoice(r)) h += '<p class="alert info">' + ic('doc') + '<span><b>Hosť potrebuje faktúru.</b> Platí sa v hotovosti na recepcii. Pri platbe kartou sa číslo faktúry nedá uviesť.</span></p>';
-  if (r.status === 'schvalene' && needsInvoice(r)) h += '<p class="alert info">' + ic('doc') + '<span><b>Hosť chce zálohovú faktúru.</b> Vystavte ju a pošlite jedným ťuknutím nižšie.</span></p>';
   h += '<dl class="facts"><div><dt>Termín</dt><dd>' + fmtRange(r.from, r.to, true) + '<small>' + nightsTxt(nightsOf(r)) + ', príchod ' + DOW[dow(r.from)] + '</small></dd></div>' +
     '<div><dt>Miesto</dt><dd>' + esc(unitTxt(r.unit)) + '<small>' + esc(T.name) + ' · ' + T.size + '</small>' + (!T.zone && r.status !== 'zamietnute' ? '<button class="link" type="button" data-c3="' + r.id + '">Pozrieť v 3D</button>' : '') + '</dd></div>' +
     '<div><dt>Posádka</dt><dd>' + crewTxt(r) + (r.vehicle ? '<small>' + esc(r.vehicle) + '</small>' : '') + '</dd></div>' +
@@ -1254,23 +1237,21 @@ function detail(r) {
   if (kitNames(r)) h += '<div><h3 class="sub">Zostava na parcele</h3><p class="k3-kit">' + esc(kitTxt(kitNames(r))) + '</p></div>';
   if (r.staffNote && r.staffNote.trim()) h += '<div><h3 class="sub">Poznámka pre hosťa</h3><blockquote class="msg">' + esc(r.staffNote) + '</blockquote><p class="hint" style="margin-top:6px">' + (r.noteSent ? 'Odoslaná hosťovi ' + stamp(r.noteSent) + '.' : r.status === 'caka' ? 'Vloží sa do odpovede hosťovi.' : 'Ešte nie je odoslaná.') + '</p></div>';
   h += '<div><h3 class="sub">Cena pobytu podľa cenníka</h3><table class="bill"><tbody>' + q.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] < 0 ? '−' + NB + money(-x[1]) : money(x[1])) + '</td></tr>').join('') + '<tr class="sum"><td>Spolu</td><td>' + money(q.total) + '</td></tr></tbody></table>';
-  h += '<div class="pay-line"><span>' + (r.paid ? 'Uhradené ' + fmtDay(r.paid.at) + ' · ' + METHODS[r.paid.m].toLowerCase() : r.pay === 'zaloha' ? (r.inv ? 'Zálohová faktúra ' + esc(r.inv.no) + ' na ' + money(r.inv.amount) + (r.depositPaid ? ' · uhradená ' + fmtDay(r.depositPaid.at) : ' · splatná ' + fmtDay(r.inv.due)) : 'Hosť chce zálohovú faktúru (záloha ' + money(q.deposit) + ')') : r.pay === 'faktura' ? 'Faktúra na recepcii, platí sa v hotovosti' : 'Platí na mieste pri príchode') + '</span>' +
-    (r.status === 'schvalene' && !r.paid ? '<b class="num">' + (r.depositPaid ? 'Doplatok ' : 'Na úhradu ') + money(dueNow(r)) + '</b>' : '') + '</div></div>';
+  h += '<div class="pay-line"><span>' + (r.paid ? 'Uhradené ' + fmtDay(r.paid.at) + ' · ' + METHODS[r.paid.m].toLowerCase() : r.pay === 'faktura' ? 'Faktúra na recepcii, platí sa v hotovosti' : 'Platí na mieste pri príchode') + '</span>' +
+    (r.status === 'schvalene' && !r.paid ? '<b class="num">Na úhradu ' + money(dueNow(r)) + '</b>' : '') + '</div></div>';
   h += '<div><h3 class="sub">História</h3><ol class="hist">' + r.events.map(e => '<li><span>' + evText(e) + '</span><time>' + stamp(e.t) + '</time>' + (e.body ? '<details><summary>Zobraziť e-mail</summary><pre>' + esc(e.subject + '\n\n' + e.body) + '</pre>' + (e.sk ? '<pre class="sk-text" lang="sk">(' + esc(e.sk.s + '\n\n' + e.sk.b) + ')</pre>' + (e.sk.edited ? '<p class="hint">Text bol pred odoslaním upravený ručne, slovenské znenie je zo šablóny.</p>' : '') : '') + '</details>' : '') + '</li>').join('') + '</ol></div>';
   h += '</div><footer class="d-actions">';
   if (r.status === 'caka') {
     h += clash ? '<button class="btn grow" type="button" data-act="ina" data-id="' + r.id + '">' + ic('send') + 'Ponúknuť iné miesto</button>' : '<button class="btn grow" type="button" data-act="schvalit" data-id="' + r.id + '">' + ic('check') + 'Schváliť a odpovedať</button>';
     h += (clash ? '' : '<button class="btn btn-soft" type="button" data-act="ina" data-id="' + r.id + '">Iné miesto</button>') + '<button class="btn btn-bad" type="button" data-act="zamietnut" data-id="' + r.id + '">Zamietnuť</button>';
   } else if (r.status === 'schvalene') {
-    if (needsInvoice(r)) h += '<button class="btn grow" type="button" data-act="faktura" data-id="' + r.id + '">' + ic('doc') + 'Vystaviť zálohovú faktúru</button>';
-    else if (r.inv && !r.depositPaid && !r.paid) h += '<button class="btn grow" type="button" data-act="zaloha" data-id="' + r.id + '">' + ic('check') + 'Záloha prijatá</button>';
-    if (!r.paid) h += '<button class="btn ' + (needsInvoice(r) || (r.inv && !r.depositPaid) ? 'btn-soft' : 'grow') + '" type="button" data-act="platba" data-id="' + r.id + '">' + ic('cash') + 'Prijať platbu</button>';
+    if (!r.paid) h += '<button class="btn grow" type="button" data-act="platba" data-id="' + r.id + '">' + ic('cash') + 'Prijať platbu</button>';
     h += '<button class="btn btn-soft" type="button" data-cal="' + r.id + '">' + ic('cal') + 'V kalendári</button>';
   } else h += '<button class="btn btn-soft" type="button" data-act="obnovit" data-id="' + r.id + '">Vrátiť medzi čakajúce</button>';
   return h + '</footer>';
 }
 function evText(e) {
-  return { prijate: 'Dopyt prijatý', schvalene: 'Rezervácia schválená', zamietnute: 'Dopyt zamietnutý', ina: 'Ponúknuté iné miesto: ' + esc(e.unit || ''), faktura: 'Vystavená zálohová faktúra ' + esc(e.no || ''), zaloha: 'Záloha uhradená · ' + (METHODS[e.m] || '').toLowerCase(),
+  return { prijate: 'Dopyt prijatý', schvalene: 'Rezervácia schválená', zamietnute: 'Dopyt zamietnutý', ina: 'Ponúknuté iné miesto: ' + esc(e.unit || ''),
     platba: 'Pobyt uhradený · ' + (METHODS[e.m] || '').toLowerCase(), mail: 'Odoslaný e-mail: ' + esc(e.name || ''), rucne: 'Rezervácia zapísaná recepciou', obnovene: 'Vrátené medzi čakajúce' }[e.k] || e.k;
 }
 
@@ -1453,7 +1434,7 @@ function vKal3d() {
 /* ---------- PLATBY ---------- */
 function vPlatby() {
   const appr = DB.res.filter(r => r.status === 'schvalene'), week = addDays(TODAY, 7), allUn = appr.filter(r => !r.paid);
-  const un = allUn.filter(r => r.from < week || r.pay === 'zaloha').sort((a, b) => overdue(b) - overdue(a) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)), later = allUn.length - un.length;
+  const un = allUn.filter(r => r.from < week).sort((a, b) => overdue(b) - overdue(a) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)), later = allUn.length - un.length;
   const paid = appr.filter(r => r.paid && r.paid.at >= addDays(TODAY, -7)).sort((a, b) => a.paid.at > b.paid.at ? -1 : a.paid.at < b.paid.at ? 1 : 0);
   const cashWeek = un.filter(r => r.from >= TODAY && r.from < week).reduce((s, r) => s + dueNow(r), 0), late = un.filter(overdue);
   const got = paid.reduce((s, r) => s + quote(r).total, 0);
@@ -1463,9 +1444,7 @@ function vPlatby() {
   h += list.length ? '<ul class="list">' + list.map(r => {
     const q = quote(r); let due, act = '';
     if (r.paid) due = '<span class="chip ok">' + ic('check', 's') + METHODS[r.paid.m] + '</span><span>' + fmtDay(r.paid.at) + '</span>';
-    else if (needsInvoice(r)) { due = '<span class="chip inv">' + ic('doc', 's') + 'Chce zálohovú faktúru</span><span>záloha ' + money(q.deposit) + '</span>'; act = '<button class="btn btn-tint btn-sm" type="button" data-act="faktura" data-id="' + r.id + '">Vystaviť faktúru</button>'; }
-    else if (r.inv && !r.depositPaid) { const od = r.inv.due < TODAY; due = '<span class="chip ' + (od ? 'bad' : 'inv') + '">' + ic('doc', 's') + (od ? 'Po splatnosti' : 'Faktúra vystavená') + '</span><span>' + esc(r.inv.no) + ' · ' + money(r.inv.amount) + ' · splatná ' + fmtDay(r.inv.due) + '</span>'; act = '<button class="btn btn-tint btn-sm" type="button" data-act="zaloha" data-id="' + r.id + '">Záloha prijatá</button>'; }
-    else { const od = r.from < TODAY; due = '<span class="chip ' + (od ? 'bad' : '') + '">' + ic('cash', 's') + (od ? 'Neuhradené' : r.depositPaid ? 'Doplatok na mieste' : r.pay === 'faktura' ? 'Faktúra, hotovosť' : 'Platba na mieste') + '</span><span>' + (r.from === TODAY ? 'prichádza dnes' : od ? 'v kempe od ' + fmtDay(r.from) : 'príchod ' + fmtDay(r.from)) + '</span>'; act = '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať platbu</button>'; }
+    else { const od = r.from < TODAY; due = '<span class="chip ' + (od ? 'bad' : '') + '">' + ic('cash', 's') + (od ? 'Neuhradené' : r.pay === 'faktura' ? 'Faktúra, hotovosť' : 'Platba na mieste') + '</span><span>' + (r.from === TODAY ? 'prichádza dnes' : od ? 'v kempe od ' + fmtDay(r.from) : 'príchod ' + fmtDay(r.from)) + '</span>'; act = '<button class="btn btn-sm" type="button" data-act="platba" data-id="' + r.id + '">Prijať platbu</button>'; }
     return '<li class="pay"><button class="pay-who" type="button" data-open="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + fmtRange(r.from, r.to) + ' · ' + esc(r.unit) + '</span></button><div class="pay-due">' + due + '</div><div class="pay-amt">' + money(r.paid ? q.total : dueNow(r)) + '</div>' + act + '</li>';
   }).join('') + '</ul>' : '<p class="empty"><b>' + (ui.payTab === 'neuhradene' ? 'Všetko je uhradené' : 'Za posledný týždeň žiadna platba') + '</b></p>';
   h += '<p class="more">' + (ui.payTab === 'neuhradene' ? (later ? 'Ďalších schválených pobytov s príchodom neskôr ako o týždeň: ' + later + '. Platia pri príchode na recepcii.' : 'Neskoršie pobyty sa sem doplnia týždeň pred príchodom.') : 'Platby prijaté za posledných 7 dní.') + '</p>';
@@ -1481,8 +1460,8 @@ function vSablony() {
     '<div class="field"><label for="tS">Predmet</label><input id="tS" value="' + esc(t.s) + '"></div>' +
     '<div class="field"><label for="tB">Text e-mailu</label><textarea id="tB" rows="14">' + esc(t.b) + '</textarea></div>' +
     '<div><p class="lab" style="margin-bottom:8px">Vložiť údaj z rezervácie</p><div class="vars">' + VARS.map(v => '<button class="chipbtn" type="button" data-var="' + v[0] + '" title="' + v[1] + '">' + v[0] + '<span class="sr"> – ' + v[1] + '</span></button>').join('') + '</div></div>' +
-    '<div><h3 class="sub">Náhľad na vzorovom dopyte (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.', inv: sample.inv || { no: 'ZF-2027-032', amount: quote(sample).deposit, due: addDays(TODAY, 7) } })) + '</pre></div>' +
-    (l === 'sk' ? '' : '<div class="sk-tr"><p class="sk-lab">Slovenské znenie tej istej šablóny</p><pre class="sk-text" lang="sk">(' + esc(skMail(k, sample, { note: 'Sem príde vaša poznámka.', inv: sample.inv || { no: 'ZF-2027-032', amount: quote(sample).deposit, due: addDays(TODAY, 7) } }).b) + ')</pre></div>') + '</form></div>';
+    '<div><h3 class="sub">Náhľad na vzorovom dopyte (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.' })) + '</pre></div>' +
+    (l === 'sk' ? '' : '<div class="sk-tr"><p class="sk-lab">Slovenské znenie tej istej šablóny</p><pre class="sk-text" lang="sk">(' + esc(skMail(k, sample, { note: 'Sem príde vaša poznámka.' }).b) + ')</pre></div>') + '</form></div>';
   return h;
 }
 
@@ -1550,9 +1529,9 @@ toastEl.addEventListener('click', e => { if (e.target.id === 'undo' && undoFn) {
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && undoFn && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); const f = undoFn; hideToast(); f(); } });
 /* zmena s možnosťou vrátiť: odloží sa kópia dotknutej rezervácie */
 function change(r, text, fn) {
-  const snap = JSON.stringify(r), seq = DB.seq, inv = DB.inv, isNew = !byId(r.id);
+  const snap = JSON.stringify(r), seq = DB.seq, isNew = !byId(r.id);
   fn(r); delete r.fresh; if (isNew) DB.res.push(r); save(); render();
-  toast(text, () => { if (isNew) DB.res = DB.res.filter(x => x.id !== r.id); else Object.assign(r, JSON.parse(snap), { events: JSON.parse(snap).events }); ['inv', 'depositPaid', 'paid', 'staffNote', 'noteSent'].forEach(k => { if (!(k in JSON.parse(snap))) delete r[k]; }); DB.seq = seq; DB.inv = inv; save(); render(); toast('Vrátené späť.'); });
+  toast(text, () => { if (isNew) DB.res = DB.res.filter(x => x.id !== r.id); else Object.assign(r, JSON.parse(snap), { events: JSON.parse(snap).events }); ['paid', 'staffNote', 'noteSent'].forEach(k => { if (!(k in JSON.parse(snap))) delete r[k]; }); DB.seq = seq; save(); render(); toast('Vrátené späť.'); });
 }
 
 /* ====================================================================================================
@@ -1603,31 +1582,29 @@ sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); els
 })();
 const head = t => '<header class="sh-head"><h2 id="sheetT" tabindex="-1">' + t + '</h2><button class="icon-btn" type="button" data-close aria-label="Zavrieť">' + ic('x') + '</button></header>';
 
-/* odpoveď zo šablóny: schválenie, iné miesto, zamietnutie, zálohová faktúra */
+/* odpoveď zo šablóny: schválenie, iné miesto, zamietnutie, správa hosťovi */
 let cmp = null;
 /* slovenské znenie odpovede, ktorá hosťovi odchádza po anglicky alebo po nemecky (tá istá šablóna, tie isté údaje) */
 function skMail(kind, r, o) { const t = tplText(kind, 'sk'); return { s: fillTpl(t.s, r, 'sk', o), b: fillTpl(t.b, r, 'sk', o) }; }
 function compose(r, kind, from) {
   const lang = mailLang(r), alts = kind === 'ina' ? freeUnits(r.from, r.to, r).filter(u => u.id !== r.unit) : [];
   const same = alts.filter(u => u.t === UNIT[r.unit].t);
-  cmp = { id: r.id, kind, lang, note: r.staffNote || '', dirty: false, unit: kind === 'ina' ? (same[0] || alts[0] || {}).id : null,
-    inv: kind === 'faktura' ? { no: 'ZF-2027-' + String(DB.inv + 1).padStart(3, '0'), issued: TODAY, due: r.from > addDays(TODAY, 7) ? addDays(TODAY, 7) : addDays(r.from, -1) < TODAY ? TODAY : addDays(r.from, -1), amount: quote(r).deposit } : null };
-  const title = { schvalenie: 'Schváliť a odpovedať', ina: 'Ponúknuť iné miesto', zamietnutie: 'Zamietnuť dopyt', faktura: 'Vystaviť zálohovú faktúru', poznamka: 'Správa hosťovi' }[kind];
-  const send = { schvalenie: 'Odoslať a schváliť', ina: 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', faktura: 'Vystaviť a odoslať', poznamka: 'Odoslať správu' }[kind];
+  cmp = { id: r.id, kind, lang, note: r.staffNote || '', dirty: false, unit: kind === 'ina' ? (same[0] || alts[0] || {}).id : null };
+  const title = { schvalenie: 'Schváliť a odpovedať', ina: 'Ponúknuť iné miesto', zamietnutie: 'Zamietnuť dopyt', poznamka: 'Správa hosťovi' }[kind];
+  const send = { schvalenie: 'Odoslať a schváliť', ina: 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', poznamka: 'Odoslať správu' }[kind];
   let h = '<form id="cmpForm" novalidate style="display:contents">' + head(title) + '<div class="sh-body">';
   h += '<div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + esc(r.email || r.phone || 'bez kontaktu') + '</span></div>' + seg('cmplang', [['sk', 'SK'], ['en', 'EN'], ['de', 'DE']], lang, 'Jazyk odpovede') + '</div>';
   if (!r.email) h += '<p class="alert info">' + ic('phone') + '<span><b>Hosť nenechal e-mail.</b> Text si skopírujte do SMS alebo mu zavolajte, rezervácia sa uloží rovnako.</span></p>';
   if (kind === 'ina') h += '<div class="field"><label for="cUnit">Ponúknuť miesto</label><select id="cUnit">' + (alts.length ? alts.map(u => '<option value="' + u.id + '"' + (u.id === cmp.unit ? ' selected' : '') + '>' + esc(unitTxt(u.id)) + ' · ' + TYPES[u.t].name + ' ' + TYPES[u.t].size + ' · ' + money(quote(Object.assign({}, r, { unit: u.id })).total) + '</option>').join('') : '<option value="">V tomto termíne nie je nič voľné</option>') + '</select></div>';
-  if (kind === 'faktura') h += '<div class="two"><div class="field"><label for="cAmt">Záloha (€)</label><input id="cAmt" type="number" inputmode="decimal" min="1" step="1" value="' + cmp.inv.amount + '"><span class="hint">30 % z ' + money(quote(r).total) + ', dá sa zmeniť</span></div><div class="field"><label for="cDue">Splatnosť</label><input id="cDue" type="date" value="' + cmp.inv.due + '" min="' + TODAY + '"></div></div>';
   h += '<div class="field"><label for="cNote">Vaša poznámka pre hosťa <span style="font-weight:400">(nepovinné)</span></label><textarea id="cNote" rows="2" data-focus placeholder="Napríklad: parcela je v tieni pri potoku.">' + esc(r.staffNote || '') + '</textarea></div>';
   h += '<div class="field"><label for="cSub">Predmet</label><input id="cSub"><span class="sk-sub" id="cSubSk" lang="sk" hidden></span></div><div class="field"><label for="cBody">Text e-mailu</label><textarea id="cBody" rows="13"></textarea><span class="hint" id="cHint"></span></div>';
   h += '<div class="sk-tr" id="cSk" hidden><p class="sk-lab" id="cSkLab"></p><pre class="sk-text" id="cSkText" lang="sk"></pre></div>';
-  h += '<p class="hint">V ukážke sa nič neodosiela. V ostrej verzii odíde e-mail z adresy kempu a uloží sa k rezervácii' + (kind === 'faktura' ? ', faktúra ide v prílohe ako PDF' : '') + '.</p></div>';
+  h += '<p class="hint">V ukážke sa nič neodosiela. V ostrej verzii odíde e-mail z adresy kempu a uloží sa k rezervácii.</p></div>';
   h += '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn' + (kind === 'zamietnutie' ? ' btn-bad' : '') + '" type="submit"' + (kind === 'ina' && !alts.length ? ' disabled' : '') + '>' + ic('send') + send + '</button></footer></form>';
   openSheet(h, from); fillCompose();
 }
 function fillCompose() {
-  if (!cmp) return; const r = byId(cmp.id), t = tplText(cmp.kind, cmp.lang), o = { note: cmp.note, unit: cmp.unit, inv: cmp.inv };
+  if (!cmp) return; const r = byId(cmp.id), t = tplText(cmp.kind, cmp.lang), o = { note: cmp.note, unit: cmp.unit };
   $('#cSub').value = fillTpl(t.s, r, cmp.lang, o);
   if (!cmp.dirty) $('#cBody').value = fillTpl(t.b, r, cmp.lang, o);
   $('#cHint').innerHTML = cmp.dirty ? 'Text ste upravili ručne, poznámka sa doň už nevkladá. <button class="link" type="button" id="cRe">Obnoviť zo šablóny</button>' : 'Predvyplnené zo šablóny „' + TPL[cmp.kind].name + '“. Text môžete pred odoslaním upraviť.';
@@ -1640,8 +1617,6 @@ sheetIn.addEventListener('input', e => {
   if (e.target.id === 'cNote') { cmp.note = e.target.value; fillCompose(); }
   else if (e.target.id === 'cBody') { if (!cmp.dirty) { cmp.dirty = true; fillCompose(); } }
   else if (e.target.id === 'cUnit') { cmp.unit = e.target.value; fillCompose(); }
-  else if (e.target.id === 'cAmt') { cmp.inv.amount = Math.max(1, Math.round(+e.target.value || 0)); fillCompose(); }
-  else if (e.target.id === 'cDue') { if (e.target.value) { cmp.inv.due = e.target.value; fillCompose(); } }
 });
 sheetIn.addEventListener('click', e => {
   if (e.target.id === 'cRe' && cmp) { cmp.dirty = false; fillCompose(); $('#cBody').focus(); }
@@ -1653,30 +1628,27 @@ sheetIn.addEventListener('submit', e => {
   if (e.target.id === 'cmpForm' && cmp) {
     const c = cmp, r = byId(c.id), subject = $('#cSub').value, body = $('#cBody').value; cmp = null;
     const mail = { t: NOW, k: 'mail', name: TPL[c.kind].name, subject, body };
-    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, r, { note: c.note, unit: c.unit, inv: c.inv }), c.dirty ? { edited: true } : {});
+    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, r, { note: c.note, unit: c.unit }), c.dirty ? { edited: true } : {});
     const noted = x => { const n = (c.note || '').trim(); if (n) { x.staffNote = n; x.noteSent = NOW; } };   // poznámka odišla v e-maile
     closeSheet();
     if (c.kind === 'schvalenie') change(r, 'Rezervácia schválená a zapísaná do kalendára.', x => { x.status = 'schvalene'; x.events.push({ t: NOW, k: 'schvalene' }, mail); noted(x); });
     else if (c.kind === 'zamietnutie') change(r, 'Dopyt zamietnutý, hosť dostal odpoveď.', x => { x.status = 'zamietnute'; x.events.push({ t: NOW, k: 'zamietnute' }, mail); noted(x); });
     else if (c.kind === 'ina') change(r, 'Ponuka miesta ' + c.unit + ' odoslaná. Dopyt čaká na odpoveď hosťa.', x => { x.unit = c.unit; x.events.push({ t: NOW, k: 'ina', unit: c.unit }, mail); noted(x); });
-    else if (c.kind === 'faktura') change(r, 'Faktúra ' + c.inv.no + ' vystavená a odoslaná.', x => { x.inv = c.inv; DB.inv++; x.events.push({ t: NOW, k: 'faktura', no: c.inv.no }, mail); noted(x); });
     else if (c.kind === 'poznamka') change(r, 'Správa hosťovi ' + r.name + ' je odoslaná.', x => { x.events.push(mail); noted(x); });
   } else if (e.target.id === 'newForm') saveNew(e.target);
 });
 
 /* prijatie platby: jedno ťuknutie na spôsob úhrady */
-function takePay(r, deposit, from) {
-  const amt = deposit ? r.inv.amount : dueNow(r);
-  let h = head(deposit ? 'Záloha prijatá' : 'Prijať platbu') + '<div class="sh-body"><div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + fmtRange(r.from, r.to) + ' · ' + esc(unitTxt(r.unit)) + (deposit ? ' · ' + esc(r.inv.no) : '') + '</span></div><b class="num" style="font:650 1.5rem/1 var(--display);letter-spacing:-.03em">' + money(amt) + '</b></div>' + (!deposit && r.pay === 'faktura' ? '<p class="alert info" style="margin:0">' + ic('doc') + '<span>Hosť potrebuje faktúru, preto platí v hotovosti. Pri karte sa číslo faktúry nedá uviesť.</span></p>' : '') + '<p class="lab">Ako hosť zaplatil?</p><div class="opts">';
-  (deposit ? ['prevod', 'hotovost', 'karta'] : r.pay === 'faktura' ? ['hotovost', 'prevod'] : ['hotovost', 'karta', 'prevod']).forEach((m, i) => { h += '<button class="opt" type="button" data-method="' + m + '" data-id="' + r.id + '" data-dep="' + (deposit ? 1 : 0) + '"' + (i ? '' : ' data-focus') + '>' + ic(m === 'prevod' ? 'doc' : 'cash') + '<span>' + METHODS[m] + '<small>' + (m === 'hotovost' ? 'na recepcii' : m === 'karta' ? 'terminál na recepcii' : 'pripísané na účet kempu') + '</small></span></button>'; });
+function takePay(r, from) {
+  let h = head('Prijať platbu') + '<div class="sh-body"><div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + fmtRange(r.from, r.to) + ' · ' + esc(unitTxt(r.unit)) + '</span></div><b class="num" style="font:650 1.5rem/1 var(--display);letter-spacing:-.03em">' + money(dueNow(r)) + '</b></div>' + (r.pay === 'faktura' ? '<p class="alert info" style="margin:0">' + ic('doc') + '<span>Hosť potrebuje faktúru, preto platí v hotovosti. Pri karte sa číslo faktúry nedá uviesť.</span></p>' : '') + '<p class="lab">Ako hosť zaplatil?</p><div class="opts">';
+  (r.pay === 'faktura' ? ['hotovost', 'prevod'] : ['hotovost', 'karta', 'prevod']).forEach((m, i) => { h += '<button class="opt" type="button" data-method="' + m + '" data-id="' + r.id + '"' + (i ? '' : ' data-focus') + '>' + ic(m === 'prevod' ? 'doc' : 'cash') + '<span>' + METHODS[m] + '<small>' + (m === 'hotovost' ? 'na recepcii' : m === 'karta' ? 'terminál na recepcii' : 'pripísané na účet kempu') + '</small></span></button>'; });
   openSheet(h + '</div></div>', from);
 }
 sheetIn.addEventListener('click', e => {
   const b = e.target.closest('[data-method]'); if (!b) return;
-  const r = byId(b.dataset.id), m = b.dataset.method, dep = b.dataset.dep === '1';
+  const r = byId(b.dataset.id), m = b.dataset.method;
   closeSheet();
-  if (dep) change(r, 'Záloha od hosťa ' + r.name + ' je zaevidovaná.', x => { x.depositPaid = { m, at: TODAY }; x.events.push({ t: NOW, k: 'zaloha', m }); });
-  else change(r, 'Pobyt hosťa ' + r.name + ' je uhradený.', x => { x.paid = { m, at: TODAY }; x.events.push({ t: NOW, k: 'platba', m }); });
+  change(r, 'Pobyt hosťa ' + r.name + ' je uhradený.', x => { x.paid = { m, at: TODAY }; x.events.push({ t: NOW, k: 'platba', m }); });
 });
 
 /* nová rezervácia zapísaná recepciou (telefón, osobne) */
@@ -1690,7 +1662,7 @@ function newForm(unit, day, from) {
     '<div class="two"><div class="field"><span id="lA">Dospelí</span><div class="stepper" role="group" aria-labelledby="lA"><button type="button" data-step="-1" data-for="adults" aria-label="Menej dospelých">−</button><output id="oAdults">2</output><button type="button" data-step="1" data-for="adults" aria-label="Viac dospelých">+</button></div></div>' +
     '<div class="field"><span id="lK">Deti 3 – 12 r.</span><div class="stepper" role="group" aria-labelledby="lK"><button type="button" data-step="-1" data-for="kids" aria-label="Menej detí">−</button><output id="oKids">0</output><button type="button" data-step="1" data-for="kids" aria-label="Viac detí">+</button></div></div></div>' +
     '<label class="sw">Elektrina<input type="checkbox" name="elec" role="switch" checked></label><label class="sw">Pes<input type="checkbox" name="pet" role="switch"></label>' +
-    '<div class="field"><span id="lP">Platba</span>' + seg('newpay', [['miesto', 'Na mieste'], ['faktura', 'S faktúrou'], ['zaloha', 'Záloha vopred']], 'miesto', 'Platba') + '</div>' +
+    '<div class="field"><span id="lP">Platba</span>' + seg('newpay', [['miesto', 'Na mieste'], ['faktura', 'S faktúrou']], 'miesto', 'Platba') + '</div>' +
     '<div class="field"><label for="nNote">Poznámka</label><textarea id="nNote" name="note" rows="2"></textarea></div>' +
     '<div class="pay-line" style="margin:0"><span>Cena pobytu podľa cenníka</span><b class="num" id="nSum"></b></div></div>' +
     '<footer class="sh-foot"><button class="btn btn-soft" type="button" data-close>Zrušiť</button><button class="btn" type="submit">' + ic('check') + 'Uložiť rezerváciu</button></footer></form>';
@@ -1723,7 +1695,7 @@ function saveNew(f) {
   if (!okD || !f.elements.unit.value) { f.elements.to.focus(); return; }
   const reach = f.elements.reach.value.trim(), isMail = reach.indexOf('@') > -1;
   const r = { id: 'R-' + (DB.seq + 1), status: 'schvalene', source: 'telefon', lang: 'sk', name, country: '', email: isMail ? reach : '', phone: isMail ? '' : reach, created: NOW, from, to, unit: f.elements.unit.value, adults: nw.adults, kids: nw.kids, pet: f.elements.pet.checked, elec: f.elements.elec.checked,
-    vehicle: '', pay: nw.pay, note: f.elements.note.value.trim(), inv: null, depositPaid: null, paid: null, events: [{ t: NOW, k: 'rucne' }] };
+    vehicle: '', pay: nw.pay, note: f.elements.note.value.trim(), paid: null, events: [{ t: NOW, k: 'rucne' }] };
   nw = null; closeSheet();
   change(r, 'Rezervácia zapísaná: ' + r.unit + ', ' + fmtRange(from, to).replace(/\u00a0/g, ' ') + '.', () => { DB.seq++; });
 }
@@ -1766,9 +1738,7 @@ view.addEventListener('click', e => {
     if (d.act === 'schvalit') compose(r, 'schvalenie', b);
     else if (d.act === 'ina') compose(r, 'ina', b);
     else if (d.act === 'zamietnut') compose(r, 'zamietnutie', b);
-    else if (d.act === 'faktura') compose(r, 'faktura', b);
-    else if (d.act === 'zaloha') takePay(r, true, b);
-    else if (d.act === 'platba') takePay(r, false, b);
+    else if (d.act === 'platba') takePay(r, b);
     else if (d.act === 'obnovit') change(r, 'Dopyt je späť medzi čakajúcimi.', x => { x.status = 'caka'; x.events.push({ t: NOW, k: 'obnovene' }); });
   }
 });
@@ -1780,7 +1750,7 @@ view.addEventListener('input', e => {
   if (s === TPL[k][l].s && b === TPL[k][l].b) delete DB.tpl[k][l]; else DB.tpl[k][l] = { s, b };
   save();
   const sample = DB.res.find(r => r.status === 'caka') || DB.res[0];
-  $('#tPrev').textContent = fillTpl(b, sample, l, { note: 'Sem príde vaša poznámka.', inv: sample.inv || { no: 'ZF-2027-032', amount: quote(sample).deposit, due: addDays(TODAY, 7) } });
+  $('#tPrev').textContent = fillTpl(b, sample, l, { note: 'Sem príde vaša poznámka.' });
 });
 view.addEventListener('submit', e => e.preventDefault());
 /* kalendár v 3D: deň, miesto zo zoznamu a poznámka pre hosťa (ukladá sa priebežne k rezervácii) */
