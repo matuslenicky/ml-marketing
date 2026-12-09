@@ -416,7 +416,7 @@ svg { display: block; flex: none; }
 </style>
 </head>
 <body>
-<p class="note" id="note" role="note"><span><strong>Ukážka aplikácie od <a href="../../index.html">ML&amp;T Marketing</a>.</strong> Nie je to systém podniku: hostia, rezervácie aj rozloženie stolov sú vymyslené, správy sa neodosielajú a všetko ostáva len vo vašom prehliadači.</span></p>
+<p class="note" id="note" role="note"><span><strong>Ukážka aplikácie od <a href="../../index.html">ML&amp;T Marketing</a>.</strong> Nie je to systém podniku: hostia a rezervácie sú vymyslení, rozloženie stolov je len približné, správy sa neodosielajú a všetko ostáva len vo vašom prehliadači.</span></p>
 
 <div class="app">
   <aside class="rail">
@@ -456,7 +456,7 @@ svg { display: block; flex: none; }
    Údaje. Overené sú len názov podniku, adresa, web a Instagram. Otváracie hodiny, stoly, zóny, hostia
    aj rezervácie sú ukážkové. Ukážka beží na vzorovom piatku podvečer, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-dvanastka-v1';
+const KEY = 'mlt-dvanastka-v2', INBOX = 'mlt-dvanastka-dopyty';   // INBOX: žiadosti zo stránky pre hostí (host/index.html, rovnaká doména)
 const TODAY = '2027-07-16', NOW = '2027-07-16T16:40';
 const DAY = 86400000;
 const OPEN = 16 * 60, CLOSE = 24 * 60, STEP = 30, DUR = 120, GROUP = 8;   // minúty od polnoci; rezervácia trvá predvolene 2 hodiny, skupina je od 8 osôb
@@ -464,13 +464,14 @@ const SLOTS = []; for (let m = OPEN; m < CLOSE; m += STEP) SLOTS.push(m);
 const ZONES = {
   bar: { name: 'Pri bare', sk: 'pri bare', en: 'by the bar', de: 'an der Bar' },
   okna: { name: 'Pri oknách', sk: 'pri oknách', en: 'by the windows', de: 'am Fenster' },
-  zadna: { name: 'Zadná časť', sk: 'v zadnej časti', en: 'in the back area', de: 'im hinteren Bereich' }
+  zadna: { name: 'Zadná časť', sk: 'v zadnej časti', en: 'in the back area', de: 'im hinteren Bereich' },
+  stred: { name: 'V strede', sk: 'v strede', en: 'in the middle of the room', de: 'in der Mitte des Raums' }   // dlhý spoločný stôl kolmo na bar
 };
-const TABLES = [[1, 'bar', 2], [2, 'bar', 2], [3, 'bar', 4], [4, 'bar', 4], [5, 'okna', 2], [6, 'okna', 4], [7, 'okna', 4], [8, 'okna', 6], [9, 'zadna', 4], [10, 'zadna', 6], [11, 'zadna', 6], [12, 'zadna', 8]].map(a => ({ id: a[0], z: a[1], seats: a[2] }));
+const TABLES = [[1, 'bar', 2], [2, 'bar', 2], [3, 'bar', 4], [4, 'bar', 4], [5, 'okna', 2], [6, 'okna', 4], [7, 'okna', 4], [8, 'okna', 6], [9, 'zadna', 4], [10, 'zadna', 6], [11, 'zadna', 6], [12, 'stred', 12]].map(a => ({ id: a[0], z: a[1], seats: a[2] }));
 const TABLE = {}; TABLES.forEach(t => { TABLE[t.id] = t; });
 /* miesta na sedenie: každý stôl zvlášť a spojenia susedných stolov pre skupiny */
 const SPOTS = TABLES.map(t => ({ key: String(t.id), tables: [t.id], z: t.z, seats: t.seats }))
-  .concat([[7, 8], [9, 10], [11, 12]].map(p => ({ key: p.join('+'), tables: p, z: TABLE[p[0]].z, seats: TABLE[p[0]].seats + TABLE[p[1]].seats })));
+  .concat([[7, 8], [9, 10], [10, 11]].map(p => ({ key: p.join('+'), tables: p, z: TABLE[p[0]].z, seats: TABLE[p[0]].seats + TABLE[p[1]].seats })));
 const SPOT = {}; SPOTS.forEach(s => { SPOT[s.key] = s; });
 const SOURCES = { web: 'Web', ig: 'Instagram', telefon: 'Telefón' };
 
@@ -544,8 +545,8 @@ function seed() {
   /* čakajú na odpoveď */
   add({ status: 'caka', name: 'Jürgen Albrecht', country: 'DE', lang: 'de', email: 'j.albrecht@example.de', created: '2027-07-15T21:40', date: '2027-07-17', time: '20:00', people: 2, tables: [5],
     note: 'Guten Abend, wir sind am Wochenende in Piešťany und würden am Samstag gern einen Tisch am Fenster reservieren. Vielen Dank!' });
-  add({ status: 'caka', name: 'Lukáš Brezina', source: 'ig', phone: '+421 900 555 048', created: '2027-07-16T11:15', date: '2027-07-17', time: '20:00', dur: 180, people: 12, tables: [11, 12], occasion: 'Rozlúčka s kolegom',
-    note: 'Ahojte, v sobotu by sme u vás chceli spraviť rozlúčku s kolegom, ktorý odchádza. Bude nás asi dvanásť. Dajú sa vzadu spojiť stoly? Ostali by sme dlhšie, asi do jedenástej.' });
+  add({ status: 'caka', name: 'Lukáš Brezina', source: 'ig', phone: '+421 900 555 048', created: '2027-07-16T11:15', date: '2027-07-17', time: '20:00', dur: 180, people: 12, tables: [12], occasion: 'Rozlúčka s kolegom',
+    note: 'Ahojte, v sobotu by sme u vás chceli spraviť rozlúčku s kolegom, ktorý odchádza. Bude nás asi dvanásť. Je voľný ten dlhý stôl v strede? Ostali by sme dlhšie, asi do jedenástej.' });
   add({ status: 'caka', name: 'Simona Krajčírová', email: 'simona.krajcirova@example.sk', phone: '+421 900 555 014', created: '2027-07-16T13:05', date: TODAY, time: '19:00', people: 4, tables: [6], occasion: 'Výročie',
     note: 'Dobrý deň, chceli by sme stôl pri okne, oslavujeme výročie. Ak sa dá, prosíme pokojnejšie miesto. Ďakujeme.' });
   add({ status: 'caka', name: 'Petra Součková', country: 'CZ', lang: 'cs', email: 'petra.souckova@example.com', created: '2027-07-16T14:20', date: TODAY, time: '19:30', people: 4, tables: [7],
@@ -565,7 +566,7 @@ function seed() {
   add({ name: 'Róbert Gregor', email: 'robert.gregor@example.sk', created: '2027-07-15T09:05', okAt: '2027-07-15T16:20', date: TODAY, time: '18:30', people: 2, tables: [2] });
   add({ name: 'Zuzana Kováčová', email: 'zuzana.kovacova@example.sk', created: '2027-07-11T16:40', okAt: '2027-07-11T18:00', date: TODAY, time: '19:00', people: 4, tables: [7], note: 'Dobrý deň, poprosím náš stôl pri okne, prídeme štyria.' });
   add({ name: 'Lucia Ďurišová', email: 'lucia.durisova@example.sk', phone: '+421 900 555 083', created: '2027-07-08T14:02', okAt: '2027-07-08T17:15', date: TODAY, time: '19:00', dur: 180, people: 8, tables: [12], occasion: 'Narodeniny',
-    note: 'Dobrý deň, v piatok oslavujem narodeniny, bude nás osem. Poprosím veľký stôl vzadu.' });
+    note: 'Dobrý deň, v piatok oslavujem narodeniny, bude nás osem. Poprosím dlhý stôl v strede.' });
   add({ name: 'Michal Tureček', source: 'ig', phone: '+421 900 555 026', created: '2027-07-14T21:15', okAt: '2027-07-15T16:30', date: TODAY, time: '19:30', people: 6, tables: [11], note: 'Čaute, v piatok o pol ôsmej by sme prišli šiesti. Dá sa?' });
   add({ name: 'Georg Aichinger', country: 'AT', lang: 'de', email: 'g.aichinger@example.com', created: '2027-07-13T11:48', okAt: '2027-07-13T16:40', date: TODAY, time: '20:00', people: 5, tables: [8],
     note: 'Guten Tag, wir kommen am Freitagabend zu fünft und hätten gern wieder den Tisch am Fenster.' });
@@ -588,10 +589,10 @@ function seed() {
     { id: 'G-4', name: 'Zuzana Kováčová', visits: 12, fav: 7, last: '2027-07-10', allergy: '', note: 'Vždy chce stôl pri okne.' },
     { id: 'G-5', name: 'Marek Hudák', visits: 9, fav: 1, last: '2027-07-02', allergy: '', note: 'Rezervuje telefonicky, odpoveď mu stačí poslať SMS.' },
     { id: 'G-6', name: 'Eva Baloghová', visits: 7, fav: 5, last: '2027-07-10', allergy: 'lepok', note: 'Rada sedí pri okne.' },
-    { id: 'G-7', name: 'Lucia Ďurišová', visits: 6, fav: 12, last: '2027-06-26', allergy: 'orechy', note: 'Chodí s väčšou partiou, potrebuje veľký stôl vzadu.' },
+    { id: 'G-7', name: 'Lucia Ďurišová', visits: 6, fav: 12, last: '2027-06-26', allergy: 'orechy', note: 'Chodí s väčšou partiou, potrebuje dlhý stôl v strede.' },
     { id: 'G-8', name: 'Georg Aichinger', visits: 4, fav: 8, last: '2027-07-06', allergy: '', note: 'Píše po nemecky, odpovedať nemeckou šablónou.' }
   ];
-  return { res, guests, seq: n, tpl: {} };
+  return { res, guests, seq: n, tpl: {}, seen: [] };
 }
 
 /* ---------- uloženie v prehliadači ---------- */
@@ -599,8 +600,29 @@ let DB;
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.res && s.res.length && s.guests) DB = s; } catch (e) { /* poškodené údaje: začne sa nanovo */ }
   if (!DB) DB = seed();
+  if (!Array.isArray(DB.seen)) DB.seen = [];
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* súkromný režim: ukážka funguje aj bez ukladania */ } }
+
+/* ---------- žiadosti zo stránky pre hostí ---------- */
+function pullInbox(quiet) {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(INBOX)) || []; } catch (e) { return 0; }
+  if (!Array.isArray(list)) return 0;
+  let n = 0;
+  list.forEach(g => {
+    if (!g || !g.id || DB.seen.indexOf(g.id) > -1 || !TABLE[+g.table] || !/^\d{4}-\d\d-\d\d$/.test(g.date + '') || !/^\d\d:\d\d$/.test(g.time + '')) return;
+    const m = toMin(g.time); if (m < OPEN || m >= CLOSE || m % STEP) return;
+    DB.seen.push(g.id);
+    DB.res.push({ id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de'].indexOf(g.lang) > -1 ? g.lang : 'sk', country: '', name: String(g.name || 'Hosť z webu').slice(0, 80),
+      email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40), created: NOW, date: g.date, time: g.time, dur: DUR, people: Math.max(1, Math.min(20, +g.people || 2)), tables: [+g.table],
+      occasion: '', note: String(g.note || '').slice(0, 800), arrived: '', fresh: true, events: [{ t: NOW, k: 'prijate' }] });
+    n++;
+  });
+  if (n) { save(); if (!quiet) { toast(n === 1 ? 'Prišla nová žiadosť z webu.' : 'Prišli nové žiadosti z webu: ' + n + '.'); render(); } }
+  return n;
+}
+window.addEventListener('storage', e => { if (e.key === INBOX) pullInbox(false); });
 
 /* ---------- odvodené stavy ---------- */
 const byId = id => DB.res.find(r => r.id === id);
@@ -902,7 +924,7 @@ function evText(e) {
 }
 
 /* ---------- STOLY: časová os jedného večera, riadky sú stoly a stĺpce polhodiny ---------- */
-const ZONE_SEG = [['all', 'Všetky'], ['bar', 'Pri bare'], ['okna', 'Pri oknách'], ['zadna', 'Zadná časť']];
+const ZONE_SEG = [['all', 'Všetky'], ['bar', 'Pri bare'], ['okna', 'Pri oknách'], ['zadna', 'Zadná časť'], ['stred', 'V strede']];
 function vStoly() {
   const day = ui.day, N = SLOTS.length, S = dayStats(day), span = CLOSE - OPEN;
   const items = DB.res.filter(r => r.date === day && r.status !== 'zamietnute'), asked = items.length - S.conf.length;
@@ -914,7 +936,7 @@ function vStoly() {
   h += '<div class="cal-head" aria-hidden="true"><span class="cal-corner"></span>' + SLOTS.map(m => '<span class="cal-day' + (m % 60 ? ' half' : '') + (day === TODAY && m <= NOW_MIN && NOW_MIN < m + STEP ? ' today' : '') + '"><b>' + toTime(m) + '</b></span>').join('') + '</div>';
   let lastZ = '';
   TABLES.filter(t => ui.zone === 'all' || t.z === ui.zone).forEach(t => {
-    if (t.z !== lastZ) { lastZ = t.z; const zt = TABLES.filter(x => x.z === t.z); h += '<h2 class="cal-group">' + ZONES[t.z].name + ' · stoly ' + zt[0].id + NB + '–' + NB + zt[zt.length - 1].id + '</h2>'; }
+    if (t.z !== lastZ) { lastZ = t.z; const zt = TABLES.filter(x => x.z === t.z); h += '<h2 class="cal-group">' + ZONES[t.z].name + (zt.length > 1 ? ' · stoly ' + zt[0].id + NB + '–' + NB + zt[zt.length - 1].id : ' · stôl ' + zt[0].id) + '</h2>'; }
     const rows = items.filter(r => r.tables.indexOf(t.id) > -1).sort((a, b) => (a.status === 'caka') - (b.status === 'caka') || startOf(a) - startOf(b)), lanes = [], lane = {};
     rows.forEach(r => { let l = 0; while (lanes[l] && lanes[l].some(o => startOf(o) < endOf(r) && startOf(r) < endOf(o))) l++; (lanes[l] = lanes[l] || []).push(r); lane[r.id] = l; });
     h += '<div class="cal-row" style="min-height:calc(var(--rh) * ' + Math.max(1, lanes.length) + ')"><div class="cal-unit"><b>Stôl ' + t.id + '</b><small>' + miestaTxt(t.seats) + '</small></div><div class="cal-track">' +
@@ -1265,11 +1287,12 @@ view.addEventListener('keydown', e => { if (e.target.id === 'cal' && (e.key === 
 let qT = 0;
 $('#q').addEventListener('input', e => { ui.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { if (ui.q.trim()) ui.filter = 'vsetky'; if (ui.view !== 'dopyty') go('dopyty'); else render(); }, 120); });
 $('#add').addEventListener('click', e => newForm({ date: ui.view === 'stoly' ? ui.day : TODAY }, e.currentTarget));
-function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) { /* bez úložiska nie je čo mazať */ } DB = seed(); save(); ui.sel = null; ui.filter = 'caka'; ui.q = ''; ui.day = TODAY; ui.zone = 'all'; ui.gTab = 'dnes'; $('#q').value = ''; go('prehlad', null, true); render(true); toast('Ukážka je vrátená do pôvodného stavu.'); }
+function resetDemo() { try { localStorage.removeItem(KEY); localStorage.removeItem(INBOX); } catch (e) { /* bez úložiska nie je čo mazať */ } DB = seed(); save(); ui.sel = null; ui.filter = 'caka'; ui.q = ''; ui.day = TODAY; ui.zone = 'all'; ui.gTab = 'dnes'; $('#q').value = ''; go('prehlad', null, true); render(true); toast('Ukážka je vrátená do pôvodného stavu.'); }
 $('#reset').addEventListener('click', resetDemo);
 PHONE.addEventListener('change', () => render());
 
 load();
+pullInbox(true);
 if (!localStorage.getItem(KEY)) save();
 parseHash();
 render(true);
