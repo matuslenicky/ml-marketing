@@ -894,7 +894,9 @@ function vehicleOf(r) {   // krátky opis „s čím prídu“ podľa zostavy
    Plocha nemá čísla miest, posádky stoja voľne. Výmera je približná, z plánu kempu. Posádka zaberie toľko, koľko jej veci s metrovým odstupom
    okolo (najviac 50 m², ako dovoľuje cenník); bez zostavy sa počíta celých 50 m². Keď na ploche ostáva 20 % a menej voľného miesta,
    web hosťom miesto nesľubuje: či sa zmestia, potvrdí recepcia podľa toho, čo v kempe naozaj vidí. */
-const ZONE_M2 = { A: 463, C: 430, D: 148, B: 381, G: 543, E: 131 }, ZONE_FULL = 80;
+/* výmery plôch z 3D modelu kempu (camp.json, stav 14. 12. 2026 podľa mapy kempu); z B a C je odpočítaná štrková cesta, ktorá cez ne vedie.
+   ZONE_PACK: koľko z plochy sa dá naozaj zastavať zostavami. Plocha E je šikmý štvoruholník pod lipami, zostavy v riadkoch z nej využijú asi tri štvrtiny. */
+const ZONE_M2 = { A: 412, C: 396, D: 105, B: 350, G: 529, E: 199 }, ZONE_PACK = { E: 0.76 }, ZONE_FULL = 80;
 function crewM2(r) {   // pôdorys zostavy s metrovým odstupom okolo: najdlhšia vec krát všetko, čo stojí vedľa seba
   if (!hasKit(r)) return 50;
   let len = 0, wid = 0, small = 0;
@@ -1086,7 +1088,7 @@ function seed() {
       for (let k = 0; k < 4; k++) {
         const now = res.reduce((s, r) => s + (r.unit === u.id && r.status === 'schvalene' && r.from <= d && d < r.to ? crewM2(r) : 0), 0);
         if (now > aim(u.id, d) * ZONE_M2[u.id] - 16 || R() < 0.3) break;
-        const kit = kitFor(u.t, 0); if (now + crewM2({ kit }) > 0.97 * ZONE_M2[u.id]) break;   // plocha sa nepreplní
+        const kit = kitFor(u.t, 0); if (now + crewM2({ kit }) > (ZONE_PACK[u.id] || 0.97) * ZONE_M2[u.id]) break;   // plocha sa nepreplní
         let to = addDays(d, 2 + Math.floor(R() * 6)); if (to === TODAY) to = addDays(to, 1);
         if (!stay(u, d, to, kit)) break;
       }
@@ -1563,7 +1565,7 @@ const m1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const diffTxt = d => d < 0 ? 'o ' + money(-d) + ' menej' : d > 0 ? 'o ' + money(d) + ' viac' : 'rovnaká cena';
 /* posudok v karte miesta */
 /* parcely pre skupinu: susedia, ktorých kríky delia len do polovice hĺbky (z údajov kempu, camp.json links). Skupine ich recepcia ponúka spolu. */
-const GROUP_LINKS = [['L7', 'L8']];
+const GROUP_LINKS = [['L1', 'L2'], ['L3', 'L4'], ['L5', 'L6'], ['L7', 'L8']];
 function groupMate(id) { const l = GROUP_LINKS.find(x => x.includes(id)); return l ? l.find(x => x !== id) : null; }
 function c3Group(id, day) {
   const m = groupMate(id); if (!m) return '';
