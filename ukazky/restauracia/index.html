@@ -721,7 +721,9 @@ button,input,textarea{font:inherit;color:inherit}
 
   // ---- 360° panoráma z miesta hosťa (assets/pohlad/stol-NN-360.webp, z Blendera). Bez WebGL alebo kým panoráma nie je, ostáva plochý záber.
   var pano = { gl: null, tex: null, u: {}, yaw: 0, pitch: -0.1, v: 0, raf: 0, id: null, cache: {}, ok: null };
-  var VFOV = 1.15;
+  // uhol pohľadu na dlhšej strane 78° (širší objektív): pri pevnom zvislom uhle 66° mal záber 16:10 na šírku ~92° a kraje sa pri otáčaní naťahovali
+  var PANO_LONG = Math.tan(78 * Math.PI / 360);
+  function panoHalf(w, h) { return w >= h ? [PANO_LONG, PANO_LONG * h / w] : [PANO_LONG * w / h, PANO_LONG]; }
   function panoSetup() {
     if (pano.ok !== null) return pano.ok;
     var gl = null;
@@ -756,8 +758,8 @@ button,input,textarea{font:inherit;color:inherit}
     if (!w || !h) return;
     if (panoEl.width !== w || panoEl.height !== h) { panoEl.width = w; panoEl.height = h; }
     gl.viewport(0, 0, w, h);
-    var tv = Math.tan(VFOV / 2);
-    gl.uniform1f(pano.u.yaw, pano.yaw); gl.uniform1f(pano.u.pitch, pano.pitch); gl.uniform1f(pano.u.tv, tv); gl.uniform1f(pano.u.th, tv * w / h);
+    var t = panoHalf(w, h);
+    gl.uniform1f(pano.u.yaw, pano.yaw); gl.uniform1f(pano.u.pitch, pano.pitch); gl.uniform1f(pano.u.th, t[0]); gl.uniform1f(pano.u.tv, t[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function panoShow(t) {
@@ -785,7 +787,7 @@ button,input,textarea{font:inherit;color:inherit}
   }
   (function () {
     var drag = null, track = new Spring.Tracker();
-    function perPx() { return 2 * Math.atan(Math.tan(VFOV / 2) * panoEl.clientWidth / panoEl.clientHeight) / panoEl.clientWidth; }
+    function perPx() { return 2 * Math.atan(panoHalf(panoEl.clientWidth, panoEl.clientHeight)[0]) / panoEl.clientWidth; }
     panoEl.addEventListener('pointerdown', function (e) {
       cancelAnimationFrame(pano.raf); pano.raf = 0; pano.v = 0;   // chytenie zastaví dobeh hneď
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: e.pointerType === 'mouse' };
