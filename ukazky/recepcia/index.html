@@ -186,6 +186,7 @@ svg { display: block; flex: none; }
 .row-main { display: grid; gap: 5px; min-width: 0; }
 .row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 13px 18px 14px; border: 0; background: transparent; text-align: left; transition: background-color .15s, transform .22s var(--ease); }
 .row[aria-current="true"] { background: var(--accent-soft); }
+.row[data-tpl] { grid-template-columns: minmax(0, 1fr); gap: 5px; }   /* šablóna nemá ikonu: jazyky idú pod názov, v stĺpci vedľa neho sa štyri jazyky lámali po slove */
 @media (hover: hover) { .row:not([aria-current="true"]):hover { background: var(--fill); } }
 .row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .row-top b { font-weight: 600; font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -288,6 +289,8 @@ svg { display: block; flex: none; }
 /* ŠABLÓNY */
 .tpl { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 12px; align-items: start; }
 .tpl-edit { padding: 20px 22px 22px; display: grid; gap: 14px; }
+.tpl-edit > .tools { min-width: 0; }   /* stĺpec mriežky sa neroztiahne podľa piatich jazykov, prepínač sa posúva v páse */
+.tpl-edit .scroll-x { margin-inline: -22px; padding-inline: 22px; min-width: 0; }
 .vars { display: flex; flex-wrap: wrap; gap: 6px; }
 .chipbtn { min-height: 34px; padding: 0 11px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font: 600 .8125rem/1 ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace; transition: transform .22s var(--ease), background-color .2s; }
 @media (pointer: coarse) { .chipbtn { min-height: 44px; padding: 0 14px; } }
@@ -389,6 +392,7 @@ svg { display: block; flex: none; }
   .occ { padding: 12px 16px 18px; gap: 6px; }
   .tpl { grid-template-columns: minmax(0, 1fr); }
   .tpl-edit { padding: 16px; }
+  .tpl-edit .scroll-x { margin-inline: -16px; padding-inline: 16px; }
   .cal { --dw: 46px; --lw: 62px; border-radius: 16px; max-height: calc(100dvh - var(--note-h) - var(--bar-h) - 72px - var(--tabs-h)); }
   .cal-unit { padding: 0 10px; }
   .cal-unit.long { padding: 0 6px; font-size: .8438rem; line-height: 1.2; }   /* chatka, ubytovňa: dlhší názov v úzkom stĺpci */
@@ -781,7 +785,7 @@ svg { display: block; flex: none; }
    Údaje. Cenník a časy sú z webu kempu (cenník platný od 1. 3. 2026, ubytovací poriadok 2026).
    Hostia a rezervácie sú vymyslené. Ukážka beží na vzorovom dni v sezóne, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-recepcia-v8', INBOX = 'mlt-kemp-dopyty-v2';   // v8: aj chatka a ubytovňa; v7: celá letná sezóna, každá posádka má zostavu; v2: staré žiadosti z webu mali v zostave značky a modely
+const KEY = 'mlt-recepcia-v9', INBOX = 'mlt-kemp-dopyty-v2';   // v9: poľština (hostia z Poľska píšu a dostávajú odpoveď po poľsky); v8: aj chatka a ubytovňa; v7: celá letná sezóna, každá posádka má zostavu; v2: staré žiadosti z webu mali v zostave značky a modely
 const TODAY = '2027-07-14', NOW = '2027-07-14T09:40';
 const DAY = 86400000;
 const TYPES = {
@@ -829,6 +833,8 @@ const pl = (n, one, few, many) => n + NB + (n === 1 ? one : n >= 2 && n <= 4 ? f
 const nightsTxt = n => pl(n, 'noc', 'noci', 'nocí');
 const eur0 = new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 }), eur2 = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = n => { const r = Math.round(n * 100) / 100; return (r % 1 ? eur2 : eur0).format(r).replace(/\s/g, NB) + NB + '€'; };
+/* suma v e-maile hosťovi: angličtina €1,234.50, nemčina 1.234,50 €, ostatné jazyky 1 234,50 € (obyčajné medzery, text ide do e-mailu) */
+const moneyIn = (v, lang) => { const s = money(v), n = s.replace(NB + '€', ''); return lang === 'en' ? '€' + n.replace(',', '.').split(NB).join(',') : lang === 'de' ? n.split(NB).join('.') + ' €' : s.split(NB).join(' '); };   // de: 1.234,50 €
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function ago(t) {   // pred koľkými hodinami alebo dňami (voči vzorovému „teraz“)
   const m = Math.round((Date.parse(NOW + ':00Z') - Date.parse(t + ':00Z')) / 60000);
@@ -892,14 +898,14 @@ const KIT = {
   rally260: ['Menší predstan', 'm', 2.6, 2.5], rally330: ['Stredný predstan', 'm', 3.3, 2.5], rally390: ['Väčší predstan', 'm', 3.9, 2.5], eventm: ['Menší altánok', 'c', 3, 3], eventl: ['Stredný altánok', 'c', 3.65, 3.65],
   eventxl: ['Väčší altánok', 'c', 4.5, 4.5], set2: ['Stôl a 2 stoličky', 'v', 1.7, 0.8], set4: ['Stôl a 4 stoličky', 'v', 1.7, 1.2], set6: ['Stôl a 6 stoličiek', 'v', 1.9, 1.65], goanywhere: ['Menší gril', 'v', 0.53, 0.31],
   mastertouch: ['Stredný gril', 'v', 0.76, 0.65], spirit310: ['Väčší gril', 'v', 1.32, 0.69], bike20: ['Detský bicykel', 'v', 1.32, 0.54], bike29: ['Bicykel', 'v', 1.9, 0.72], cargobike: ['Nákladný bicykel', 'v', 2.74, 0.7],
-  intex183: ['Menší bazén', 'v', 1.83, 1.83], intex244: ['Stredný bazén', 'v', 2.44, 2.44], intex305: ['Väčší bazén', 'v', 3.05, 3.05], lounger: ['Ležadlo', 'v', 2.12, 0.71], loungers2: ['Dve ležadlá so stolíkom', 'v', 2.12, 1.99],
+  lounger: ['Ležadlo', 'v', 2.12, 0.71], loungers2: ['Dve ležadlá so stolíkom', 'v', 2.12, 1.99],
   hammock: ['Hojdacia sieť so stojanom', 'v', 3.3, 1.05], tarp3: ['Plachta 3 × 3 m', 'c', 3, 3], tarp4: ['Plachta 4 × 3 m', 'c', 4, 3], p208: ['Veľké mestské auto', 'a', 4.06, 1.75], passatb5: ['Stredný sedan', 'a', 4.77, 1.82],
   bmw3gt: ['Väčší sedan', 'a', 4.82, 1.83], a4avant: ['Menšie kombi', 'a', 4.52, 1.73], tucson: ['Stredné SUV', 'a', 4.47, 1.85], tiguan: ['Väčšie SUV', 'a', 4.51, 1.84], q7: ['Veľké SUV', 'a', 5.05, 1.97],
   focus: ['Menší hatchback', 'a', 4.36, 1.82], ducato: ['Malá dodávka', 'a', 4.96, 2.05], vito: ['Stredná dodávka', 'a', 5.14, 1.93], marcopolo: ['Menšia obytná dodávka', 'd', 5.14, 1.93]
 };
 const kitId = a => typeof a === 'string' ? a : Array.isArray(a) ? a[0] : a.id;
 /* zostava v tvare, aký ukladá izba parcely; parcel: null = veci sa na mieste poukladajú samy, kým ich niekto neuloží inak */
-const kitMake = list => ({ parcel: null,
+const kitMake = list => (list = list.filter(a => KIT[kitId(a)]), { parcel: null,   // vec, ktorá už nie je v katalógu, sa vynechá
   items: list.map(a => Array.isArray(a) ? { id: a[0], x: 0, z: 0, rot: 0, host: a[1], slide: 0, side: 1 } : { id: kitId(a), x: 0, z: 0, rot: 0, host: -1, slide: 0, side: 1, color: (a && a.color) || null }),
   names: list.map(a => KIT[kitId(a)][0]) });
 const hasKit = r => !!(r && r.kit && Array.isArray(r.kit.items) && r.kit.items.length);
@@ -931,12 +937,12 @@ function crewM2(r) {   // pôdorys zostavy s metrovým odstupom okolo: najdlhši
 
 /* ---------- vzorové údaje ---------- */
 function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-/* Slovenský preklad správ od hostí, ktorí píšu po nemecky alebo po anglicky; češtinu obsluha číta bez prekladu.
+/* Slovenský preklad správ od hostí, ktorí píšu po nemecky, po anglicky alebo po poľsky; češtinu obsluha číta bez prekladu.
    V ukážke sú preklady napísané vopred (kľúčom je pôvodný text správy), rezervácia môže niesť aj vlastný v r.noteSk. */
 const NOTE_SK = {
   "Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich brauche eine Rechnung auf meine Firma, die Daten schicke ich gern nach.":
     "Dobrý deň, prídeme obytným autom (7,4 m) a s dvoma bicyklami. Je voľná parcela s prípojkou vody? Potrebujem faktúru na moju firmu, údaje rád pošlem dodatočne.",
-  "Hello, we travel with a camper van and do not need electricity. Is it fine to arrive around 19:00? We will pay on arrival.":
+  "Dzień dobry, podróżujemy busem kempingowym i nie potrzebujemy prądu. Czy możemy przyjechać około 19:00? Zapłacimy przy przyjeździe.":
     "Dobrý deň, cestujeme obytnou dodávkou a elektrinu nepotrebujeme. Môžeme prísť okolo 19:00? Zaplatíme pri príchode.",
   "Hello, we would like a pitch with water connection for our caravan (7.2 m) with an awning. We arrive around 15:00. Can we pay cash on arrival?":
     "Dobrý deň, chceli by sme parcelu s prípojkou vody pre náš karavan (7,2 m) s predstanom. Prídeme okolo 15:00. Môžeme pri príchode zaplatiť v hotovosti?",
@@ -947,7 +953,7 @@ const NOTE_SK = {
   "Hi, do you have an XL pitch for this weekend?":
     "Dobrý deň, máte na tento víkend voľnú parcelu XL?"
 };
-const noteSk = r => r.note && r.source !== 'telefon' && (r.lang === 'de' || r.lang === 'en') ? (r.noteSk || NOTE_SK[r.note] || '') : '';
+const noteSk = r => r.note && r.source !== 'telefon' && (r.lang === 'de' || r.lang === 'en' || r.lang === 'pl') ? (r.noteSk || NOTE_SK[r.note] || '') : '';
 function seed() {
   const res = []; let n = 1000;
   const add = o => {
@@ -961,8 +967,8 @@ function seed() {
     note: 'Guten Tag, wir kommen mit einem Wohnmobil (7,4 m) und zwei Fahrrädern. Ist ein Stellplatz mit Wasseranschluss frei? Ich brauche eine Rechnung auf meine Firma, die Daten schicke ich gern nach.' });
   add({ status: 'caka', name: 'Simona Krajčírová', country: 'SK', email: 'simona.krajcirova@example.sk', phone: '+421 900 555 014', source: 'email', created: '2027-07-13T21:05', from: '2027-07-23', to: '2027-07-27', unit: 'M2', adults: 2, kids: 2, vehicle: 'Auto a stan', pay: 'faktura',
     note: 'Dobrý deň, chceli by sme parcelu blízko detského ihriska, sme rodina s dvoma deťmi (5 a 8 rokov). Budeme potrebovať faktúru na príspevok na rekreáciu.' });
-  add({ status: 'caka', name: 'Katarzyna Wrona', country: 'PL', lang: 'en', email: 'k.wrona@example.pl', created: '2027-07-14T06:30', from: '2027-07-20', to: '2027-07-23', unit: 'C', adults: 2, vehicle: 'Obytná dodávka, 6 m', elec: false,
-    note: 'Hello, we travel with a camper van and do not need electricity. Is it fine to arrive around 19:00? We will pay on arrival.' });
+  add({ status: 'caka', name: 'Katarzyna Wrona', country: 'PL', lang: 'pl', email: 'k.wrona@example.pl', created: '2027-07-14T06:30', from: '2027-07-20', to: '2027-07-23', unit: 'C', adults: 2, vehicle: 'Obytná dodávka, 6 m', elec: false,
+    note: 'Dzień dobry, podróżujemy busem kempingowym i nie potrzebujemy prądu. Czy możemy przyjechać około 19:00? Zapłacimy przy przyjeździe.' });
   add({ status: 'caka', name: 'Anneke Visser', country: 'NL', lang: 'en', email: 'anneke.visser@example.nl', phone: '+31 6 5550 0142', created: '2027-07-14T07:55', from: '2027-07-17', to: '2027-07-24', unit: 'XL1', adults: 2, kids: 2, vehicle: 'Karavan s autom, 7,2 m, predstan',
     note: 'Hello, we would like a pitch with water connection for our caravan (7.2 m) with an awning. We arrive around 15:00. Can we pay cash on arrival?' });
   add({ status: 'caka', name: 'Petra Součková', country: 'CZ', lang: 'cs', email: 'petra.souckova@example.cz', created: '2027-07-14T08:40', from: '2027-07-15', to: '2027-07-18', unit: 'M14', adults: 2, pet: true, vehicle: 'Obytné auto, 6 m',
@@ -1053,7 +1059,7 @@ function seed() {
     }
     return null;
   };
-  const LANG = { SK: 'sk', CZ: 'cs', DE: 'de', AT: 'de', NL: 'en', PL: 'en', HU: 'en' };
+  const LANG = { SK: 'sk', CZ: 'cs', DE: 'de', AT: 'de', NL: 'en', PL: 'pl', HU: 'en' };
   const free = (unit, from, to) => !res.some(r => r.unit === unit && r.status !== 'zamietnute' && r.from < to && from < r.to);
   /* zostava podľa miesta (vlastný rad náhodných čísel, aby sa termíny a mená pri zmene zostáv nepohli) */
   const RK = rng(73), pk = a => a[Math.floor(RK() * a.length)], maybe = (p, x) => RK() < p ? [x] : [];
@@ -1179,7 +1185,7 @@ function pullInbox(quiet) {
         DB.res.splice(DB.res.indexOf(o), 1);
       }
     }
-    const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
+    const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de', 'pl'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
       created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false,
       vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), kit: inboxKit(g), paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
     if (isLodge(g.unit)) Object.assign(r, { kit: null, elec: false, pet: false, cars: Math.max(0, Math.min(TYPES[UNIT[g.unit].t].cars || 6, +g.cars || 0)) });   // chatka, ubytovňa: autá na parkovisku
@@ -1270,41 +1276,63 @@ const IC = {
 function ic(n, size) { return '<svg class="ic' + (size ? ' ic-' + size : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; }
 
 /* ====================================================================================================
-   Šablóny odpovedí (slovensky, anglicky, nemecky). Texty sa dajú upraviť v časti Šablóny.
+   Šablóny odpovedí (slovensky, česky, anglicky, nemecky, poľsky). Texty sa dajú upraviť v časti Šablóny.
+   Poľsky sa hosťovi vyká cez „Państwo“ (nevieme, či píše pán alebo pani); slovo „miejsce“ sedí na parcelu, plochu aj ubytovanie.
    ==================================================================================================== */
 const TPL = {
   schvalenie: { name: 'Schválenie rezervácie', does: 'schvalene',
     sk: { s: 'Potvrdenie rezervácie – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Rezerváciu Vám potvrdzujeme:\n\nTermín: {termin} ({noci})\nMiesto: {miesto}\nPosádka: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPríchod je možný od 13:00 do 20:00, odchod do 12:00. Rezervované miesto držíme v deň príchodu do 18:00.\n\nTešíme sa na Vás.\nCamping Pullmann, Piešťany' },
+    cs: { s: 'Potvrzení rezervace – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. Rezervaci Vám rádi potvrzujeme:\n\nTermín: {termin} ({noci})\nMísto: {miesto}\nHosté: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPříjezd je možný od 13:00 do 20:00, odjezd do 12:00. Rezervované místo držíme v den příjezdu do 18:00.\n\nTěšíme se na Vás.\nCamping Pullmann, Piešťany' },
     en: { s: 'Booking confirmation – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. We are happy to confirm your booking:\n\nDates: {termin} ({noci})\nPitch: {miesto}\nGuests: {posadka}\nTotal price: {suma}\n\n{platba}\n\n{poznamka}\n\nCheck-in is from 13:00 to 20:00, check-out by 12:00. On the day of arrival we hold your pitch until 18:00.\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
-    de: { s: 'Buchungsbestätigung – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Wir bestätigen Ihre Buchung:\n\nZeitraum: {termin} ({noci})\nStellplatz: {miesto}\nPersonen: {posadka}\nGesamtpreis: {suma}\n\n{platba}\n\n{poznamka}\n\nDie Anreise ist von 13:00 bis 20:00 Uhr möglich, die Abreise bis 12:00 Uhr. Am Anreisetag halten wir Ihren Stellplatz bis 18:00 Uhr frei.\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' } },
+    de: { s: 'Buchungsbestätigung – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Wir bestätigen Ihre Buchung:\n\nZeitraum: {termin} ({noci})\nStellplatz: {miesto}\nPersonen: {posadka}\nGesamtpreis: {suma}\n\n{platba}\n\n{poznamka}\n\nDie Anreise ist von 13:00 bis 20:00 Uhr möglich, die Abreise bis 12:00 Uhr. Am Anreisetag halten wir Ihren Stellplatz bis 18:00 Uhr frei.\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' },
+    pl: { s: 'Potwierdzenie rezerwacji – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\ndziękujemy za zapytanie. Z przyjemnością potwierdzamy Państwa rezerwację:\n\nTermin: {termin} ({noci})\nMiejsce: {miesto}\nGoście: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nZameldowanie jest możliwe od 13:00 do 20:00, wymeldowanie do 12:00. W dniu przyjazdu zarezerwowane miejsce czeka na Państwa do 18:00.\n\nDo zobaczenia na kempingu!\nCamping Pullmann, Piešťany' } },
   ina: { name: 'Obsadené – ponuka iného miesta', does: 'ina',
     sk: { s: 'Vaša žiadosť o rezerváciu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Miesto, ktoré ste si vybrali, je v termíne {termin} už obsadené. Vieme Vám ponúknuť: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nAk Vám ponuka vyhovuje, stačí odpovedať na tento e-mail a rezerváciu potvrdíme.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
+    cs: { s: 'Vaše žádost o rezervaci – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. Místo, které jste si vybrali, je v termínu {termin} už obsazené. Můžeme Vám nabídnout: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nPokud Vám nabídka vyhovuje, stačí odpovědět na tento e-mail a rezervaci potvrdíme.\n\nS pozdravem\nCamping Pullmann, Piešťany' },
     en: { s: 'Your booking request – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. The pitch you selected is already taken for {termin}. We can offer you: {miesto}.\n\nTotal price: {suma}\n\n{poznamka}\n\nIf this suits you, simply reply to this e-mail and we will confirm the booking.\n\nKind regards\nCamping Pullmann, Piešťany' },
-    de: { s: 'Ihre Buchungsanfrage – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Der gewünschte Stellplatz ist im Zeitraum {termin} leider schon belegt. Wir können Ihnen anbieten: {miesto}.\n\nGesamtpreis: {suma}\n\n{poznamka}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail und wir bestätigen die Buchung.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } },
+    de: { s: 'Ihre Buchungsanfrage – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Der gewünschte Stellplatz ist im Zeitraum {termin} leider schon belegt. Wir können Ihnen anbieten: {miesto}.\n\nGesamtpreis: {suma}\n\n{poznamka}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail und wir bestätigen die Buchung.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' },
+    pl: { s: 'Państwa zapytanie o rezerwację – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\ndziękujemy za zapytanie. Niestety wybrane przez Państwa miejsce jest w terminie {termin} już zajęte. Możemy zaproponować: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nJeśli propozycja Państwu odpowiada, wystarczy odpowiedzieć na tę wiadomość, a potwierdzimy rezerwację.\n\nZ pozdrowieniami\nCamping Pullmann, Piešťany' } },
   zamietnutie: { name: 'Zamietnutie – plno', does: 'zamietnute',
     sk: { s: 'Vaša žiadosť o rezerváciu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. V termíne {termin} už, žiaľ, nemáme voľné miesto, ktoré by Vám vyhovovalo.\n\n{poznamka}\n\nBudeme radi, ak sa nám ozvete s iným termínom.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
+    cs: { s: 'Vaše žádost o rezervaci – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. V termínu {termin} už bohužel nemáme volné místo, které by Vám vyhovovalo.\n\n{poznamka}\n\nBudeme rádi, když se nám ozvete s jiným termínem.\n\nS pozdravem\nCamping Pullmann, Piešťany' },
     en: { s: 'Your booking request – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. Unfortunately we have no suitable pitch available for {termin}.\n\n{poznamka}\n\nWe would be glad to welcome you on another date.\n\nKind regards\nCamping Pullmann, Piešťany' },
-    de: { s: 'Ihre Buchungsanfrage – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Im Zeitraum {termin} haben wir leider keinen passenden Stellplatz mehr frei.\n\n{poznamka}\n\nWir würden uns freuen, Sie zu einem anderen Termin begrüßen zu dürfen.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } },
+    de: { s: 'Ihre Buchungsanfrage – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Im Zeitraum {termin} haben wir leider keinen passenden Stellplatz mehr frei.\n\n{poznamka}\n\nWir würden uns freuen, Sie zu einem anderen Termin begrüßen zu dürfen.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' },
+    pl: { s: 'Państwa zapytanie o rezerwację – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\ndziękujemy za zapytanie. Niestety w terminie {termin} nie mamy już wolnego miejsca, które by Państwu odpowiadało.\n\n{poznamka}\n\nChętnie powitamy Państwa w innym terminie.\n\nZ pozdrowieniami\nCamping Pullmann, Piešťany' } },
   poznamka: { name: 'Správa hosťovi', does: 'mail',
     sk: { s: 'K Vášmu pobytu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nk Vášmu pobytu v termíne {termin} ({miesto}) Vám posielame informáciu z recepcie:\n\n{poznamka}\n\nTešíme sa na Vás.\nCamping Pullmann, Piešťany' },
+    cs: { s: 'K Vašemu pobytu – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nk Vašemu pobytu v termínu {termin} ({miesto}) Vám posíláme informaci z recepce:\n\n{poznamka}\n\nTěšíme se na Vás.\nCamping Pullmann, Piešťany' },
     en: { s: 'About your stay – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nhere is a note from our reception about your stay on {termin} ({miesto}):\n\n{poznamka}\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
-    de: { s: 'Zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nzu Ihrem Aufenthalt im Zeitraum {termin} ({miesto}) senden wir Ihnen einen Hinweis von der Rezeption:\n\n{poznamka}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' } },
+    de: { s: 'Zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nzu Ihrem Aufenthalt im Zeitraum {termin} ({miesto}) senden wir Ihnen einen Hinweis von der Rezeption:\n\n{poznamka}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' },
+    pl: { s: 'W sprawie Państwa pobytu – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\nw związku z Państwa pobytem w terminie {termin} ({miesto}) przesyłamy informację z recepcji:\n\n{poznamka}\n\nDo zobaczenia na kempingu!\nCamping Pullmann, Piešťany' } },
   lepsie: { name: 'Ponuka vhodnejšieho miesta', does: 'lepsie',
     sk: { s: 'Návrh k Vášmu pobytu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\npred Vaším príchodom sme si pozreli, s čím k nám prídete, a máme návrh k pobytu v termíne {termin}.\n\n{poznamka}\n\nPonúkame Vám: {miesto}\nCena pobytu: {suma}\n\nAk Vám ponuka vyhovuje, stačí odpovedať na tento e-mail. Ak chcete ostať pri pôvodnom mieste, dajte nám, prosím, tiež vedieť.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
+    cs: { s: 'Návrh k Vašemu pobytu – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\npřed Vaším příjezdem jsme se podívali, s čím k nám přijedete, a máme návrh k pobytu v termínu {termin}.\n\n{poznamka}\n\nNabízíme Vám: {miesto}\nCena pobytu: {suma}\n\nPokud Vám nabídka vyhovuje, stačí odpovědět na tento e-mail. Pokud chcete zůstat na původním místě, dejte nám prosím také vědět.\n\nS pozdravem\nCamping Pullmann, Piešťany' },
     en: { s: 'A suggestion for your stay – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nbefore your arrival we looked at what you are coming with, and we have a suggestion for your stay on {termin}.\n\n{poznamka}\n\nWe can offer you: {miesto}\nTotal price: {suma}\n\nIf this suits you, simply reply to this e-mail. If you prefer to keep your original pitch, please let us know as well.\n\nKind regards\nCamping Pullmann, Piešťany' },
-    de: { s: 'Ein Vorschlag zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvor Ihrer Anreise haben wir uns angesehen, womit Sie zu uns kommen, und haben einen Vorschlag zu Ihrem Aufenthalt im Zeitraum {termin}.\n\n{poznamka}\n\nWir können Ihnen anbieten: {miesto}\nGesamtpreis: {suma}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail. Wenn Sie lieber bei Ihrem ursprünglichen Stellplatz bleiben möchten, geben Sie uns bitte ebenfalls Bescheid.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' } }
+    de: { s: 'Ein Vorschlag zu Ihrem Aufenthalt – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvor Ihrer Anreise haben wir uns angesehen, womit Sie zu uns kommen, und haben einen Vorschlag zu Ihrem Aufenthalt im Zeitraum {termin}.\n\n{poznamka}\n\nWir können Ihnen anbieten: {miesto}\nGesamtpreis: {suma}\n\nWenn Ihnen das Angebot passt, antworten Sie einfach auf diese E-Mail. Wenn Sie lieber bei Ihrem ursprünglichen Stellplatz bleiben möchten, geben Sie uns bitte ebenfalls Bescheid.\n\nMit freundlichen Grüßen\nCamping Pullmann, Piešťany' },
+    pl: { s: 'Propozycja dotycząca Państwa pobytu – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\nprzed Państwa przyjazdem sprawdziliśmy, z jakim sprzętem Państwo przyjadą, i mamy propozycję dotyczącą pobytu w terminie {termin}.\n\n{poznamka}\n\nMożemy zaproponować: {miesto}\nCena pobytu: {suma}\n\nJeśli propozycja Państwu odpowiada, wystarczy odpowiedzieć na tę wiadomość. Jeśli wolą Państwo zachować pierwotnie wybrane miejsce, prosimy również o informację.\n\nZ pozdrowieniami\nCamping Pullmann, Piešťany' } }
 };
 const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela, plocha alebo ubytovanie'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{poznamka}', 'vaša poznámka']];
-const LANGS = { sk: 'Slovensky', en: 'English', de: 'Deutsch' };
-const mailLang = r => r.lang === 'de' ? 'de' : r.lang === 'en' ? 'en' : 'sk';   // český hosť dostane slovenský text
+const LANGS = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }, LANG_ORDER = Object.keys(LANGS);
+const mailLang = r => LANGS[r.lang] ? r.lang : 'sk';
+/* slovenské znenie pod odpoveďou len pri cudzom jazyku: češtinu recepčná číta bez prekladu (rovnako ako správy od českých hostí) */
+const needSk = l => l !== 'sk' && l !== 'cs';
 const tplText = (k, l) => (DB.tpl[k] && DB.tpl[k][l]) || TPL[k][l];
 const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MON_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MON_CS = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];   // 2. pád, ako v dátume „16. července“
+const csPl = (n, one, few, many) => n + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many), CS_ZONE = { V: 'volné stání', S: 'plocha pro stany' };
+const MON_PL = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];   // 2. pád, ako v dátume „20 lipca“
+/* poľské tvary podľa čísla: 1 noc, 2–4 noce (aj 22–24), 5–21 nocy; „dorosły“ a „dziecko“ majú pri číslici od 2 vždy tvar dorosłych, dzieci */
+const PL_RULE = new Intl.PluralRules('pl'), plPl = (n, one, few, many) => n + ' ' + (PL_RULE.select(n) === 'one' ? one : PL_RULE.select(n) === 'few' ? few : many);
 const L10N = {
   sk: {
     range: (a, b) => fmtRange(a, b, true).replace(/\u00a0/g, ' '), day: s => dd(s) + '. ' + MON[mm(s) - 1] + ' ' + yy(s), nights: n => nightsTxt(n).replace(/\u00a0/g, ' '),
     crew: r => crewTxt(r).replace(/\u00a0/g, ' '), unit: (id, z) => z ? 'plocha ' + id + ' (' + TYPES[UNIT[id].t].name.toLowerCase() + ')' : 'parcela ' + id + ' (' + TYPES[UNIT[id].t].size + ')',
     payOn: 'Pobyt sa platí pri príchode na recepcii.', payCash: 'Pobyt sa platí pri príchode na recepcii. Faktúru Vám vystavíme na mieste, platí sa v hotovosti.' },
+  cs: {
+    range: (a, b) => mm(a) === mm(b) ? dd(a) + '.–' + dd(b) + '. ' + MON_CS[mm(b) - 1] + ' ' + yy(b) : dd(a) + '. ' + MON_CS[mm(a) - 1] + ' – ' + dd(b) + '. ' + MON_CS[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + '. ' + MON_CS[mm(s) - 1] + ' ' + yy(s), nights: n => csPl(n, 'noc', 'noci', 'nocí'),
+    crew: r => [csPl(r.adults, 'dospělý', 'dospělí', 'dospělých'), r.kids ? csPl(r.kids, 'dítě', 'děti', 'dětí') : '', r.pet ? 'pes' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'plocha ' + id + ' (' + CS_ZONE[UNIT[id].t] + ')' : 'parcela ' + id + ' (' + TYPES[UNIT[id].t].size + ')',
+    payOn: 'Za pobyt zaplatíte na recepci při příjezdu.', payCash: 'Za pobyt zaplatíte na recepci při příjezdu. Fakturu vystavíme na místě, platí se v hotovosti.' },
   en: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '–' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b) : dd(a) + ' ' + MON_EN[mm(a) - 1] + ' – ' + dd(b) + ' ' + MON_EN[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + ' ' + MON_EN[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' night' : ' nights'),
     crew: r => [r.adults + (r.adults === 1 ? ' adult' : ' adults'), r.kids ? r.kids + (r.kids === 1 ? ' child' : ' children') : '', r.pet ? 'dog' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'area ' + id + ' (free-standing space)' : 'pitch ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'approx.').replace(',', '.') + ')',
@@ -1312,17 +1340,23 @@ const L10N = {
   de: {
     range: (a, b) => mm(a) === mm(b) ? dd(a) + '.–' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b) : dd(a) + '. ' + MON_DE[mm(a) - 1] + ' – ' + dd(b) + '. ' + MON_DE[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + '. ' + MON_DE[mm(s) - 1] + ' ' + yy(s), nights: n => n + (n === 1 ? ' Nacht' : ' Nächte'),
     crew: r => [r.adults + (r.adults === 1 ? ' Erwachsener' : ' Erwachsene'), r.kids ? r.kids + (r.kids === 1 ? ' Kind' : ' Kinder') : '', r.pet ? 'Hund' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'Fläche ' + id + ' (freie Stellfläche)' : 'Stellplatz ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'ca.') + ')',
-    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payCash: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt. Die Rechnung stellen wir Ihnen vor Ort aus; Rechnungen werden bar bezahlt.' }
+    payOn: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt.', payCash: 'Der Aufenthalt wird bei der Anreise an der Rezeption bezahlt. Die Rechnung stellen wir Ihnen vor Ort aus; Rechnungen werden bar bezahlt.' },
+  pl: {
+    range: (a, b) => mm(a) === mm(b) ? dd(a) + '–' + dd(b) + ' ' + MON_PL[mm(b) - 1] + ' ' + yy(b) : dd(a) + ' ' + MON_PL[mm(a) - 1] + ' – ' + dd(b) + ' ' + MON_PL[mm(b) - 1] + ' ' + yy(b), day: s => dd(s) + ' ' + MON_PL[mm(s) - 1] + ' ' + yy(s), nights: n => plPl(n, 'noc', 'noce', 'nocy'),
+    crew: r => [r.adults + (r.adults === 1 ? ' dorosły' : ' dorosłych'), r.kids ? r.kids + (r.kids === 1 ? ' dziecko' : ' dzieci') : '', r.pet ? 'pies' : ''].filter(Boolean).join(', '), unit: (id, z) => z ? 'strefa ' + id + ' (bez wyznaczonych parcel)' : 'parcela ' + id + ' (' + TYPES[UNIT[id].t].size.replace('cca', 'ok.') + ')',
+    payOn: 'Za pobyt płacą Państwo w recepcji przy przyjeździe.', payCash: 'Za pobyt płacą Państwo w recepcji przy przyjeździe. Fakturę wystawimy na miejscu, płatność gotówką.' }
 };
-const LODGE_TXT = { sk: { Chatka: 'Chatka pod lipami (pre 2 osoby)', 'Ubytovňa': 'Ubytovňa (lôžka v izbách)' }, en: { Chatka: 'cabin under the lime trees (for 2 people)', 'Ubytovňa': 'beds in the hostel' },
-  de: { Chatka: 'Hütte unter den Linden (für 2 Personen)', 'Ubytovňa': 'Betten in der Herberge' } };
-/* hosť chatky alebo ubytovne: v anglickej a nemeckej šablóne nie je „pitch / Stellplatz“ (miesto na stanovanie), ale ubytovanie */
+const LODGE_TXT = { sk: { Chatka: 'Chatka pod lipami (pre 2 osoby)', 'Ubytovňa': 'Ubytovňa (lôžka v izbách)' }, cs: { Chatka: 'Chatka pod lipami (pro 2 osoby)', 'Ubytovňa': 'Ubytovna (lůžka v pokojích)' }, en: { Chatka: 'cabin under the lime trees (for 2 people)', 'Ubytovňa': 'beds in the hostel' },
+  de: { Chatka: 'Hütte unter den Linden (für 2 Personen)', 'Ubytovňa': 'Betten in der Herberge' }, pl: { Chatka: 'domek pod lipami (dla 2 osób)', 'Ubytovňa': 'łóżka w hostelu' } };
+/* hosť chatky alebo ubytovne: v anglickej a nemeckej šablóne nie je „pitch / Stellplatz“ (miesto na stanovanie), ale ubytovanie.
+   Poľské šablóny hovoria o „miejscu“, to sedí aj na domek a hostel; mení sa len riadok „Miejsce:“ v potvrdení. Slovenské a české „miesto / místo“ sedí bez zmeny. */
 const LODGE_WORDS = { en: [[/\bPitch\b/g, 'Accommodation'], [/\bpitch\b/g, 'accommodation']],
-  de: [['Der gewünschte Stellplatz', 'Die gewünschte Unterkunft'], ['Ihrem ursprünglichen Stellplatz', 'Ihrer ursprünglichen Unterkunft'], ['keinen passenden Stellplatz', 'keine passende Unterkunft'], ['Ihren Stellplatz', 'Ihre Unterkunft'], ['Stellplatz:', 'Unterkunft:']] };
+  de: [['Der gewünschte Stellplatz', 'Die gewünschte Unterkunft'], ['Ihrem ursprünglichen Stellplatz', 'Ihrer ursprünglichen Unterkunft'], ['keinen passenden Stellplatz', 'keine passende Unterkunft'], ['Ihren Stellplatz', 'Ihre Unterkunft'], ['Stellplatz:', 'Unterkunft:']],
+  pl: [['Miejsce:', 'Zakwaterowanie:']] };
 function fillTpl(text, r, lang, o) {
   o = o || {};
   if (isLodge(r.unit)) (LODGE_WORDS[lang] || []).forEach(w => { text = typeof w[0] === 'string' ? text.split(w[0]).join(w[1]) : text.replace(w[0], w[1]); });
-  const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr), m = v => money(v).replace(/\u00a0/g, ' ');
+  const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr), m = v => moneyIn(v, lang);
   const map = { meno: lang === 'sk' ? (r.name.split(' ').length > 1 ? r.name : firstName(r.name)) : r.name, termin: L.range(r.from, r.to), noci: L.nights(nightsOf(r)), miesto: isLodge(rr.unit) ? (LODGE_TXT[lang] || LODGE_TXT.sk)[rr.unit] : L.unit(rr.unit, TYPES[UNIT[rr.unit].t].zone), posadka: L.crew(r), suma: m(q.total),
     platba: r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim() };
   return text.replace(/\{(\w+)\}/g, (all, k) => k in map ? map[k] : all).replace(/\n{3,}/g, '\n\n').trim();
@@ -1389,6 +1423,8 @@ function dressSegs(root) {
     sp.onUpdate = sw.onUpdate = paint; paint();
     if (from != null && !RM()) { sp.to(on.offsetLeft); sw.to(on.offsetWidth); } else { sp.set(on.offsetLeft); sw.set(on.offsetWidth); }
     segPos[name] = { x: on.offsetLeft, w: on.offsetWidth };
+    const sx = s.parentNode;   // jazyk šablóny: na telefóne sa päť jazykov posúva v páse, vybraný ostane po prekreslení na očiach
+    if (sx.matches('.tpl-edit .scroll-x')) { const a = on.getBoundingClientRect(), b = sx.getBoundingClientRect(), pad = parseFloat(getComputedStyle(sx).paddingRight) || 0; if (a.right > b.right - pad) sx.scrollLeft = a.right - b.right + pad; }
   });
 }
 
@@ -1577,7 +1613,7 @@ function zonePeak(id, from, to, except) { let m = 0; for (let d = from; d < to; 
 /* zmestí sa zostava hosťa na dané miesto? null, kým nie je načítaný 3D prehliadač (rozmery parciel a stromy sú v ňom) */
 const fitOn = (r, unit) => view3d && view3d.fit && hasKit(r) ? view3d.fit(unit, unit === r.unit ? r.kit : { parcel: null, items: r.kit.items }) : null;
 /* čo miesto ponúka podľa cenníka: L a XL elektrina, voda a odpad; M a voľné státie elektrina; plochy pre stany sú bez prípojok */
-const SERV = { XL: 2, L: 2, M: 1, V: 1, S: 0 }, WATER = /wasser|water|vodu|vody|voda|vodou/i;
+const SERV = { XL: 2, L: 2, M: 1, V: 1, S: 0 }, WATER = /wasser|water|vodu|vody|voda|vodou|(^|[^a-ząćęłńóśźż])wod(a|y|ę|ą|zie)(?![a-ząćęłńóśźż])/i;   // poľské „woda, wody, wodę…“ len ako celé slovo („przewody“ nie)
 function altFor(r, unit, why) {
   const t = UNIT[unit].t, total = quote(Object.assign({}, r, { unit })).total;
   return { unit, t, why, total, diff: Math.round((total - quote(r).total) * 100) / 100, less: SERV[t] < SERV[UNIT[r.unit].t] };
@@ -1610,13 +1646,18 @@ function advise(r) {
   out.alts.sort((a, b) => rank[a.why] - rank[b.why] || a.total - b.total); out.alts = out.alts.slice(0, 3);
   return out;
 }
-/* text poznámky z posudku v jazyku hosťa (český hosť dostane slovenský text); slovenské znenie vidí obsluha v zátvorke */
+/* text poznámky z posudku v jazyku hosťa; pri cudzom jazyku vidí obsluha slovenské znenie v zátvorke (pri češtine nie) */
 const ADV = {
   sk: { unit: (id, z, c) => (z ? ['plocha', 'plochu', 'ploche'] : ['parcela', 'parcelu', 'parcele'])[c] + ' ' + id,
     seen: 'Vašu zostavu sme si vopred pozreli na pláne kempu', fit: u => ': na ' + u + ' sa zmestí.', nofit: (u, a) => '. Na ' + u + ' sa celá nezmestí. Zmestí sa na ' + a + ', ktorá je vo Vašom termíne voľná.',
     save: (a, d) => '. Zmestí sa aj na ' + a + ', pobyt by Vás tam vyšiel o ' + d + ' lacnejšie.', room: (u, a, d) => '. Na ' + u + ' sa zmestí, ale tesne. Viac miesta by ste mali na ' + a + (d ? ', pobyt by tam stál o ' + d + ' viac.' : ', za rovnakú cenu.'),
     also: (u, a, d) => '. Na ' + u + ' sa zmestí. Vo Vašom termíne je voľná aj ' + a + (d ? ', pobyt by tam stál o ' + d + ' viac.' : ', za rovnakú cenu.'),
     water: (u, a) => 'Pýtali ste sa na prípojku vody. ' + cap(u) + ' má len elektrinu. Vodu aj odpad má ' + a + ', ktorá je vo Vašom termíne voľná.', less: 'Toto miesto nemá prípojku vody a odpadu.', zone: 'Presné miesto na ploche Vám ukážeme pri príchode.' },
+  cs: { unit: (id, z, c) => (z ? ['plocha', 'plochu', 'ploše'] : ['parcela', 'parcelu', 'parcele'])[c] + ' ' + id,
+    seen: 'Vaši sestavu jsme si předem prohlédli na plánu kempu', fit: u => ': na ' + u + ' se vejde.', nofit: (u, a) => '. Na ' + u + ' se celá nevejde. Vejde se na ' + a + ', která je ve Vašem termínu volná.',
+    save: (a, d) => '. Vejde se i na ' + a + ', pobyt by Vás tam vyšel o ' + d + ' levněji.', room: (u, a, d) => '. Na ' + u + ' se vejde, ale těsně. Více místa byste měli na ' + a + (d ? ', pobyt by tam stál o ' + d + ' víc.' : ', za stejnou cenu.'),
+    also: (u, a, d) => '. Na ' + u + ' se vejde. Ve Vašem termínu je volná i ' + a + (d ? ', pobyt by tam stál o ' + d + ' víc.' : ', za stejnou cenu.'),
+    water: (u, a) => 'Ptali jste se na přípojku vody. ' + cap(u) + ' má jen elektřinu. Vodu i odpad má ' + a + ', která je ve Vašem termínu volná.', less: 'Toto místo nemá přípojku vody a odpadu.', zone: 'Přesné místo na ploše Vám ukážeme při příjezdu.' },
   en: { unit: (id, z) => (z ? 'area ' : 'pitch ') + id,
     seen: 'We have checked your set-up on our camp plan in advance', fit: u => ': it fits on ' + u + '.', nofit: (u, a) => '. It does not fully fit on ' + u + '. It does fit on ' + a + ', which is free for your dates.',
     save: (a, d) => '. It also fits on ' + a + ', where your stay would cost ' + d + ' less.', room: (u, a, d) => '. It fits on ' + u + ', but it will be tight. You would have more space on ' + a + (d ? '; the stay there would cost ' + d + ' more.' : ', at the same price.'),
@@ -1626,10 +1667,16 @@ const ADV = {
     seen: 'Wir haben Ihre Ausstattung vorab auf unserem Platzplan geprüft', fit: u => ': Sie passt auf ' + u + '.', nofit: (u, a) => '. Auf ' + u + ' passt sie nicht vollständig. Auf ' + a + ' passt sie, und dieser Platz ist in Ihrem Zeitraum frei.',
     save: (a, d) => '. Sie passt auch auf ' + a + '; der Aufenthalt wäre dort um ' + d + ' günstiger.', room: (u, a, d) => '. Auf ' + u + ' passt sie, aber nur knapp. Mehr Platz hätten Sie auf ' + a + (d ? '; der Aufenthalt würde dort ' + d + ' mehr kosten.' : ', zum gleichen Preis.'),
     also: (u, a, d) => '. Sie passt auf ' + u + '. ' + a + ' ist in Ihrem Zeitraum ebenfalls frei' + (d ? '; der Aufenthalt würde dort ' + d + ' mehr kosten.' : ', zum gleichen Preis.'),
-    water: (u, a) => 'Sie haben nach einem Wasseranschluss gefragt. ' + u + ' hat nur Strom. ' + a + ' hat Wasser- und Abwasseranschluss und ist in Ihrem Zeitraum frei.', less: 'Bitte beachten Sie: Dieser Platz hat keinen Wasser- und Abwasseranschluss.', zone: 'Den genauen Platz auf der Fläche zeigen wir Ihnen bei der Anreise.' }
+    water: (u, a) => 'Sie haben nach einem Wasseranschluss gefragt. ' + u + ' hat nur Strom. ' + a + ' hat Wasser- und Abwasseranschluss und ist in Ihrem Zeitraum frei.', less: 'Bitte beachten Sie: Dieser Platz hat keinen Wasser- und Abwasseranschluss.', zone: 'Den genauen Platz auf der Fläche zeigen wir Ihnen bei der Anreise.' },
+  /* poľsky: c = 0 prvý pád (parcela, strefa), inak miesto aj s predložkou (na parceli, w strefie); parcela aj strefa sú ženského rodu, „która … wolna“ sedí na obe */
+  pl: { unit: (id, z, c) => (c ? (z ? 'w strefie ' : 'na parceli ') : (z ? 'strefa ' : 'parcela ')) + id,
+    seen: 'Na planie kempingu sprawdziliśmy, ile miejsca zajmie Państwa sprzęt', fit: u => ': zmieści się ' + u + '.', nofit: (u, a) => '. ' + cap(u) + ' nie zmieści się w całości. Zmieści się ' + a + ', która w Państwa terminie jest wolna.',
+    save: (a, d) => '. Zmieści się też ' + a + ', gdzie pobyt kosztowałby Państwa o ' + d + ' mniej.', room: (u, a, d) => '. Zmieści się ' + u + ', ale będzie ciasno. Więcej miejsca mieliby Państwo ' + a + (d ? ', gdzie pobyt kosztowałby o ' + d + ' więcej.' : ', w tej samej cenie.'),
+    also: (u, a, d) => '. Zmieści się ' + u + '. W Państwa terminie wolna jest też ' + a + (d ? ', gdzie pobyt kosztowałby o ' + d + ' więcej.' : ', w tej samej cenie.'),
+    water: (u, a) => 'Pytali Państwo o przyłącze wody. ' + cap(u) + ' ma tylko przyłącze prądu. Przyłącze wody i kanalizacji ma ' + a + ', która w Państwa terminie jest wolna.', less: 'Prosimy pamiętać, że to miejsce nie ma przyłącza wody i kanalizacji.', zone: 'Dokładne miejsce w strefie wskażemy Państwu przy przyjeździe.' }
 };
 function adviceNote(r, kind, alt, lang) {   // kind: fit (zmestí sa), nofit, save, room (tesne), also (ďalšie voľné miesto), water
-  const A = ADV[lang], zone = id => TYPES[UNIT[id].t].zone, U = c => A.unit(r.unit, zone(r.unit), c), X = c => A.unit(alt.unit, zone(alt.unit), c), d = alt && alt.diff ? money(Math.abs(alt.diff)).replace(/\u00a0/g, ' ') : '';
+  const A = ADV[lang], zone = id => TYPES[UNIT[id].t].zone, U = c => A.unit(r.unit, zone(r.unit), c), X = c => A.unit(alt.unit, zone(alt.unit), c), d = alt && alt.diff ? moneyIn(Math.abs(alt.diff), lang) : '';
   let t = kind === 'water' ? A.water(U(0), X(0)) : A.seen + (kind === 'fit' ? A.fit(U(1)) : kind === 'nofit' ? A.nofit(U(1), X(1)) : kind === 'save' ? A.save(X(1), d) : kind === 'also' ? A.also(U(1), X(0), d) : A.room(U(1), X(2), d));
   if (alt && alt.less && kind !== 'water') t += ' ' + A.less;
   if (alt && zone(alt.unit)) t += ' ' + A.zone;
@@ -1639,7 +1686,7 @@ const altKind = x => x.why === 'fit' ? 'nofit' : x.why;
 function c3Suggest(r, kind, alt) {
   const lang = mailLang(r);
   r.staffNote = adviceNote(r, kind, alt, lang); delete r.noteSent;
-  if (lang === 'sk') delete r.staffNoteSk; else r.staffNoteSk = adviceNote(r, kind, alt, 'sk');
+  if (!needSk(lang)) delete r.staffNoteSk; else r.staffNoteSk = adviceNote(r, kind, alt, 'sk');
   save();
 }
 const m1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -1834,7 +1881,7 @@ function c3Side() {
   h += c3Group(id, day);
   const adv = hasKit(r) ? advise(r) : null, canSay = adv && adv.own.ok && r.to > TODAY && !(r.staffNote && r.staffNote.trim());
   h += '<div class="k3-acts"><button class="btn grow" type="button" data-c3room>' + ic('cube') + (has ? 'Pozrieť zostavu na parcele' : 'Poskladať zostavu na parcele') + '</button><button class="btn btn-soft" type="button" data-open="' + r.id + '">' + (r.status === 'caka' ? 'Otvoriť dopyt' : 'Otvoriť rezerváciu') + '</button></div>';
-  h += '<div class="field"><label for="c3Note">Poznámka pre hosťa</label>' + (canSay ? '<button class="btn btn-soft btn-sm k3-sug" type="button" data-c3sug="fit">Napísať, že sa zostava zmestí</button>' : '') + '<textarea id="c3Note" rows="4" maxlength="600" placeholder="Napríklad: karavan postavte ojom k ceste, prípojka elektriny je vzadu vľavo.">' + esc(r.staffNote || '') + '</textarea><pre class="sk-text" id="c3NoteSk" lang="sk"' + (r.staffNoteSk && mailLang(r) !== 'sk' ? '' : ' hidden') + '>(' + esc(r.staffNoteSk || '') + ')</pre><span class="hint" id="c3NoteHint">' + c3NoteHint(r) + '</span></div>';
+  h += '<div class="field"><label for="c3Note">Poznámka pre hosťa</label>' + (canSay ? '<button class="btn btn-soft btn-sm k3-sug" type="button" data-c3sug="fit">Napísať, že sa zostava zmestí</button>' : '') + '<textarea id="c3Note" rows="4" maxlength="600" placeholder="Napríklad: karavan postavte ojom k ceste, prípojka elektriny je vzadu vľavo.">' + esc(r.staffNote || '') + '</textarea><pre class="sk-text" id="c3NoteSk" lang="sk"' + (r.staffNoteSk && needSk(mailLang(r)) ? '' : ' hidden') + '>(' + esc(r.staffNoteSk || '') + ')</pre><span class="hint" id="c3NoteHint">' + c3NoteHint(r) + '</span></div>';
   if (r.status === 'schvalene') h += '<div class="k3-acts"><button class="btn btn-soft grow" type="button" data-c3send="' + r.id + '"' + (r.staffNote && r.staffNote.trim() && !r.noteSent ? '' : ' hidden') + '>' + ic('send') + 'Poslať poznámku hosťovi</button></div>';
   return h;
 }
@@ -1869,13 +1916,13 @@ function vPlatby() {
 function vSablony() {
   const k = ui.tpl, l = ui.tplLang, t = tplText(k, l), sample = DB.res.find(r => r.status === 'caka') || DB.res[0], changed = !!(DB.tpl[k] && DB.tpl[k][l]);
   let h = '<p class="lead">Odpoveď hosťovi sa predvyplní zo šablóny podľa jeho jazyka. Stačí doplniť vlastnú poznámku a odoslať.</p><div class="tpl"><section class="card" aria-label="Zoznam šablón"><ul class="list">' +
-    Object.keys(TPL).map(x => '<li><button class="row" type="button" data-tpl="' + x + '" aria-current="' + (x === k) + '"><span class="row-top"><b>' + TPL[x].name + '</b></span><span class="row-mid">' + ['sk', 'en', 'de'].map(y => LANGS[y] + (DB.tpl[x] && DB.tpl[x][y] ? ' (upravené)' : '')).join(' · ') + '</span></button></li>').join('') + '</ul></section>';
-  h += '<form class="card tpl-edit" id="tplForm"><div class="tools" style="margin:0">' + seg('tpllang', [['sk', 'Slovensky'], ['en', 'English'], ['de', 'Deutsch']], l, 'Jazyk šablóny') + (changed ? '<button class="link" type="button" data-tplreset>Vrátiť pôvodný text</button>' : '') + '</div>' +
+    Object.keys(TPL).map(x => '<li><button class="row" type="button" data-tpl="' + x + '" aria-current="' + (x === k) + '"><span class="row-top"><b>' + TPL[x].name + '</b></span><span class="row-mid">' + LANG_ORDER.map(y => LANGS[y] + (DB.tpl[x] && DB.tpl[x][y] ? ' (upravené)' : '')).join(' · ') + '</span></button></li>').join('') + '</ul></section>';
+  h += '<form class="card tpl-edit" id="tplForm"><div class="tools" style="margin:0"><div class="scroll-x">' + seg('tpllang', LANG_ORDER.map(y => [y, LANGS[y]]), l, 'Jazyk šablóny') + '</div>' + (changed ? '<button class="link" type="button" data-tplreset>Vrátiť pôvodný text</button>' : '') + '</div>' +
     '<div class="field"><label for="tS">Predmet</label><input id="tS" value="' + esc(t.s) + '"></div>' +
     '<div class="field"><label for="tB">Text e-mailu</label><textarea id="tB" rows="14">' + esc(t.b) + '</textarea></div>' +
     '<div><p class="lab" style="margin-bottom:8px">Vložiť údaj z rezervácie</p><div class="vars">' + VARS.map(v => '<button class="chipbtn" type="button" data-var="' + v[0] + '" title="' + v[1] + '">' + v[0] + '<span class="sr"> – ' + v[1] + '</span></button>').join('') + '</div></div>' +
     '<div><h3 class="sub">Náhľad na vzorovom dopyte (' + esc(sample.name) + ')</h3><pre class="msg" id="tPrev" style="margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px">' + esc(fillTpl(t.b, sample, l, { note: 'Sem príde vaša poznámka.' })) + '</pre></div>' +
-    (l === 'sk' ? '' : '<div class="sk-tr"><p class="sk-lab">Slovenské znenie tej istej šablóny</p><pre class="sk-text" lang="sk">(' + esc(skMail(k, sample, { note: 'Sem príde vaša poznámka.' }).b) + ')</pre></div>') + '</form></div>';
+    (!needSk(l) ? '' : '<div class="sk-tr"><p class="sk-lab">Slovenské znenie tej istej šablóny</p><pre class="sk-text" lang="sk">(' + esc(skMail(k, sample, { note: 'Sem príde vaša poznámka.' }).b) + ')</pre></div>') + '</form></div>';
   return h;
 }
 
@@ -1899,7 +1946,7 @@ function render(moved) {
   if (ui.view === 'sablony') $('#toTpl').setAttribute('aria-current', 'page'); else $('#toTpl').removeAttribute('aria-current');
   const v = VIEWS.find(x => x[0] === ui.view);
   $('#title').textContent = v[1];
-  $('#subtitle').textContent = ui.view === 'prehlad' ? 'Dnes je ' + fmtLong(TODAY) : ui.view === 'dopyty' ? 'Web, e-mail aj telefón na jednom mieste' : ui.view === 'kalendar' ? (ui.calMode === '3d' ? c3Sub() : 'Schválené rezervácie sa zapíšu samy') : ui.view === 'platby' ? 'Hotovosť, karta aj faktúry' : 'Odpovede hosťom v troch jazykoch';
+  $('#subtitle').textContent = ui.view === 'prehlad' ? 'Dnes je ' + fmtLong(TODAY) : ui.view === 'dopyty' ? 'Web, e-mail aj telefón na jednom mieste' : ui.view === 'kalendar' ? (ui.calMode === '3d' ? c3Sub() : 'Schválené rezervácie sa zapíšu samy') : ui.view === 'platby' ? 'Hotovosť, karta aj faktúry' : 'Odpovede hosťom v piatich jazykoch';
   document.title = v[1] + ' – Recepcia (ukážka) | ML&T Marketing';
   bar.classList.toggle('has-search', ui.view === 'dopyty');
   const fk = focusKey();
@@ -1998,17 +2045,17 @@ const head = t => '<header class="sh-head"><h2 id="sheetT" tabindex="-1">' + t +
 
 /* odpoveď zo šablóny: schválenie, iné miesto, zamietnutie, správa hosťovi */
 let cmp = null;
-/* slovenské znenie odpovede, ktorá hosťovi odchádza po anglicky alebo po nemecky (tá istá šablóna, tie isté údaje) */
+/* slovenské znenie odpovede, ktorá hosťovi odchádza po anglicky, po nemecky alebo po poľsky (tá istá šablóna, tie isté údaje) */
 function skMail(kind, r, o) { const t = tplText(kind, 'sk'); return { s: fillTpl(t.s, r, 'sk', o), b: fillTpl(t.b, r, 'sk', o) }; }
 function compose(r, kind, from, unit, adv) {   // unit a adv: ponuka z posudku miesta v 3D (ktoré miesto a prečo)
   const offer = kind === 'ina' || kind === 'lepsie', lang = mailLang(r), alts = offer ? freeUnits(r.from, r.to, r).filter(u => u.id !== r.unit) : [];
   if (kind === 'lepsie' && hasKit(r)) { const fits = alts.filter(u => { const f = fitOn(r, u.id); return u.id === unit || !f || f.ok; }); alts.length = 0; fits.forEach(u => alts.push(u)); }
   const same = alts.filter(u => u.t === UNIT[r.unit].t);
-  cmp = { id: r.id, kind, lang, note: r.staffNote || '', noteSk: (lang !== 'sk' && r.staffNoteSk) || '', adv: adv || null, dirty: false, unit: kind === 'lepsie' && unit ? unit : offer ? (same[0] || (isLodge(r.unit) && alts.find(u => TYPES[u.t].lodge)) || alts[0] || {}).id : null };   // hosťovi z chatky či ubytovne sa najprv ponúkne druhé ubytovanie, nie parcela
+  cmp = { id: r.id, kind, lang, note: r.staffNote || '', noteSk: (needSk(lang) && r.staffNoteSk) || '', adv: adv || null, dirty: false, unit: kind === 'lepsie' && unit ? unit : offer ? (same[0] || (isLodge(r.unit) && alts.find(u => TYPES[u.t].lodge)) || alts[0] || {}).id : null };   // hosťovi z chatky či ubytovne sa najprv ponúkne druhé ubytovanie, nie parcela
   const title = { schvalenie: 'Schváliť a odpovedať', ina: 'Ponúknuť iné miesto', zamietnutie: 'Zamietnuť dopyt', poznamka: 'Správa hosťovi', lepsie: 'Ponúknuť vhodnejšie miesto' }[kind];
   const send = { schvalenie: 'Odoslať a schváliť', ina: 'Odoslať ponuku', zamietnutie: 'Odoslať a zamietnuť', poznamka: 'Odoslať správu', lepsie: 'Odoslať ponuku' }[kind];
   let h = '<form id="cmpForm" novalidate style="display:contents">' + head(title) + '<div class="sh-body">';
-  h += '<div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + esc(r.email || r.phone || 'bez kontaktu') + '</span></div>' + seg('cmplang', [['sk', 'SK'], ['en', 'EN'], ['de', 'DE']], lang, 'Jazyk odpovede') + '</div>';
+  h += '<div class="sh-to"><div><b>' + esc(r.name) + '</b><br><span>' + esc(r.email || r.phone || 'bez kontaktu') + '</span></div>' + seg('cmplang', LANG_ORDER.map(y => [y, y.toUpperCase()]), lang, 'Jazyk odpovede') + '</div>';
   if (!r.email) h += '<p class="alert info">' + ic('phone') + '<span><b>Hosť nenechal e-mail.</b> Text si skopírujte do SMS alebo mu zavolajte, rezervácia sa uloží rovnako.</span></p>';
   if (offer) h += '<div class="field"><label for="cUnit">Ponúknuť miesto</label><select id="cUnit">' + (alts.length ? alts.map(u => '<option value="' + u.id + '"' + (u.id === cmp.unit ? ' selected' : '') + '>' + esc(unitTxt(u.id)) + ' · ' + (TYPES[u.t].lodge ? TYPES[u.t].size : TYPES[u.t].name + ' ' + TYPES[u.t].size) + ' · ' + money(quote(Object.assign({}, r, { unit: u.id })).total) + '</option>').join('') : '<option value="">V tomto termíne nie je nič voľné</option>') + '</select></div>';
   h += '<div class="field"><label for="cNote">Vaša poznámka pre hosťa <span style="font-weight:400">(nepovinné)</span></label><textarea id="cNote" rows="2" data-focus placeholder="Napríklad: parcela je v tieni pri potoku.">' + esc(r.staffNote || '') + '</textarea></div>';
@@ -2023,7 +2070,7 @@ function reNote() {
   if (!cmp || !cmp.adv) return;
   const r = byId(cmp.id), a = advise(r), alt = cmp.adv.alt && cmp.unit ? altFor(r, cmp.unit, cmp.adv.alt.why) : cmp.adv.alt;
   const kind = !alt ? cmp.adv.kind : cmp.adv.kind === 'water' && SERV[alt.t] > 1 ? 'water' : a && !a.own.ok ? 'nofit' : alt.diff < 0 ? 'save' : a && a.tight ? 'room' : 'also';
-  cmp.note = adviceNote(r, kind, alt, cmp.lang); cmp.noteSk = cmp.lang === 'sk' ? '' : adviceNote(r, kind, alt, 'sk');
+  cmp.note = adviceNote(r, kind, alt, cmp.lang); cmp.noteSk = needSk(cmp.lang) ? adviceNote(r, kind, alt, 'sk') : '';
   const n = $('#cNote'); if (n) n.value = cmp.note;
 }
 function fillCompose() {
@@ -2031,7 +2078,7 @@ function fillCompose() {
   $('#cSub').value = fillTpl(t.s, r, cmp.lang, o);
   if (!cmp.dirty) $('#cBody').value = fillTpl(t.b, r, cmp.lang, o);
   $('#cHint').innerHTML = cmp.dirty ? 'Text ste upravili ručne, poznámka sa doň už nevkladá. <button class="link" type="button" id="cRe">Obnoviť zo šablóny</button>' : 'Predvyplnené zo šablóny „' + TPL[cmp.kind].name + '“. Text môžete pred odoslaním upraviť.';
-  const sk = cmp.lang === 'sk' ? null : skMail(cmp.kind, r, { note: cmp.noteSk || cmp.note, unit: cmp.unit });   // odpoveď po anglicky alebo nemecky: slovenské znenie v zátvorke, len pre obsluhu
+  const sk = needSk(cmp.lang) ? skMail(cmp.kind, r, { note: cmp.noteSk || cmp.note, unit: cmp.unit }) : null;   // odpoveď po anglicky, nemecky alebo poľsky: slovenské znenie v zátvorke, len pre obsluhu
   $('#cSubSk').hidden = $('#cSk').hidden = !sk;
   if (sk) { $('#cSubSk').textContent = '(' + sk.s + ')'; $('#cSkText').textContent = '(' + sk.b + ')'; $('#cSkLab').textContent = (cmp.dirty ? 'Slovenské znenie šablóny, bez vašich ručných úprav.' : 'Slovenské znenie, len pre vás.') + ' Hosťovi odíde iba text hore.'; }
 }
@@ -2051,7 +2098,7 @@ sheetIn.addEventListener('submit', e => {
   if (e.target.id === 'cmpForm' && cmp) {
     const c = cmp, r = byId(c.id), subject = $('#cSub').value, body = $('#cBody').value; cmp = null;
     const mail = { t: NOW, k: 'mail', name: TPL[c.kind].name, subject, body };
-    if (c.lang !== 'sk') mail.sk = Object.assign(skMail(c.kind, r, { note: c.noteSk || c.note, unit: c.unit }), c.dirty ? { edited: true } : {});
+    if (needSk(c.lang)) mail.sk = Object.assign(skMail(c.kind, r, { note: c.noteSk || c.note, unit: c.unit }), c.dirty ? { edited: true } : {});
     const noted = x => { const n = (c.note || '').trim(); if (n) { x.staffNote = n; x.noteSent = NOW; if (c.noteSk) x.staffNoteSk = c.noteSk; else delete x.staffNoteSk; } };   // poznámka odišla v e-maile
     closeSheet();
     if (c.kind === 'schvalenie') change(r, 'Rezervácia schválená a zapísaná do kalendára.', x => { x.status = 'schvalene'; x.events.push({ t: NOW, k: 'schvalene' }, mail); noted(x); });
