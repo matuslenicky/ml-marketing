@@ -130,6 +130,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .show-panel[hidden] { display: none; }
 .show .frame { max-width: 1000px; margin-inline: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(28, 38, 45, 0.06), 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -28px rgba(0, 0, 0, 0.25); }
 .show .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+.work .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 .show-foot { display: grid; gap: 16px; max-width: 1000px; margin: clamp(18px, 2.2vw, 26px) auto 0; padding-inline: 4px; }
 @media (min-width: 560px) { .show-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 .show-cap { font-size: 1.0625rem; line-height: 1.45; color: var(--muted); min-height: 4.6em; }
@@ -143,10 +144,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .sec-head p { color: var(--muted); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.5; letter-spacing: -0.014em; max-width: 36em; }
 .kicker { display: block; margin-bottom: 14px; font: 600 0.9688rem/1.3 var(--text); color: var(--brand); }
 
-/* Ďalšie návrhy: tri rovnaké karty */
+/* Vyskúšajte si to sami: dve rovnaké karty */
 .works { display: grid; gap: clamp(16px, 2vw, 24px); margin-top: clamp(36px, 4vw, 56px); }
 @media (min-width: 760px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; margin-inline: auto; } }
-@media (min-width: 1080px) { .works { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; } }
 .work { display: flex; flex-direction: column; background: var(--white); border-radius: var(--r-lg); box-shadow: var(--sh-card); overflow: hidden; text-decoration: none; color: var(--ink); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
 .work[href]:active { transform: scale(0.985); transition-duration: 0.1s; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -225,16 +225,29 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   .packs > .pack:nth-child(3):last-child ul { grid-template-columns: 1fr 1fr; column-gap: 24px; }
   .packs > .pack:nth-child(3):last-child .pack-for { min-height: 0; }
 }
-.sec-note { max-width: 44em; margin: clamp(28px, 3vw, 40px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
+.sec-note { max-width: 62ch; margin: clamp(28px, 3vw, 40px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
 .sec-note b { color: var(--ink); }
 
-/* Čo získate */
-.caps { display: grid; gap: clamp(14px, 1.6vw, 20px); margin-top: clamp(36px, 4vw, 56px); }
-@media (min-width: 620px) { .caps { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 980px) { .caps { grid-template-columns: repeat(3, 1fr); } }
-.cap { padding: clamp(24px, 2.4vw, 32px); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
-.cap h3 { font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.3125rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.018em; }
-.cap p { margin-top: 10px; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+/* Ako to funguje: striedavé riadky text + záber, na mobile text nad záberom */
+.feats { display: grid; gap: clamp(64px, 8vw, 120px); margin-top: clamp(48px, 6vw, 88px); }
+.feat { display: grid; gap: clamp(24px, 3vw, 40px); align-items: center; }
+.feat-copy { max-width: 30rem; }
+.feat-copy h3 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.12; letter-spacing: -0.026em; }
+.feat-copy p { margin-top: 16px; color: var(--muted); font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.55; }
+.feat-media .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+.feat-phone .feat-media { justify-self: center; width: min(100%, 300px); }
+.phone { padding: 10px; border-radius: 46px; background: #1c1c1e; box-shadow: var(--sh-device); }
+.phone img { width: 100%; border-radius: 36px; }
+@media (min-width: 900px) {
+  .feat { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 5vw, 80px); }
+  .feat:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .feat:nth-child(even) .feat-copy { order: 2; }
+  .feat-phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* úvod: krátke fakty pod tlačidlami */
+.hero-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 22px; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
+.hero-facts li { position: relative; padding-left: 22px; }
+.hero-facts li::before { content: ""; position: absolute; left: 2px; top: 0.36em; width: 10px; height: 5.5px; border-left: 1.75px solid var(--brand); border-bottom: 1.75px solid var(--brand); transform: rotate(-45deg); }
 
 /* Pre koho: dlaždice; na mobile prvých 6 a tlačidlo na zvyšok */
 .who { display: grid; gap: clamp(12px, 1.4vw, 18px); margin: clamp(44px, 5vw, 72px) 0 0; }
@@ -351,11 +364,17 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
     <div class="wrap hero-in">
       <div class="hero-copy">
         <h1>Váš kemp v&nbsp;3D. Rezervácie v&nbsp;jednej aplikácii.</h1>
-        <p class="hero-lead">Hosť si kemp prejde v&nbsp;3D, vyberie termín a&nbsp;parcelu a&nbsp;pošle žiadosť. Vám príde do aplikácie Recepcia zoradená a&nbsp;označená: čo čaká na odpoveď, kto chce faktúru, kto má uhradené. Odpoviete zo šablóny na dve ťuknutia a&nbsp;kalendár sa zapíše sám.</p>
+        <p class="hero-lead">Hosť si v&nbsp;3D vyberie parcelu, hneď uvidí cenu a&nbsp;pošle žiadosť. Vám príde do aplikácie Recepcia so všetkým, čo potrebujete, a&nbsp;odpoviete na dve kliknutia v&nbsp;jazyku hosťa.</p>
         <div class="hero-cta">
           <a class="btn" href="#kontakt">Napísať nám</a>
           <a class="btn btn-line" href="#video">Pozrieť video</a>
         </div>
+        <ul class="hero-facts" aria-label="V skratke">
+          <li>Bez provízie z&nbsp;rezervácií</li>
+          <li>5&nbsp;jazykov</li>
+          <li>Na mobile aj v&nbsp;recepcii</li>
+          <li>Hostia platia priamo vám</li>
+        </ul>
       </div>
 
       <div class="show" id="ukazky">
@@ -364,14 +383,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           <button class="show-tab" type="button" role="tab" id="st-recepcia" aria-controls="sp-recepcia" aria-selected="false" tabindex="-1">Aplikácia Recepcia</button>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-kemp" aria-labelledby="st-kemp">
-          <div class="frame"><img src="assets/img/kemp-web-1120.webp" srcset="assets/img/kemp-web-640.webp 640w, assets/img/kemp-web-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" alt="Ukážka webu kempu: areál v 3D zhora, voľné parcely zvolenej veľkosti žlté, obsadené červené, karta vybranej parcely s doplnkami a cenou pobytu"></div>
+          <div class="frame"><img src="assets/img/hostia-parcely-1600.webp" srcset="assets/img/hostia-parcely-640.webp 640w, assets/img/hostia-parcely-800.webp 800w, assets/img/hostia-parcely-1200.webp 1200w, assets/img/hostia-parcely-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" fetchpriority="high" alt="Web kempu pre hostí: areál v 3D zhora, vhodné voľné parcely zelené, tesnejšie oranžové, obsadené červené; vpravo veľkosti parciel s cenou za noc a počtom voľných miest"></div>
           <div class="show-foot">
-            <p class="show-cap"><b>Hosť si vyberie parcelu priamo v&nbsp;kempe</b>Zvolí veľkosť, voľné parcely vidí zhora v&nbsp;3D, zapne doplnky a&nbsp;pošle žiadosť.</p>
+            <p class="show-cap"><b>Hosť si vyberie parcelu priamo v&nbsp;kempe</b>Zvolí, s&nbsp;čím príde, vhodné voľné parcely vidí v&nbsp;3D aj s&nbsp;cenou a&nbsp;pošle žiadosť.</p>
             <a class="btn btn-small" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">Otvoriť ukážku</a>
           </div>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-recepcia" aria-labelledby="st-recepcia" hidden>
-          <div class="frame"><img src="assets/img/recepcia-1120.webp" srcset="assets/img/recepcia-640.webp 640w, assets/img/recepcia-1120.webp 1120w" sizes="(min-width: 1180px) 1000px, 88vw" width="1120" height="700" loading="lazy" alt="Aplikácia Recepcia: zoznam dopytov, ktoré čakajú na odpoveď, vpravo detail dopytu s cenou pobytu"></div>
+          <div class="frame"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Aplikácia Recepcia: zoznam dopytov so štítkami, vpravo detail žiadosti s termínom, parcelou, posádkou a tlačidlami Schváliť a odpovedať, Iné miesto a Zamietnuť"></div>
           <div class="show-foot">
             <p class="show-cap"><b>Vy máte dopyty zoradené a&nbsp;označené</b>Kalendár, platby a&nbsp;odpoveď hosťovi zo šablóny na jednom mieste.</p>
             <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť aplikáciu</a>
@@ -387,14 +406,40 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <h2 id="h-moznosti">Od výberu parcely po zaplatený pobyt</h2>
         <p>Hosť dostane web, na ktorom si vie vybrať sám. Vy aplikáciu, v&nbsp;ktorej sa žiadny dopyt nestratí.</p>
       </div>
-      <ul class="caps">
-        <li class="cap"><h3>Kemp v&nbsp;3D podľa skutočnosti</h3><p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek: budovy, cesty, parcely aj stromy na svojom mieste.</p></li>
-        <li class="cap"><h3>Výber termínu a&nbsp;parcely</h3><p>Hosť hneď vidí, čo je voľné, či sa mu tam zmestí karavan a&nbsp;koľko bude pobyt stáť podľa vášho cenníka.</p></li>
-        <li class="cap"><h3>Žiadosť so všetkým potrebným</h3><p>Termín, posádka, vozidlo, elektrina, pes aj poznámka. Na nič sa nemusíte dopytovať.</p></li>
-        <li class="cap"><h3>Dopyty zoradené a&nbsp;označené</h3><p>Čaká na odpoveď, chce faktúru, schválené, zamietnuté. Web, <span class="nw">e-mail</span> aj telefón v&nbsp;jednom zozname.</p></li>
-        <li class="cap"><h3>Odpoveď zo šablóny</h3><p>Schválenie, iná parcela alebo zamietnutie na dve ťuknutia. Po slovensky, anglicky aj nemecky, s&nbsp;vašou poznámkou.</p></li>
-        <li class="cap"><h3>Kalendár a&nbsp;platby bez zošita</h3><p>Schválený pobyt sa zapíše do kalendára sám. Pri príchode jedným ťuknutím označíte, kto zaplatil.</p></li>
-      </ul>
+      <div class="feats">
+        <article class="feat">
+          <div class="feat-copy">
+            <span class="kicker">Web pre hostí</span>
+            <h3>Celý kemp v&nbsp;3D, s&nbsp;cenou pri každej parcele</h3>
+            <p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek. Hosť vidí, ktoré parcely sú voľné a&nbsp;sedia mu, a&nbsp;pri každej cenu podľa vášho cenníka aj s&nbsp;rozpisom.</p>
+          </div>
+          <div class="feat-media"><div class="frame"><img src="assets/img/hostia-parcela-1200.webp" srcset="assets/img/hostia-parcela-640.webp 640w, assets/img/hostia-parcela-1200.webp 1200w, assets/img/hostia-parcela-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Vybraná parcela M1 v 3D medzi susednými parcelami, vpravo jej rozmery, prípojky, doplnky a rozpis ceny pobytu"></div></div>
+        </article>
+        <article class="feat">
+          <div class="feat-copy">
+            <span class="kicker">Web pre hostí</span>
+            <h3>Overí si, že sa jeho karavan zmestí</h3>
+            <p>Na parcelu si postaví auto, karavan, stan aj doplnky v&nbsp;skutočnej mierke. Zostava príde so žiadosťou, takže viete, s&nbsp;čím hosť príde.</p>
+          </div>
+          <div class="feat-media"><div class="frame"><img src="assets/img/hostia-izba-1200.webp" srcset="assets/img/hostia-izba-640.webp 640w, assets/img/hostia-izba-1200.webp 1200w, assets/img/hostia-izba-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Parcela M1 zblízka s karavanom a autom v skutočnej mierke, štítok Zmestí sa"></div></div>
+        </article>
+        <article class="feat feat-phone">
+          <div class="feat-copy">
+            <span class="kicker">Aplikácia Recepcia</span>
+            <h3>Žiadosť so všetkým, odpoveď na dve kliknutia</h3>
+            <p>Dopyty z&nbsp;webu, <span class="nw">e-mailu</span> aj telefónu sú v&nbsp;jednom zozname a&nbsp;kto chce faktúru, vidíte hneď. Odpoveď je predpísaná v&nbsp;jazyku hosťa, doplníte len svoju poznámku.</p>
+          </div>
+          <div class="feat-media"><div class="phone"><img src="assets/img/recepcia-mobil-780.webp" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="280px" width="780" height="1688" loading="lazy" alt="Recepcia na mobile: detail žiadosti s termínom, parcelou, posádkou, správou hosťa a tlačidlom Schváliť a odpovedať"></div></div>
+        </article>
+        <article class="feat">
+          <div class="feat-copy">
+            <span class="kicker">Aplikácia Recepcia</span>
+            <h3>Kalendár, ktorý sa vedie sám</h3>
+            <p>Schválený pobyt sa zapíše sám a&nbsp;prekryv termínov uvidíte hneď. Deň si pozriete aj v&nbsp;3D, aby tím vedel, kto kde stojí. Pri príchode dvoma kliknutiami označíte, kto zaplatil.</p>
+          </div>
+          <div class="feat-media"><div class="frame"><img src="assets/img/recepcia-3d-1200.webp" srcset="assets/img/recepcia-3d-640.webp 640w, assets/img/recepcia-3d-1200.webp 1200w, assets/img/recepcia-3d-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Kalendár Recepcie v 3D: kemp zhora s obsadenými parcelami, vpravo príchody, odchody a kto sa na parcelu nezmestí"></div></div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -427,27 +472,19 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       <h3 class="works-h">Vyskúšajte si to sami</h3>
       <div class="works">
         <a class="work" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">
-          <div class="work-media"><div class="frame"><img src="assets/img/kemp-web-640.webp" width="640" height="400" loading="lazy" alt="Web kempu pre hostí s 3D pohľadom na areál"></div></div>
+          <div class="work-media"><div class="frame"><img src="assets/img/hostia-start-720.webp" srcset="assets/img/hostia-start-720.webp 720w, assets/img/hostia-start-1200.webp 1200w" sizes="(min-width: 760px) 440px, calc(100vw - 48px)" width="720" height="450" loading="lazy" alt="Web kempu pre hostí: kemp v 3D a výber, s čím hosť príde"></div></div>
           <div class="work-body">
             <h3>Web pre hostí</h3>
-            <p>Veľkosť parcely, výber priamo v&nbsp;3D, doplnky, cena pobytu a&nbsp;žiadosť.</p>
+            <p>S&nbsp;čím hosť príde, výber v&nbsp;3D, doplnky, cena a&nbsp;žiadosť.</p>
             <span class="work-link">Otvoriť ukážku</span>
           </div>
         </a>
         <a class="work" href="ukazky/recepcia/">
-          <div class="work-media"><div class="frame"><img src="assets/img/recepcia-640.webp" width="640" height="400" loading="lazy" alt="Aplikácia Recepcia so zoznamom dopytov"></div></div>
+          <div class="work-media"><div class="frame"><img src="assets/img/recepcia-kalendar-720.webp" srcset="assets/img/recepcia-kalendar-720.webp 720w, assets/img/recepcia-kalendar-1200.webp 1200w" sizes="(min-width: 760px) 440px, calc(100vw - 48px)" width="720" height="450" loading="lazy" alt="Aplikácia Recepcia: kalendár obsadenosti parciel po dňoch"></div></div>
           <div class="work-body">
             <h3>Aplikácia Recepcia</h3>
             <p>To, čo vidí majiteľ: dopyty, kalendár parciel, platby a&nbsp;šablóny odpovedí.</p>
             <span class="work-link">Otvoriť aplikáciu</span>
-          </div>
-        </a>
-        <a class="work" href="ukazky/dvanastka/">
-          <div class="work-media"><div class="frame"><img src="assets/img/dvanastka-640.webp" width="640" height="400" loading="lazy" alt="Aplikácia na rezervácie stolov: stoly baru po hodinách s potvrdenými a čakajúcimi rezerváciami"></div></div>
-          <div class="work-body">
-            <h3>Rezervácie stolov</h3>
-            <p>Pre bar alebo reštauráciu v&nbsp;areáli: dopyty, stoly po hodinách a&nbsp;hostia večera.</p>
-            <span class="work-link">Otvoriť ukážku pre bar</span>
           </div>
         </a>
       </div>
@@ -466,7 +503,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <div><dt>Chatové osady a&nbsp;glamping</dt><dd>Chatky a&nbsp;stany podľa počtu lôžok, každá na svojom mieste v&nbsp;areáli.</dd></div>
         <div><dt>Kemp s&nbsp;reštauráciou alebo barom</dt><dd>Rezervácia stola v&nbsp;tom istom systéme, podnik v&nbsp;3D ako doplnok.</dd></div>
         <div><dt>Sezónne aj celoročné areály</dt><dd>Iné ceny mimo sezóny, zľava za dlhší pobyt a&nbsp;zatvorené termíny.</dd></div>
-        <div><dt>Hostia zo zahraničia</dt><dd>Odpovede po slovensky, anglicky aj nemecky jedným ťuknutím.</dd></div>
+        <div><dt>Hostia zo zahraničia</dt><dd>Web aj odpovede po slovensky, česky, anglicky, nemecky a&nbsp;poľsky.</dd></div>
       </dl>
       <p class="who-more">Neviete, či sa to hodí pre váš areál? <a href="#kontakt">Napíšte nám</a>, pozrieme sa na váš web a&nbsp;povieme to na rovinu.</p>
     </div>
@@ -488,7 +525,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
             <li>Výber termínu a&nbsp;miesta zo zoznamu a&nbsp;plánu</li>
             <li>Žiadosť so všetkými údajmi o&nbsp;pobyte</li>
             <li>Aplikácia Recepcia: dopyty, kalendár, platby</li>
-            <li>Šablóny odpovedí v&nbsp;troch jazykoch</li>
+            <li>Šablóny odpovedí v&nbsp;piatich jazykoch</li>
             <li>Evidencia faktúr a&nbsp;úhrad na mieste</li>
           </ul>
           <a class="btn btn-line btn-small" href="#kontakt" data-pack="Rezervácie bez 3D">Mám záujem</a>
