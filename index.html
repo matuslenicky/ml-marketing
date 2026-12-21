@@ -12,6 +12,12 @@
 <meta property="og:description" content="Hosť si kemp prejde v 3D a vyberie si parcelu. Majiteľ má dopyty, kalendár a platby zoradené v aplikácii Recepcia.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://matuslenicky.github.io/ml-marketing/">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:image" content="https://matuslenicky.github.io/ml-marketing/assets/img/nahlad-odkazu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kemp v 3D s farebne označenými voľnými parcelami">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://matuslenicky.github.io/ml-marketing/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232d4654'/%3E%3Cpath d='M12 44V20h6.4l6.6 13 6.600-13H38v24h-6V31l-4.800 9.500h-4.400L18 31v13zM43 44V20h6v18.500h8.500V44z' fill='%23fff'/%3E%3Crect x='43' y='48' width='14.500' height='4' rx='2' fill='%23c6cfd3'/%3E%3C/svg%3E">
 <style>
@@ -130,6 +136,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .show-panel[hidden] { display: none; }
 .show .frame { max-width: 1000px; margin-inline: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(28, 38, 45, 0.06), 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -28px rgba(0, 0, 0, 0.25); }
 .show .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+/* telefón: zmenšený záber z počítača (310 px) sa nedá prečítať, preto záber z telefónu bez lišty prehliadača */
+@media (max-width: 559px) { .show .frame img { aspect-ratio: 4 / 5; } .show .frame::before, .show .frame::after { display: none; } }
 .work .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 .show-foot { display: grid; gap: 16px; max-width: 1000px; margin: clamp(18px, 2.2vw, 26px) auto 0; padding-inline: 4px; }
 @media (min-width: 560px) { .show-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
@@ -190,6 +198,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .vid figcaption { display: grid; gap: 2px; padding-inline: 4px; }
 .vid figcaption b { font: 600 1.125rem/1.3 var(--display); letter-spacing: -0.018em; }
 .vid figcaption span { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
+/* časti videa: ťuknutím sa prehliadka pustí od nich */
+.vid-ch { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0 4px; list-style: none; }
+.vid-ch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tint); color: var(--ink); font: 500 0.9375rem/1.2 var(--text, inherit); cursor: pointer; transition: background-color 0.2s, transform 0.1s ease-out; }
+.vid-ch button:active { transform: scale(0.97); }
+.vid-ch i { color: var(--muted); font-style: normal; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .vid-ch button:hover { background: var(--line); } }
+@media (pointer: coarse) { .vid-ch button { min-height: 44px; } }
 .works-h { margin-top: clamp(64px, 7vw, 96px); text-align: center; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.024em; }
 .works-h + .works { margin-top: clamp(24px, 3vw, 36px); }
 
@@ -383,14 +398,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           <button class="show-tab" type="button" role="tab" id="st-recepcia" aria-controls="sp-recepcia" aria-selected="false" tabindex="-1">Aplikácia Recepcia</button>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-kemp" aria-labelledby="st-kemp">
-          <div class="frame"><img src="assets/img/hostia-parcely-1600.webp" srcset="assets/img/hostia-parcely-640.webp 640w, assets/img/hostia-parcely-800.webp 800w, assets/img/hostia-parcely-1200.webp 1200w, assets/img/hostia-parcely-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" fetchpriority="high" alt="Web kempu pre hostí: areál v 3D zhora, vhodné voľné parcely zelené, tesnejšie oranžové, obsadené červené; vpravo veľkosti parciel s cenou za noc a počtom voľných miest"></div>
+          <div class="frame"><picture><source media="(max-width: 559px)" srcset="assets/img/hostia-mobil-390.webp 390w, assets/img/hostia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/hostia-parcely-1600.webp" srcset="assets/img/hostia-parcely-640.webp 640w, assets/img/hostia-parcely-800.webp 800w, assets/img/hostia-parcely-1200.webp 1200w, assets/img/hostia-parcely-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" fetchpriority="high" alt="Web kempu pre hostí: areál v 3D zhora, vhodné voľné parcely zelené, tesnejšie oranžové, obsadené červené; vpravo veľkosti parciel s cenou za noc a počtom voľných miest"></picture></div>
           <div class="show-foot">
             <p class="show-cap"><b>Hosť si vyberie parcelu priamo v&nbsp;kempe</b>Zvolí, s&nbsp;čím príde, vhodné voľné parcely vidí v&nbsp;3D aj s&nbsp;cenou a&nbsp;pošle žiadosť.</p>
             <a class="btn btn-small" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">Otvoriť ukážku</a>
           </div>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-recepcia" aria-labelledby="st-recepcia" hidden>
-          <div class="frame"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Aplikácia Recepcia: zoznam dopytov so štítkami, vpravo detail žiadosti s termínom, parcelou, posádkou a tlačidlami Schváliť a odpovedať, Iné miesto a Zamietnuť"></div>
+          <div class="frame"><picture><source media="(max-width: 559px)" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Aplikácia Recepcia: zoznam dopytov so štítkami, vpravo detail žiadosti s termínom, parcelou, posádkou a tlačidlami Schváliť a odpovedať, Iné miesto a Zamietnuť"></picture></div>
           <div class="show-foot">
             <p class="show-cap"><b>Vy máte dopyty zoradené a&nbsp;označené</b>Kalendár, platby a&nbsp;odpoveď hosťovi zo šablóny na jednom mieste.</p>
             <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť aplikáciu</a>
@@ -411,7 +426,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           <div class="feat-copy">
             <span class="kicker">Web pre hostí</span>
             <h3>Celý kemp v&nbsp;3D, s&nbsp;cenou pri každej parcele</h3>
-            <p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek. Hosť vidí, ktoré parcely sú voľné a&nbsp;sedia mu, a&nbsp;pri každej cenu podľa vášho cenníka aj s&nbsp;rozpisom.</p>
+            <p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek. Hosť vidí, ktoré parcely sú voľné a&nbsp;sedia mu, kde bude v&nbsp;ktorú hodinu tieň, a&nbsp;pri každej cenu podľa vášho cenníka aj s&nbsp;rozpisom.</p>
           </div>
           <div class="feat-media"><div class="frame"><img src="assets/img/hostia-parcela-1200.webp" srcset="assets/img/hostia-parcela-640.webp 640w, assets/img/hostia-parcela-1200.webp 1200w, assets/img/hostia-parcela-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Vybraná parcela M1 v 3D medzi susednými parcelami, vpravo jej rozmery, prípojky, doplnky a rozpis ceny pobytu"></div></div>
         </article>
@@ -452,12 +467,24 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       <div class="vids" id="video">
         <figure class="vid vid-pc">
           <div class="vid-box">
-            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Prehliadka na počítači, 5 minút, s komentárom a titulkami">
+            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Prehliadka na počítači, 4 minúty, s komentárom a titulkami">
               <source src="assets/video/prehliadka-pc.mp4" type="video/mp4">
             </video>
             <button class="vid-play" type="button" aria-label="Prehrať prehliadku na počítači" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Na počítači</b><span>5&nbsp;min · web pre hostí aj Recepcia, s&nbsp;komentárom a&nbsp;titulkami</span></figcaption>
+          <figcaption><b>Na počítači</b><span>4&nbsp;min · web pre hostí aj Recepcia, s&nbsp;komentárom a&nbsp;titulkami</span></figcaption>
+          <ul class="vid-ch" aria-label="Pustiť video od časti" hidden>
+            <li><button type="button" data-t="0.3">Kemp v&nbsp;3D <i>0:00</i></button></li>
+            <li><button type="button" data-t="48.5">Výber parcely <i>0:48</i></button></li>
+            <li><button type="button" data-t="67.4">Tieň podľa hodiny <i>1:07</i></button></li>
+            <li><button type="button" data-t="87.2">Karavan na parcele <i>1:27</i></button></li>
+            <li><button type="button" data-t="107.0">Žiadosť <i>1:47</i></button></li>
+            <li><button type="button" data-t="127.0">Recepcia <i>2:07</i></button></li>
+            <li><button type="button" data-t="151.8">Odpoveď hosťovi <i>2:31</i></button></li>
+            <li><button type="button" data-t="169.3">Kalendár <i>2:49</i></button></li>
+            <li><button type="button" data-t="186.1">Zmeny a&nbsp;zatvorené miesta <i>3:06</i></button></li>
+            <li><button type="button" data-t="218.1">Platby a&nbsp;faktúry <i>3:38</i></button></li>
+          </ul>
         </figure>
         <figure class="vid vid-tel">
           <div class="vid-box">
@@ -502,7 +529,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         <div><dt>Státia pre karavany a&nbsp;obytné autá</dt><dd>Rozmery miest, prípojky a&nbsp;dĺžka vozidla ešte pred príchodom.</dd></div>
         <div><dt>Chatové osady a&nbsp;glamping</dt><dd>Chatky a&nbsp;stany podľa počtu lôžok, každá na svojom mieste v&nbsp;areáli.</dd></div>
         <div><dt>Kemp s&nbsp;reštauráciou alebo barom</dt><dd>Rezervácia stola v&nbsp;tom istom systéme, podnik v&nbsp;3D ako doplnok.</dd></div>
-        <div><dt>Sezónne aj celoročné areály</dt><dd>Iné ceny mimo sezóny, zľava za dlhší pobyt a&nbsp;zatvorené termíny.</dd></div>
+        <div><dt>Sezónne aj celoročné areály</dt><dd>Iné ceny mimo sezóny, zľava za dlhší pobyt a&nbsp;miesta zatvorené mimo sezóny alebo na opravu.</dd></div>
         <div><dt>Hostia zo zahraničia</dt><dd>Web aj odpovede po slovensky, česky, anglicky, nemecky a&nbsp;poľsky.</dd></div>
       </dl>
       <p class="who-more">Neviete, či sa to hodí pre váš areál? <a href="#kontakt">Napíšte nám</a>, pozrieme sa na váš web a&nbsp;povieme to na rovinu.</p>
@@ -605,19 +632,15 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         </details>
         <details>
           <summary>Ako zistíte, či to prinieslo viac peňazí?</summary>
-          <p>Aplikácia počíta dopyty, čas do prvej odpovede, koľko z&nbsp;nich sa zmenilo na pobyt a&nbsp;akú hodnotu majú. Po prvom mesiaci vám ukážeme čísla oproti stavu na začiatku.</p>
-        </details>
-        <details>
-          <summary>Musíme kvôli tomu meniť web?</summary>
-          <p>Nie nutne. Výber miesta a&nbsp;žiadosť vieme vložiť do súčasného webu ako novú podstránku. Web meníme len tam, kde z&nbsp;neho rezervácie unikajú.</p>
+          <p>V&nbsp;Recepcii ostáva pri každom dopyte, kedy prišiel, kedy hosť dostal odpoveď a&nbsp;ako sa skončil. Po prvom mesiaci to s&nbsp;vami prejdeme a&nbsp;porovnáme so stavom na začiatku: koľko dopytov prišlo, ako rýchlo ste odpovedali a&nbsp;koľko z&nbsp;nich sa zmenilo na pobyt.</p>
         </details>
         <details>
           <summary>Je cena z&nbsp;ponuky konečná?</summary>
           <p>Áno, pre rozsah, ktorý je v&nbsp;ponuke vypísaný. Ak potrebujete niečo navyše, cenu vám napíšeme skôr, než na tom začneme pracovať.</p>
         </details>
         <details>
-          <summary>Máme už web. Dá sa rezervácia doplniť doň?</summary>
-          <p>Áno. Rezerváciu, plán aj 3D kemp vieme vložiť ako novú podstránku do existujúceho webu, vo vašom vzhľade. Na zvyšku webu sa nič nemení.</p>
+          <summary>Máme už web. Musíme ho kvôli tomu meniť?</summary>
+          <p>Nie. Rezerváciu, plán aj 3D kemp vložíme do vášho webu ako novú podstránku vo vašom vzhľade, zvyšok ostáva, ako je. Ak uvidíme miesto, kde vám z&nbsp;webu rezervácie unikajú, povieme vám o&nbsp;ňom a&nbsp;rozhodnete sa vy.</p>
         </details>
         <details>
           <summary>Čo od nás potrebujete?</summary>
@@ -663,7 +686,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           </select>
         </div>
         <div class="field">
-          <label for="f-msg">Aká je to služba a&nbsp;čo potrebujete</label>
+          <label for="f-msg">Aký máte kemp a&nbsp;čo potrebujete</label>
           <textarea id="f-msg" name="msg" rows="4"></textarea>
         </div>
         <p class="form-note" id="form-note" role="status">Na mobile sa otvorí SMS s&nbsp;vyplnenou správou, z&nbsp;počítača nám zavolajte.</p>
@@ -713,6 +736,17 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () { play.hidden = false; });
     }
     play.addEventListener('click', function (e) { start(e.detail === 0); });
+    /* časti videa pod prehrávačom: pustí sa od zvoleného miesta (video sa sťahuje až teraz, čas sa preto nastaví po načítaní údajov) */
+    var fig = v.closest('.vid'), list = fig && fig.querySelector('.vid-ch');
+    if (list) {
+      list.hidden = false;
+      list.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var t = +b.getAttribute('data-t'), at = function () { v.currentTime = t; };
+        if (v.readyState > 0) at(); else v.addEventListener('loadedmetadata', at, { once: true });
+        start(false); v.scrollIntoView({ block: 'nearest', behavior: Spring.reduced() ? 'auto' : 'smooth' });
+      });
+    }
     /* ťuknutie kamkoľvek na náhľad spustí video ako tlačidlo (bez ovládačov by inak nič neurobilo) */
     v.addEventListener('click', function () { if (!v.controls) start(false); });
     v.addEventListener('play', function () {
