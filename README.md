@@ -23,6 +23,7 @@ Blender skripty berú zámok `.blender.lock` v koreni repozitára, aby naraz neb
 
 - `ukazky/recepcia/` – aplikácia pre majiteľa kempu na údajoch Camping Pullmann (cenník je skutočný, hostia a obsadenosť vymyslení). Druhá verzia od 22. 12. 2026, prvá ostáva v `ukazky/recepcia/v1/`. Jeden súbor, stav v `localStorage` (kľúč `KEY` v kóde), „dnes“ je pevne 14. 7. 2027.
   - Tri časti: Dnes (čo treba doriešiť, príchody, odchody, uzávierka dňa), Kalendár (Miesta, Mapa, Tabuľka, na požiadanie 3D) a Rezervácie. Rýchla ponuka po telefóne, podržanie miesta, presun a výmena, mapka pre hosťa na tlač, správa pred príchodom.
+  - Farby stavov: zelená s fajkou znamená len prijaté peniaze („Zaplatené“). Schválené a obsadené je sivomodré, čaká je žltá, nezaplatené tehlová. Platí v zozname, na tabuli miest, na mape, v tabuľke aj v 3D.
   - Adresa je jedna, bez `#`; prepínanie častí neplní históriu. Staré odkazy s `#` sa pri otvorení pochopia a adresa sa vyčistí. Dá sa pridať na plochu telefónu (`manifest.webmanifest`).
   - Mapa dňa a mapka pre hosťa berú pôdorys z `../../../parcela/kempy/pullmann/plan.js` a `plan.webp`, 3D pohľad z `camp3d.js` tamtiež, preto musia byť oba repozitáre vedľa seba, lokálne aj na github.io.
   - Vymyslenú obsadenosť pre web hostí vyrobí `node ukazky/recepcia/obsadenost.cjs` do `parcela/kempy/pullmann/obsadenost.json`; po zmene ukážkových rezervácií ho treba spustiť znova.
