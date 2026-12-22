@@ -225,6 +225,7 @@ svg { display: block; flex: none; }
 .row-main { display: grid; gap: 5px; min-width: 0; }
 .row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 13px 18px 14px; border: 0; background: transparent; text-align: left; transition: background-color .15s, transform .22s var(--ease); }
 .row[aria-current="true"] { background: var(--accent-soft); }
+.row[data-tpl] .row-top b { font-size: 1.0625rem; white-space: normal; }
 .row[data-tpl] { grid-template-columns: minmax(0, 1fr); gap: 5px; }   /* šablóna nemá ikonu: jazyky idú pod názov, v stĺpci vedľa neho sa štyri jazyky lámali po slove */
 @media (hover: hover) { .row:not([aria-current="true"]):hover { background: var(--fill); } }
 .row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -242,7 +243,7 @@ svg { display: block; flex: none; }
 .d-body > div:has(> .sub, > .d-msg) { margin-top: 4px; }
 .d-body .msg { padding: 10px 14px; }
 .d-unit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }   /* Pozrieť v 3D stojí vedľa miesta, nie pod ním */
-.facts .link, .d-msg .link { min-height: 44px; margin-block: -11px; font-size: var(--fs-text); }
+.facts .link, .d-msg .link { min-height: 44px; margin-block: -11px; font-size: var(--fs-text); white-space: nowrap; }
 .d-msg { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .d-msg .sub { margin: 0; }
 .d-edit { display: none; }   /* Upraviť odpoveď pri správe hosťa: len v úzkom paneli, kde sa do lišty nezmestia štyri tlačidlá */
@@ -285,8 +286,9 @@ svg { display: block; flex: none; }
 .d-actions .btn { flex: none; min-height: 40px; padding: 0 12px; font-size: var(--fs-text); }
 .d-actions .grow { flex: 1 1 auto; font-size: var(--fs-key); }
 @media (pointer: coarse) { .d-actions { padding-block: 5px 6px; } .d-actions .btn { min-height: 44px; } }
+@container detail (min-width: 640px) { .d-actions .grow { flex: 0 1 320px; } }   /* široký monitor: hlavné tlačidlo sa neroztiahne cez celý panel */
 @container detail (max-width: 499px) { .d-actions .d-edit-b { display: none; } .d-edit { display: inline-flex; } }
-@container detail (max-width: 339px) { .d-actions .ic { display: none; } }
+@container detail (max-width: 345px) { .d-actions .ic { display: none; } .d-actions .btn { padding-inline: 9px; } .facts { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 12px; } .facts dd { font-size: var(--fs-key); } }
 /* Rezervácie na počítači a tablete: okno stojí, posúva sa len zoznam a detail, takže vedľa detailu nie je druhý posuvník */
 @media (min-width: 761px) and (min-height: 481px) {
   .main:has(> .bar[data-view="dopyty"]) { height: calc(100dvh - var(--note-h)); }
@@ -419,6 +421,7 @@ svg { display: block; flex: none; }
   .nav .badge { position: absolute; top: 1px; right: -1px; min-width: 21px; height: 21px; padding: 0 6px; font-size: .8125rem; }
   .split { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
 }
+@media (max-width: 900px) and (min-width: 761px) { .split { grid-template-columns: 300px minmax(0, 1fr); } .row-top b { font-size: 1.0625rem; } }   /* tablet na výšku: detail nesmie byť užší než zoznam */
 @media (max-width: 1100px) { .day { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .job { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 16px; gap: 10px; } .job-a { grid-template-columns: 1fr auto; align-items: center; justify-items: start; } .job-a .btn { min-width: 150px; } .job-q { -webkit-line-clamp: 2; } .todo { padding: 12px 16px; } .free { padding: 8px 16px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr); } .pay { grid-template-columns: minmax(0, 1fr) auto; } .pay-due { grid-column: 1; } .pay .btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; } .pay-amt { grid-column: 2; grid-row: 1; } .pay:has(.btn) .pay-amt { grid-column: 1; grid-row: auto; text-align: left; } }
@@ -812,7 +815,7 @@ svg { display: block; flex: none; }
   .k3-side { padding: 16px; }
   .bar-x .seg button { padding: 0 11px; }
   .k3-date { flex: 1; }
-  .k3-date input { width: 100%; }
+  .k3-date input { width: 100%; min-width: 9em; padding-inline: 10px; font-size: 1rem; }   /* 360 px: šípky, dátum a Dnes sa zmestia do jedného riadka */
 }
 @media (min-width: 761px) and (max-width: 960px) { .bar .btn { width: 44px; padding: 0; } .bar .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* tablet: tlačidlo len s ikonou, inak sa vedľa prepínača oreže nadpis */
 @media (max-width: 359px) { .pay, .pay:has(.btn) { grid-template-columns: minmax(0, 1fr); } .pay .btn, .pay .pay-amt, .pay:has(.btn) .pay-amt { grid-column: 1; grid-row: auto; } .pay .btn { justify-self: stretch; } .pay .pay-amt { text-align: left; } }
@@ -1456,7 +1459,6 @@ function tagsOf(r, mode) {
       if (r.status === 'schvalene' && mode !== 'row') t.push(['bad', 'cash', 'Nezaplatené ' + money(dueNow(r))]);
       if (r.pay === 'faktura') t.push(['inv', 'doc', 'Faktúra, platí v hotovosti']);
       else if (r.status === 'schvalene' && r.from < TODAY && mode === 'row') t.push(['bad', 'cash', 'Nezaplatené']);
-      else if (r.status === 'caka' && mode !== 'row') t.push(['', 'cash', 'Platba na mieste']);
     }
   }
   if (mode === 'full') t.push(['plain', r.source === 'web' ? 'globe' : r.source === 'email' ? 'mail' : 'phone', SOURCES[r.source]]);
@@ -1836,7 +1838,7 @@ function vKalendar() {
    v zvolený deň; ťuknutím sa v karte vedľa ukáže, kto na parcele je a s čím príde. Zostava vecí sa dá pozrieť a upraviť priamo na parcele
    a ukladá sa pri rezervácii. Poznámka pre hosťa sa vloží do odpovede zo šablóny. */
 const C3_BASE = '../../../parcela/kempy/';
-const C3_COL = { stay: 0x5a7b95, wait: 0xffb629, free: 0xffffff, shut: 0x8e8e93 };   // obsadená je sivomodrá ako schválené v tabuľke, zelená znamená len zaplatené
+const C3_COL = { stay: 0x4a6596, wait: 0xffb629, free: 0xffffff, shut: 0x8e8e93 };   // obsadená je sivomodrá ako schválené v tabuľke, zelená znamená len zaplatené
 const C3_GROUPS = { XL: 'Parcely XL', L: 'Parcely L', M: 'Parcely M', V: 'Voľné státie', S: 'Plochy pre stany', CH: 'Chatka', U: 'Ubytovňa' };
 let c3host = null, view3d = null, c3load = '', c3full = false;
 const c3scratch = {};
@@ -2051,7 +2053,7 @@ function c3Lodge(id, day, crews) {
 
 const c3api = {
   card: false, photos: true, lodge: true, catalogBase: C3_BASE + 'katalog/',   // zábery z Blendera ako na webe pre hostí; chatka a ubytovňa sa vyberú ťuknutím na budovu
-  legend: [['Voľná', '#ffffff', 1], ['Obsadená', '#5a7b95'], ['Čaká na odpoveď', '#ffb629'], ['Zatvorená', '#8e8e93'], ['Vybraná', '#0a5bab']],
+  legend: [['Voľná', '#ffffff', 1], ['Obsadená', '#6785a6'], ['Čaká na odpoveď', '#ffb629'], ['Zatvorená', '#8e8e93'], ['Vybraná', '#0a5bab']],
   roomText: { pick: 'Vyberte, s čím hosť príde.', none: 'Hotovo', fits: 'Hotovo, zmestí sa' },
   cats: () => CAL_TYPES.map(c => ({ key: c[0], label: c[1], note: '' })),
   cat: () => ui.calType,
@@ -2590,7 +2592,7 @@ view.addEventListener('click', e => {
   if (d.more !== undefined) { ui.more = true; render(); return; }
   if (d.free) { newForm(d.free, TODAY, b); return; }
   if (d.sel) { seen(byId(d.sel)); if (PHONE.matches) go('dopyty', d.sel); else { ui.sel = d.sel; history.replaceState(null, '', '#dopyty/' + d.sel); render(); const t2 = $('#detail'); if (t2) t2.scrollTop = 0; } return; }
-  if (d.open) { ui.filter = 'vsetky'; ui.q = ''; $('#q').value = ''; const r = byId(d.open); seen(r); if (r.status === 'schvalene' && r.to < TODAY) ui.q = $('#q').value = r.name; go('dopyty', d.open); return; }
+  if (d.open) { ui.filter = 'vsetky'; ui.q = ''; $('#q').value = ''; const r = byId(d.open); seen(r); if (r.status === 'schvalene' && r.to <= TODAY) ui.q = $('#q').value = r.name; go('dopyty', d.open); return; }   // aj dnešný odchod: bežný zoznam ho už neukazuje a otvoril by sa prvý čakajúci hosť
   if (d.back !== undefined) { if (history.state && history.state.in) history.back(); else go('dopyty', null, true); return; }
   if (d.cal) { const r = byId(d.cal); ui.calType = 'all'; ui.calStart = addDays(r.from, -((dow(r.from) + 6) % 7)); go('kalendar'); requestAnimationFrame(() => { const bar2 = $('.cal-bar[data-open="' + r.id + '"]'); if (bar2) { bar2.scrollIntoView({ block: 'center', inline: 'center' }); bar2.focus({ preventScroll: true }); } }); return; }
   if (d.calmove) { ui.calStart = addDays(ui.calStart, +d.calmove); render(); return; }
@@ -2673,7 +2675,7 @@ try { if (localStorage.getItem(KEY)) occT = setTimeout(writeOcc, 600); else save
 nbs($('#note'));
 parseHash();
 /* obnovenie stránky alebo priamy odkaz na rezerváciu, ktorú úvodný filter „Čakajú“ neukazuje: filter sa prepne ako pri otvorení z kalendára, inak by sa ukázal iný hosť */
-if (ui.view === 'dopyty' && ui.sel && !listOf().some(r => r.id === ui.sel)) { const r0 = byId(ui.sel); ui.filter = 'vsetky'; if (r0.status === 'schvalene' && r0.to < TODAY) ui.q = $('#q').value = r0.name; }
+if (ui.view === 'dopyty' && ui.sel && !listOf().some(r => r.id === ui.sel)) { const r0 = byId(ui.sel); ui.filter = 'vsetky'; if (r0.status === 'schvalene' && r0.to <= TODAY) ui.q = $('#q').value = r0.name; }
 render(true);
 placeThumb(false);
 })();
