@@ -1110,13 +1110,15 @@ function seed() {
     return kitMake(l);
   }
   const mail = name => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.');
+  /* M10 je skoro štvorcová (recepcia 15. 12. 2026): vo vzorových pobytoch tam stoja len malé zostavy */
+  const TINY = [['marcopolo', ['f45s260', 0], 'set2'], ['fiat500', 'arpenaz41', 'set2'], ['summit600', 'set2', 'bike29'], ['p208', 'vail4', 'set2'], ['sunlightt58', 'set2']]; let tinyI = 0;
   function stay(u, from, to, kit) {
     const p = person(); if (!p) return null;
     const kids = R() < 0.4 ? 1 + Math.floor(R() * 2) : 0;
     let made = addDays(from, -6 - Math.floor(R() * 30)); if (made >= TODAY) made = addDays(TODAY, -1 - Math.floor(R() * 24));   // dopyt na neskorší termín prišiel najneskôr včera
     const hh = 8 + Math.floor(R() * 12), r = ok(add({ bg: true, name: p[0], country: p[1], lang: LANG[p[1]], email: mail(p[0]) + '@example.' + p[1].toLowerCase(),
       source: R() < 0.2 ? 'telefon' : R() < 0.35 ? 'email' : 'web', created: made + 'T' + pad(hh) + ':' + pad(Math.floor(R() * 6) * 10),
-      from, to, unit: u.id, adults: 2, kids, pet: R() < 0.2, elec: u.t !== 'S' && R() < 0.9, kit: kit || kitFor(u.t, kids) }), made + 'T' + pad(Math.min(21, hh + 2)) + ':15');
+      from, to, unit: u.id, adults: 2, kids, pet: R() < 0.2, elec: u.t !== 'S' && R() < 0.9, kit: kit || (k => u.id === 'M10' ? kitMake(TINY[tinyI++ % TINY.length]) : k)(kitFor(u.t, kids)) }), made + 'T' + pad(Math.min(21, hh + 2)) + ':15');
     r.vehicle = vehicleOf(r);
     if (from < TODAY) { r.paid = { m: R() < 0.7 ? 'hotovost' : 'karta', at: from }; r.events.push({ t: from + 'T' + pad(13 + Math.floor(R() * 6)) + ':10', k: 'platba', m: r.paid.m }); }
     return r;
