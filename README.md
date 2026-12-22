@@ -21,11 +21,14 @@ Blender skripty berú zámok `.blender.lock` v koreni repozitára, aby naraz neb
 
 ### Ukážky pre kempy (odkazuje na ne hlavná stránka)
 
-- `ukazky/recepcia/` – aplikácia pre majiteľa kempu na údajoch Camping Pullmann (cenník je skutočný, hostia a obsadenosť vymyslení). Druhá verzia od 22. 12. 2026, prvá ostáva v `ukazky/recepcia/v1/`. Jeden súbor, stav v `localStorage` (kľúč `KEY` v kóde), „dnes“ je pevne 14. 7. 2027.
-  - Tri časti: Dnes (čo treba doriešiť, príchody, odchody, uzávierka dňa), Kalendár (Miesta, Mapa, Tabuľka, na požiadanie 3D) a Rezervácie. Rýchla ponuka po telefóne, podržanie miesta, presun a výmena, mapka pre hosťa na tlač, správa pred príchodom.
-  - Farby stavov: zelená s fajkou znamená len prijaté peniaze („Zaplatené“). Schválené a obsadené je sivomodré, čaká je žltá, nezaplatené tehlová. Platí v zozname, na tabuli miest, na mape, v tabuľke aj v 3D.
-  - Adresa je jedna, bez `#`; prepínanie častí neplní históriu. Staré odkazy s `#` sa pri otvorení pochopia a adresa sa vyčistí. Dá sa pridať na plochu telefónu (`manifest.webmanifest`).
-  - Mapa dňa a mapka pre hosťa berú pôdorys z `../../../parcela/kempy/pullmann/plan.js` a `plan.webp`, 3D pohľad z `camp3d.js` tamtiež, preto musia byť oba repozitáre vedľa seba, lokálne aj na github.io.
+- `ukazky/recepcia/` – aplikácia pre recepciu na údajoch Camping Pullmann (cenník je skutočný, hostia a obsadenosť vymyslení). Od 22. 12. 2026 večer zjednodušená tak, aby ju bez zaučenia zvládol aj človek, ktorý s počítačom veľa nerobí; prvá verzia ostáva v `ukazky/recepcia/v1/`. Jeden súbor, stav v `localStorage` (kľúč `KEY` v kóde), „dnes“ je pevne 14. 7. 2027.
+  - **Zásada: uberať.** Na obrazovke jedna otázka a jedno zelené tlačidlo, slová namiesto ikon, zriedkavé veci pod „Viac“ alebo „Zmeniť“. Hranice, ktoré sa merajú v okne 1280 × 600: Dnes do 25 klikateľných prvkov a 130 slov, karta do 6 tlačidiel, text od 16 px, tlačidlá od 48 px.
+  - Tri časti: Dnes (voľné podľa druhu miesta, čo vybaviť, kto príde, kto odíde), Kalendár (Miesta, Mapa, Tabuľka, filter XL, L, M, Voľné státie, Stany, Ubytovanie), Rezervácie (hľadanie a štyri filtre). Žiadosť, rezervácia aj miesto sa otvárajú v jednej karte v strede obrazovky.
+  - Nová rezervácia sú štyri otázky: kedy, s čím a koľkí, kam, kto. Rozpísané okno sa ťuknutím vedľa nezavrie.
+  - Menu vždy začína dneškom, celým kempom a prázdnym hľadaním, aby si obrazovka potichu nepamätala iný deň.
+  - Farby stavov: zelená s fajkou znamená len prijaté peniaze („Zaplatené“). Obsadené a schválené je sivomodré, čaká je žltá, nezaplatené tehlová, vyradené miesto šrafované.
+  - E-mail hosťovi odíde až po čase na vrátenie; „Vrátiť späť“ to povie.
+  - Mapa berie pôdorys z `../../../parcela/kempy/pullmann/plan.js` a `plan.webp`, 3D pohľad z `camp3d.js` tamtiež, preto musia byť oba repozitáre vedľa seba, lokálne aj na github.io.
   - Vymyslenú obsadenosť pre web hostí vyrobí `node ukazky/recepcia/obsadenost.cjs` do `parcela/kempy/pullmann/obsadenost.json`; po zmene ukážkových rezervácií ho treba spustiť znova.
   - Platba `faktura` = faktúra na recepcii, platí sa v hotovosti (pri karte sa číslo faktúry nedá uviesť). Žiadosti z webu pre hostí číta z `localStorage` kľúča `mlt-kemp-dopyty-v2` (rovnaká doména github.io).
 - Web pre hostí je v repozitári `parcela` (`kempy/pullmann/`, šablóna `kempy/demo-template-app.html`; `node kempy/build-demo.js pullmann`), prvá verzia v `kempy/pullmann/v1/`. Nový web kempu s mapou okolia je v `kempy/pullmann/web/` a posiela do rezervácie termín, počet hostí a s čím prídu.
