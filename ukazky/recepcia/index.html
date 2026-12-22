@@ -1264,9 +1264,10 @@ SCR.miesto = s => {
 /* ---------- NOVÁ REZERVÁCIA: štyri kroky, na každom jedna otázka. Z voľného miesta v kalendári sa krok „Kam?“ preskočí. ---------- */
 let novy = null;
 const weekend = () => { let f = TODAY; while (dow(f) !== 5) f = addDays(f, 1); return [f, addDays(f, 2)]; };
+const volneDo = (id, d) => !SHARED(UNIT[id].t) && isFree(id, d) ? nextOn(id, d) : '';   // na mieste z kalendára sa odchod dá vybrať najviac po ďalšieho hosťa
 function nova(unit, day, from) {   // dátumy sú prázdne, z kalendára je vyplnený len príchod
   const f = day ? (day >= TODAY ? day : TODAY) : '';
-  open('n1', {}, from); novy = { from: f, to: '', max: f && !SHARED(UNIT[unit].t) ? nextOn(unit, f) : '', need: unit && isLodge(unit) ? UNIT[unit].t : '', len: 0, nevie: false, adults: 2, kids: 0, pin: unit || null, unit: null, name: '', phone: '', email: '', memo: '' }; paint(true);
+  open('n1', {}, from); novy = { from: f, to: '', max: f && volneDo(unit, f), need: unit && isLodge(unit) ? UNIT[unit].t : '', len: 0, nevie: false, adults: 2, kids: 0, pin: unit || null, unit: null, name: '', phone: '', email: '', memo: '' }; paint(true);
 }
 const zad = () => ({ from: novy.from, to: novy.to, adults: novy.adults, kids: novy.kids, pet: false, elec: isRv(novy.need), need: novy.need, len: novy.len, mover: false, cars: 1 });   // elektrina sa ráta ku karavanu a obytnému autu; všetko ostatné sa dá doplniť cez Zmeniť
 const krokTxt = n => (n > 1 ? '<b>' + (novy.pin ? mt(novy.pin) + ', ' : '') + fmtRange(novy.from, novy.to) + '</b>' : 'Nová rezervácia' + (novy.pin ? ', ' + mt(novy.pin) : '')) + ', krok ' + (novy.pin && n > 2 ? n - 1 : n) + (novy.pin ? ' z 3' : ' zo 4');
@@ -1351,7 +1352,7 @@ function kresliMapu() {
       const m = window.PLAN.miesta[u.id], on = inGroup(u, ui.type), s = stavMiesta(u.id, ui.day), ch = u.t === 'CH', f = fs * (TYPES[u.t].zone ? 1.25 : 1), X = m.o.map(p => p[0]), Y = m.o.map(p => p[1]), uz = !ch && u.id.length > 2 && u.id.length < 4 && txtW(u.id, f) > (Math.max(...X) - Math.min(...X)) * 0.86 && Math.max(...Y) - Math.min(...Y) > f * 1.9, pis = malo && u.t === 'M' ? [[u.id.slice(1), 0.35]] : uz ? [[u.id.slice(0, 1), -0.14], [u.id.slice(1), 0.8]] : [[u.id, ch ? 0 : 0.35]];   // úzka parcela: písmeno a číslo pod sebou
       return '<g class="' + (s[3] ? 'sh' : s[0] ? 'oc' : 'fr') + (TYPES[u.t].zone ? ' zo' : '') + (on ? '' : ' dim') + (u.id === ui.ukaz ? ' tu' : '') + '"' + (on ? ' role="button" tabindex="0" data-a="miesto" data-id="' + u.id + '" aria-label="' + esc(unitTxt(u.id) + ', ' + (s[2] ? s[2] + ' ' : '') + s[1]) + '"' : ' aria-hidden="true"') + '><polygon points="' + m.o.map(p => p.join(',')).join(' ') + '"/>' + pis.map(q => '<text' + (ch || u.t === 'U' ? ' class="un"' : '') + ' x="' + (ch && malo ? Math.max(...X) - txtW(q[0], f) / 2 - 40 : m.c[0]).toFixed(0) + '" y="' + (m.c[1] + (ch ? (malo ? 40 + f * 0.85 : 42 + f * 0.8) : f * q[1])).toFixed(0) + '" font-size="' + f.toFixed(0) + '">' + q[0] + '</text>').join('') + '</g>';
     }).join('') + BUDOVY.map(([nazov, x, y, len]) => {   // popis sa celý zmestí do výrezu; keď je budova ďaleko za okrajom, neukáže sa
-      const t = malo ? nazov.split(' ')[0] : nazov, w = txtW(t, fs) / 2 + 8, X = Math.min(b[0] + b[2] - w, Math.max(b[0] + w, x)), Y = Math.min(b[1] + b[3] - fs * 0.32, y); return Math.abs(X - x) > w || Y < b[1] + fs * 1.5 || y - Y > 60 || malo && len ? '' : '<text class="un" x="' + X.toFixed(0) + '" y="' + Y + '" font-size="' + (fs * 0.95).toFixed(0) + '">' + t + '</text>';
+      const t = malo ? nazov.split(' ')[0] : nazov, w = txtW(t, fs) / 2 + 8, X = Math.min(b[0] + b[2] - w, Math.max(b[0] + w, x)), Y = Math.min(b[1] + b[3] - fs * 0.32, y); return Math.abs(X - x) > w || Y < b[1] + fs * 1.5 || y - Y > 60 || malo && len ? '' : '<text class="un" x="' + X.toFixed(0) + '" y="' + Y + '" font-size="' + fs.toFixed(0) + '">' + t + '</text>';
     }).join('') + '</svg>'; if (ui.ukaz) { const g = $('.tu', el); if (g) g.focus({ preventScroll: true }); }
   });
 }
@@ -1507,7 +1508,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target, s = KS[KS.length - 1];
   if (t.id === 'ineS' && t.value) A.vyber({ v: t.value }); else if (t.id === 'denV') { if (t.value > '2000') { ui.day = t.value; ui.start = monday(t.value); ui.ukaz = ''; render(); if (view3d) view3d.update(); } } else if (t.id === 'n3S' && t.value) A.n3({ v: t.value }); else if (t.id === 'nFrom' || t.id === 'nTo') {   // kým sa rok ešte píše, dátum sa neberie
-    const v = t.value > '2000' ? t.value : ''; if (t.id === 'nFrom') { novy.from = v < TODAY ? '' : v; $('#nTo').min = addDays(novy.from || TODAY, 1); if (novy.to && novy.to <= novy.from) $('#nTo').value = novy.to = ''; } else novy.to = v; $('#nN').textContent = nociTxt(); $('#eN').hidden = true;
+    const v = t.value > '2000' ? t.value : ''; if (t.id === 'nFrom') { novy.from = v < TODAY ? '' : v; $('#nTo').max = novy.max = novy.pin && novy.from ? volneDo(novy.pin, novy.from) : ''; $('#nTo').min = addDays(novy.from || TODAY, 1); if (novy.to && novy.to <= novy.from) $('#nTo').value = novy.to = ''; } else novy.to = v; $('#nN').textContent = nociTxt(); $('#eN').hidden = true;
   }
   else if (t.id === 'nA') novy.adults = +t.value; else if (t.id === 'nK') novy.kids = +t.value; else if (t.id === 'prTo' && t.value > byId(s.id).to) { s.to = t.value; paint(); } else if (t.id === 'tK' || t.id === 'tL') { s.k = $('#tK').value; s.l = $('#tL').value; paint(); }
 });
