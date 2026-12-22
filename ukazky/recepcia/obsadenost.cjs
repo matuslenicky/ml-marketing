@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace
 const from = html.indexOf("'use strict';"), to = html.lastIndexOf('/*', html.indexOf('\n   Rozhranie\n'));   // údaje a pravidlá, bez rozhrania
 if (from < 0 || to < from) throw new Error('index.html má iný tvar, časť s údajmi sa nenašla');
 const none = { addEventListener() {}, getItem: () => null, setItem() {}, removeItem() {}, search: '' };
-const o = new Function('window', 'location', 'localStorage', 'document', html.slice(from, to) + '\nDB = seed(); ix = null; return { occ: occupancy(), parcels: PARCELS.map(u => u.id) };')(none, none, none, none);
+const o = new Function('window', 'location', 'localStorage', 'document', html.slice(from, to) + '\nDB = seed(); return { occ: occupancy(), parcels: PARCELS.map(u => u.id) };')(none, none, none, none);
 fs.writeFileSync(out, JSON.stringify(o.occ));
 const free = (a, b) => o.parcels.filter(id => !(o.occ.miesta[id] || []).concat(o.occ.zatvorene[id] || []).some(x => x[0] < b && a < x[1]));
 console.log(out, Math.round(JSON.stringify(o.occ).length / 1024) + ' kB');
