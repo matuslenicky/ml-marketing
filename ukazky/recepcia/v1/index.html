@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Recepcia – ukážka aplikácie pre kemp, prvá verzia | ML&amp;T Marketing</title>
+<title>Recepcia – ukážka aplikácie pre kemp, prvá verzia | Kempnote</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Recepcia – aplikácia pre kemp (ukážka)">
 <meta property="og:description" content="Dopyty, kalendár obsadenosti, platby a odpovede hosťom v piatich jazykoch. Hostia a rezervácie sú vymyslené.">
@@ -762,7 +762,7 @@ svg { display: block; flex: none; }
 </style>
 </head>
 <body>
-<p class="note" id="note" role="note"><span><strong>Ukážka aplikácie od <a href="../../../index.html">ML&amp;T Marketing</a>.</strong> Nie je to systém kempu: hostia a rezervácie sú vymyslené, e-maily sa neodosielajú a všetko ostáva len vo vašom prehliadači.</span></p>
+<p class="note" id="note" role="note"><span><strong>Ukážka aplikácie od <a href="../../../index.html">Kempnote</a>.</strong> Nie je to systém kempu: hostia a rezervácie sú vymyslené, e-maily sa neodosielajú a všetko ostáva len vo vašom prehliadači.</span></p>
 
 <div class="app">
   <aside class="rail">
@@ -2059,7 +2059,7 @@ function render(moved) {
   const v = VIEWS.find(x => x[0] === ui.view);
   $('#title').textContent = v[1];
   $('#subtitle').textContent = ui.view === 'prehlad' ? 'Dnes je ' + fmtLong(TODAY) : ui.view === 'dopyty' ? 'Web, e-mail aj telefón na jednom mieste' : ui.view === 'kalendar' ? (ui.calMode === '3d' ? c3Sub() : 'Schválené rezervácie sa zapíšu samy') : ui.view === 'platby' ? 'Hotovosť, karta aj faktúry' : 'Odpovede hosťom v piatich jazykoch';
-  document.title = v[1] + ' – Recepcia (ukážka) | ML&T Marketing';
+  document.title = v[1] + ' – Recepcia (ukážka) | Kempnote';
   bar.classList.toggle('has-search', ui.view === 'dopyty');
   const fk = focusKey();
   $('#barX').innerHTML = ui.view === 'kalendar' ? seg('calmode', [['tab', 'Tabuľka'], ['3d', '3D']], ui.calMode, 'Zobrazenie kalendára') : ''; dressSegs($('#barX'));

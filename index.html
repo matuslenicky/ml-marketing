@@ -3,25 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ML&amp;T Marketing – kemp v 3D a rezervácie v jednej aplikácii</title>
-<meta name="description" content="Kemp v 3D, v ktorom hosť hneď dostane najlepšie voľné miesto s cenou, a aplikácia Recepcia, kde majiteľ schváli žiadosť jedným klikom a má kalendár aj platby pokope.">
+<title>Kempnote – kemp v 3D a rezervácie podľa vášho kempu</title>
+<meta name="description" content="Web, na ktorom si hosť vyberie miesto vo vašom kempe v 3D, a aplikácia Recepcia pre vás. Miesta, prípojky, ceny aj pravidlá nastavíme podľa vášho kempu, malého aj veľkého.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
-<meta property="og:title" content="ML&amp;T Marketing – kemp v 3D a rezervácie v jednej aplikácii">
-<meta property="og:description" content="Hosť hneď dostane najlepšie voľné miesto s cenou. Majiteľ žiadosť schváli jedným klikom v aplikácii Recepcia.">
+<meta property="og:title" content="Kempnote – kemp v 3D a rezervácie podľa vášho kempu">
+<meta property="og:description" content="Každý kemp funguje inak. Miesta, prípojky, ceny aj pravidlá nastavíme podľa vášho, hosť si vyberie miesto v 3D a vy schválite jedným klikom.">
+<meta property="og:site_name" content="Kempnote">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://matuslenicky.github.io/ml-marketing/">
 <meta property="og:locale" content="sk_SK">
 <meta property="og:image" content="https://matuslenicky.github.io/ml-marketing/assets/img/nahlad-odkazu.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kemp v 3D s farebne označenými voľnými parcelami">
+<meta property="og:image:alt" content="Ukážka kempu v 3D s farebne označenými voľnými miestami">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://matuslenicky.github.io/ml-marketing/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232d4654'/%3E%3Cpath d='M12 44V20h6.4l6.6 13 6.600-13H38v24h-6V31l-4.800 9.500h-4.400L18 31v13zM43 44V20h6v18.500h8.500V44z' fill='%23fff'/%3E%3Crect x='43' y='48' width='14.500' height='4' rx='2' fill='%23c6cfd3'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <style>
-/* Pokojná paleta: biela, jemná teplá sivá a tlmená bridlicová. Farbu nesú len tlačidlá a drobné detaily.
+/* Pokojná paleta: biela, jemná teplá sivá a tlmená bridlicová. Farbu nesú len tlačidlá, kresby kempov a drobné detaily.
    Vzhľad v duchu Apple: systémové písmo (SF Pro na Apple zariadeniach, Segoe UI Variable na Windows,
    Roboto na Androide), nadpisy s tesným trackingom, veľa vzduchu a mäkké viacvrstvové tiene namiesto čiar. */
 :root {
@@ -37,18 +40,16 @@
   --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --wrap: 1180px;
-  --gutter: clamp(24px, 5vw, 64px);
-  --sec-y: clamp(72px, 9vw, 128px);
+  --gutter: clamp(20px, 5vw, 64px);
+  --sec-y: clamp(54px, 7.4vw, 112px);
   --r-xl: 36px;
   --r-lg: 28px;
   --r-md: 22px;
   --r-sm: 14px;
   /* Tiene skladané z vrstiev: tesný kontakt + blízky + ďaleký mäkký tieň. */
   --sh-card: 0 1px 2px rgba(0, 0, 0, 0.034), 0 6px 16px -4px rgba(0, 0, 0, 0.051), 0 24px 48px -20px rgba(0, 0, 0, 0.136);
-  --sh-lift: 0 2px 4px rgba(0, 0, 0, 0.043), 0 16px 32px -10px rgba(0, 0, 0, 0.119), 0 44px 80px -30px rgba(0, 0, 0, 0.255);
-  --sh-device: 0 0 0 1px rgba(0, 0, 0, 0.051), 0 2px 6px rgba(0, 0, 0, 0.051), 0 18px 36px -14px rgba(0, 0, 0, 0.204), 0 48px 96px -40px rgba(0, 0, 0, 0.272);
+  --sh-window: 0 0 0 1px rgba(28, 38, 45, 0.06), 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -28px rgba(0, 0, 0, 0.25);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1.4 1.4 6.6 7l-5.2 5.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
@@ -61,9 +62,12 @@ a { color: inherit; }
 h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 fieldset { border: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
 button { font: inherit; color: inherit; letter-spacing: inherit; }
 /* Tracking podľa veľkosti: veľké písmo tesnejšie, text pri nule; riadkovanie naopak. */
 h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.hero-lead, .sec-head p, .sec-note, .po-cmp p { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 .on-blue :focus-visible { outline-color: var(--white); }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
@@ -73,9 +77,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .skip:focus { left: 8px; }
 
 /* Tlačidlá: pilulky, plné a obrysové */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 28px; border-radius: 999px; border: 1.5px solid var(--brand); background: var(--brand); color: var(--white); font: 500 1.0625rem/1.1 var(--text); letter-spacing: -0.012em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.1s ease-out; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 28px; border-radius: 999px; border: 1.5px solid var(--brand); background: var(--brand); color: var(--white); font: 500 1.0625rem/1.1 var(--text); letter-spacing: -0.012em; text-align: center; text-decoration: none; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.1s ease-out; }
 /* odozva hneď pri stlačení, nie až po pustení */
-.btn:active, .show-tab:active, .menu-btn:active, .faq-list summary:active { transform: scale(0.97); }
+.btn:active, .show-tab:active, .menu-btn:active, .faq-list summary:active, .typ:active .typ-in, .chip:active > span { transform: scale(0.97); }
 .btn-line { background: transparent; color: var(--brand); border-color: var(--brand); }
 .btn-small { min-height: 44px; padding: 0 20px; font-size: 0.9375rem; }
 @media (hover: hover) {
@@ -89,8 +93,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 @media (prefers-reduced-transparency: reduce) { .top { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .top { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 var(--ink); } }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
-.brand { display: inline-flex; align-items: baseline; gap: 6px; min-height: 44px; padding-block: 10px; text-decoration: none; font: 600 1.125rem/1 var(--display); letter-spacing: -0.022em; color: var(--ink); }
-.brand b { font-weight: 800; color: var(--brand); letter-spacing: -0.035em; font-size: 1.25rem; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--ink); --l-list: var(--brand); --l-riad: var(--white); }
+.logo { display: block; height: 33px; width: auto; }
 .nav { display: none; align-items: center; gap: 0; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font: 400 0.875rem/1 var(--text); letter-spacing: -0.006em; color: rgba(28, 38, 45, 0.82); transition: color 0.2s; }
 @media (hover: hover) { .nav a:hover { color: var(--brand); } }
@@ -117,69 +121,139 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 }
 
 /* Úvod: nadpis v strede, pod ním ukážka na pokojnom sivom pódiu */
-.hero { padding: clamp(40px, 6vw, 88px) 0 clamp(56px, 7vw, 104px); }
-.hero-in { display: grid; gap: clamp(40px, 5vw, 68px); }
+.hero { padding: clamp(32px, 4.6vw, 72px) 0 clamp(48px, 6vw, 88px); }
+.hero-in { display: grid; gap: clamp(32px, 3.8vw, 56px); }
 .hero-copy { display: grid; justify-items: center; text-align: center; }
 .hero h1 { font-size: clamp(2.25rem, 1.2rem + 4.2vw, 4.25rem); line-height: 1.05; letter-spacing: -0.028em; max-width: 14em; }
-.hero-lead { margin-top: clamp(18px, 2vw, 26px); max-width: 35em; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem); line-height: 1.5; letter-spacing: -0.014em; color: var(--muted); }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: clamp(26px, 2.6vw, 34px); }
+.hero-lead { margin-top: clamp(16px, 1.8vw, 24px); max-width: 36em; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem); line-height: 1.5; letter-spacing: -0.014em; color: var(--muted); }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: clamp(22px, 2.4vw, 32px); }
+@media (max-width: 479px) { .hero-cta { display: grid; grid-template-columns: auto auto; gap: 10px; width: 100%; } .hero-cta .btn { padding-inline: 8px; } }
+.hero-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin-top: 20px; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
+.hero-facts li { padding-left: 22px; }
+/* fajka pred krátkymi bodmi (úvod, cenník) */
+.hero-facts li, .cena li { position: relative; }
+.hero-facts li::before, .cena li::before { content: ""; position: absolute; left: 2px; top: 0.4em; width: 10px; height: 5.5px; border-left: 1.75px solid var(--brand); border-bottom: 1.75px solid var(--brand); transform: rotate(-45deg); }
 
-/* Ukážky v úvode: segmented control + okno prehliadača s mäkkým tieňom */
-.show { background: var(--tint); color: var(--ink); border-radius: var(--r-xl); padding: clamp(14px, 3vw, 44px) clamp(14px, 4vw, 56px) clamp(20px, 3vw, 44px); overflow-x: clip; }
+/* telefón: ukážku kempu vidno hneď na prvej obrazovke, krátke body idú až pod ňu */
+@media (max-width: 559px) {
+  .hero { padding-top: 20px; }
+  .hero-in { gap: 0; }
+  .hero-copy { display: contents; }
+  .hero h1, .hero-lead { justify-self: center; text-align: center; }
+  .hero h1 { font-size: 2rem; }
+  .hero-lead { margin-top: 12px; font-size: 1.0625rem; line-height: 1.45; }
+  .hero-cta { margin-top: 16px; }
+  .hero-cta .btn { min-height: 48px; }
+  .show { order: 1; margin-top: 20px; }
+  .hero-facts { order: 2; margin-top: 18px; }
+}
+
+/* Ukážky v úvode: segmented control + okno prehliadača s mäkkým tieňom; v lište okna je vždy napísané, že je to ukážka */
+.show { background: var(--tint); color: var(--ink); border-radius: var(--r-xl); padding: clamp(10px, 3vw, 40px) clamp(14px, 4vw, 56px) clamp(20px, 3vw, 40px); overflow-x: clip; }
 .show-tabs { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: min(100%, 400px); margin-inline: auto; padding: 4px; background: rgba(28, 38, 45, 0.07); border-radius: 999px; }
 .show-thumb { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--white); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.06); pointer-events: none; }
 .show-tab { position: relative; z-index: 1; min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 500; font-size: 0.9375rem; letter-spacing: -0.008em; cursor: pointer; transition: color 0.2s, transform 0.1s ease-out; }
 .show-tab[aria-selected="true"] { background: var(--white); color: var(--ink); font-weight: 600; }
 .has-thumb .show-tab[aria-selected="true"] { background: transparent; }
-.show .frame { touch-action: pan-y; }
-.show-panel { margin-top: clamp(16px, 2.6vw, 32px); }
+.show-panel { margin-top: clamp(10px, 2.2vw, 28px); }
 .show-panel[hidden] { display: none; }
-.show .frame { max-width: 1000px; margin-inline: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(28, 38, 45, 0.06), 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -28px rgba(0, 0, 0, 0.25); }
-.show .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-/* telefón: zmenšený záber z počítača (310 px) sa nedá prečítať, preto záber z telefónu bez lišty prehliadača */
-@media (max-width: 559px) { .show .frame img { aspect-ratio: 4 / 5; } .show .frame::before, .show .frame::after { display: none; } }
-.work .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-.show-foot { display: grid; gap: 16px; max-width: 1000px; margin: clamp(18px, 2.2vw, 26px) auto 0; padding-inline: 4px; }
+.frame { position: relative; max-width: 1000px; margin-inline: auto; border-radius: 16px; overflow: hidden; background: var(--white); box-shadow: var(--sh-window); touch-action: pan-y; }
+.frame-bar { display: flex; align-items: center; justify-content: center; height: 36px; background: radial-gradient(circle at 18px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 34px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 50px 18px, #d8dcda 4.5px, transparent 5px), #f7f8f7; }
+.frame-bar span { padding: 4px 14px; border-radius: 8px; background: #e8ebe9; color: var(--muted); font: 500 0.8125rem/1.3 var(--text); letter-spacing: 0; white-space: nowrap; }
+.frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+@media (max-width: 559px) { .frame-bar { padding: 0 8px 0 60px; } .frame-bar span { padding-inline: 10px; } }
+/* telefón: zmenšený záber z počítača (310 px) sa nedá prečítať, preto záber z telefónu */
+@media (max-width: 559px) { .frame img { aspect-ratio: 4 / 5; } }
+.show-foot { display: grid; gap: 14px; max-width: 1000px; margin: clamp(16px, 2vw, 24px) auto 0; padding-inline: 4px; }
 @media (min-width: 560px) { .show-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
-.show-cap { font-size: 1.0625rem; line-height: 1.45; color: var(--muted); min-height: 4.6em; }
+.show-cap { font-size: 1.0625rem; line-height: 1.45; color: var(--muted); }
 .show-cap b { display: block; margin-bottom: 4px; color: var(--ink); font: 600 1.25rem/1.25 var(--display); letter-spacing: -0.02em; }
+.demo-note { max-width: 1000px; margin: 16px auto 0; padding: 14px 4px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; line-height: 1.45; letter-spacing: -0.006em; }
 
 /* Sekcie: pokojný rytmus bielej a sivej, hlavička v strede */
 .sec { padding: var(--sec-y) 0; }
 .sec-tint { background: var(--tint); }
-.sec-head { display: grid; justify-items: center; gap: clamp(14px, 1.6vw, 20px); max-width: 54rem; margin-inline: auto; text-align: center; }
-.sec-head h2 { font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem); line-height: 1.1; letter-spacing: -0.026em; max-width: 18em; }
+.sec-head { display: grid; justify-items: center; gap: clamp(12px, 1.4vw, 18px); max-width: 54rem; margin-inline: auto; text-align: center; }
+.sec-head h2, .sec-head h3 { font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem); line-height: 1.1; letter-spacing: -0.026em; max-width: 18em; }
+.sec-head h3 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
 .sec-head p { color: var(--muted); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.5; letter-spacing: -0.014em; max-width: 36em; }
-.kicker { display: block; margin-bottom: 14px; font: 600 0.9688rem/1.3 var(--text); color: var(--brand); }
+.sec-sub { margin-top: clamp(50px, 6.4vw, 96px); }
+.kicker { display: block; margin-bottom: 8px; font: 600 0.9375rem/1.3 var(--text); color: var(--brand); }
 
-/* Vyskúšajte si to sami: dve rovnaké karty */
-.works { display: grid; gap: clamp(16px, 2vw, 24px); margin-top: clamp(36px, 4vw, 56px); }
-@media (min-width: 760px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; margin-inline: auto; } }
-.work { display: flex; flex-direction: column; background: var(--white); border-radius: var(--r-lg); box-shadow: var(--sh-card); overflow: hidden; text-decoration: none; color: var(--ink); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
-.work[href]:active { transform: scale(0.985); transition-duration: 0.1s; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .work[href]:hover { transform: translateY(-4px); box-shadow: var(--sh-lift); }
-  .work[href]:hover:active { transform: translateY(-4px) scale(0.985); }
+/* Čo kemp, to iné podmienky: výber podobného kempu (kreslené plány) mení stĺpec „U vás“ v porovnaní s ukážkou */
+.sprite { position: absolute; }
+.typy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: clamp(28px, 3.4vw, 48px); }
+@media (min-width: 720px) { .typy { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 18px); } }
+.typ { position: relative; display: block; }
+.typ input, .chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.typ-in { display: block; height: 100%; padding: 6px; border-radius: 22px; background: var(--white); box-shadow: 0 0 0 1px var(--line); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.1s ease-out; }
+.typ svg, .rozsah svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; }
+.typ b { display: block; text-wrap: balance; padding: 10px 6px 8px; text-align: center; font: 600 clamp(0.9063rem, 0.85rem + 0.24vw, 1.0625rem)/1.2 var(--display); letter-spacing: -0.014em; }
+.typ input:checked + .typ-in { background: var(--brand); color: var(--white); box-shadow: 0 0 0 1px var(--brand), 0 14px 28px -14px rgba(45, 70, 84, 0.6); }
+.typ input:focus-visible + .typ-in { outline: 3px solid var(--brand); outline-offset: 3px; }
+@media (hover: hover) { .typ:hover input:not(:checked) + .typ-in { box-shadow: 0 0 0 1.5px var(--brand); } }
+/* telefón: v riadku najprv „u vás“, pod tým sivým, ako je to v ukážke */
+.cmp { position: relative; margin-top: 12px; padding: 18px 20px 4px; border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
+.cmp-head span { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.3; letter-spacing: 0; }
+.cmp-head b { display: block; font: 600 1.25rem/1.2 var(--display); letter-spacing: -0.02em; }
+.cmp-head small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.875rem; line-height: 1.35; letter-spacing: 0; }
+.cmp-head > :nth-child(-n+2) { display: none; }
+.cmp-head { padding-bottom: 14px; }
+.cmp-row { display: grid; gap: 3px; padding: 13px 0; border-top: 1px solid var(--line); }
+.cmp-row h3 { font: 600 0.875rem/1.35 var(--text); letter-spacing: 0; color: var(--brand); }
+.cmp-u { order: 2; display: grid; font-weight: 500; line-height: 1.38; }
+.cmp-p { order: 3; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; letter-spacing: -0.006em; }
+.cmp-u p { display: none; }
+.cmp[data-typ="voda"] [data-pre="voda"], .cmp[data-typ="chatky"] [data-pre="chatky"], .cmp[data-typ="glamping"] [data-pre="glamping"], .cmp[data-typ="velky"] [data-pre="velky"] { display: block; opacity: 1; visibility: visible; animation: riadok 0.3s var(--ease); }
+@keyframes riadok { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .cmp-u p { animation: none !important; } }
+.po-cmp { display: grid; justify-items: center; gap: 16px; margin-top: clamp(24px, 2.8vw, 36px); text-align: center; color: var(--muted); }
+@media (min-width: 860px) {
+  .cmp { --l: 10rem; --m: 28px; margin-top: 28px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  /* biely stĺpec „U vás“ cez všetky riadky */
+  .cmp::before { content: ""; position: absolute; inset: 0 0 0 auto; width: calc((100% - var(--l)) / 2); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
+  .cmp-head, .cmp-row { position: relative; grid-template-columns: var(--l) minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: baseline; }
+  .cmp-head { display: grid; padding: 24px 0 18px; }
+  .cmp-head > :nth-child(-n+2) { display: block; }
+  .cmp-row { padding: 0; }
+  .cmp-row > *, .cmp-head > * { padding: 15px var(--m) 15px 0; }
+  .cmp-head > * { padding-block: 0; }
+  .cmp-row > :last-child, .cmp-head > :last-child { padding-left: var(--m); }
+  .cmp-row h3 { font-size: 1.0625rem; letter-spacing: -0.012em; }
+  .cmp-row > * { order: 0; font-size: 1.0625rem; line-height: 1.42; letter-spacing: -0.012em; }
+  .cmp-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* v stĺpcoch ho nahrádza hlavička, čítačka ho potrebuje */
+  /* všetky štyri znenia ležia na sebe, riadok je vždy vysoký podľa najdlhšieho a stránka pri prepnutí neposkočí */
+  .cmp-u p { display: block; grid-area: 1 / 1; opacity: 0; visibility: hidden; }
 }
-.work-media { position: relative; padding: clamp(20px, 2.6vw, 36px); }
-.work-body { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 0 clamp(22px, 2.6vw, 36px) clamp(26px, 2.8vw, 36px); }
-.work-body h3 { font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.022em; }
-.work-body p { color: var(--muted); font-size: 1rem; line-height: 1.5; }
-.work-link { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 4px; font-weight: 500; color: var(--brand); text-decoration: none; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
-.work-link::after { content: ""; flex: none; width: 7px; height: 12px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; transition: transform 0.3s var(--ease); }
-@media (hover: hover) {
-  .work[href]:hover .work-link { text-decoration-line: underline; }
-  .work[href]:hover .work-link::after { transform: translateX(3px); }
+
+/* Čo systém vie: štyri karty so zábermi z ukážky; záber je výrez, aby sa na ňom dalo niečo prečítať */
+.demos { display: grid; gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(32px, 4vw, 56px); }
+@media (min-width: 640px) { .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.demo { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: var(--r-lg); background: var(--tint); }
+.demo-copy { padding: clamp(24px, 2.8vw, 38px) clamp(20px, 2.8vw, 38px) 0; }
+.demo-copy h3 { font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem); line-height: 1.15; letter-spacing: -0.024em; }
+.demo-copy p { margin-top: 10px; max-width: 32em; color: var(--muted); line-height: 1.5; }
+.demo-media { position: relative; align-self: end; height: clamp(208px, 25vw, 320px); margin: clamp(20px, 2.4vw, 30px) 0 0 clamp(20px, 2.8vw, 38px); border-radius: 16px 0 0 0; overflow: hidden; background: var(--white); box-shadow: var(--sh-window); }
+.demo-media img { width: calc(100% * var(--z, 1.3)); max-width: none; transform: translate(calc(-1 * var(--x, 0%)), calc(-1 * var(--y, 0%))); }
+.demo-tag { position: absolute; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); color: var(--ink); font: 600 0.8125rem/1.2 var(--text); letter-spacing: 0; }
+.demo-izba { --z: 1.385; --x: 26.6%; --y: 6%; }
+.demo-mapa { --z: 1.36; --x: 18%; --y: 7%; }
+@media (max-width: 799px) {
+  .demo-parcela { --z: 1.75; }
+  .demo-izba { --z: 1.8; --x: 36%; --y: 22.6%; }
+  .demo-mapa { --z: 1.8; --x: 18%; --y: 13%; }
 }
-.frame { position: relative; border-radius: 14px; overflow: hidden; background: var(--white); box-shadow: var(--sh-device); }
-.frame::before { content: ""; display: block; height: 30px; background: radial-gradient(circle at 16px 15px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 32px 15px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 48px 15px, #d8dcda 4.5px, transparent 5px), #f7f8f7; }
-.frame::after { content: ""; position: absolute; top: 8px; left: 50%; width: min(36%, 260px); height: 14px; transform: translateX(-50%); border-radius: 7px; background: #e8ebe9; }
-.frame img { width: 100%; }
+.demo-tel { width: min(100% - 2 * var(--gutter), 262px); margin-inline: auto; padding: 9px 9px 0; border-radius: 40px 40px 0 0; background: #1c1c1e; }
+.demo-tel span:first-child { display: block; height: 100%; padding-top: 40px; border-radius: 32px 32px 0 0; overflow: hidden; background: #f5f5f7; }
+.demo-tel img { width: 100%; clip-path: inset(var(--y) 0 0); --y: 28%; }
+/* štítok na telefóne sedí v čiernom výreze hore, aby nezakrýval tlačidlá */
+.demo-tel .demo-tag { top: 15px; right: auto; bottom: auto; left: 50%; transform: translateX(-50%); background: #1c1c1e; box-shadow: none; color: var(--white); }
+@media (max-width: 799px) { .demo-tel img { --y: 52.6%; } }
 
 /* Videá: počítač a mobil vedľa seba v rovnakej výške (pomer stĺpcov 16:9 ku 9:16), na mobile pod sebou, mobilné prvé */
-.vids { display: grid; gap: 32px clamp(16px, 2vw, 24px); margin-top: clamp(36px, 4vw, 56px); }
+.vids { display: grid; gap: 28px clamp(16px, 2vw, 24px); margin-top: clamp(28px, 3.4vw, 48px); }
 .vid { display: grid; gap: 14px; min-width: 0; }
-.vid-tel { order: -1; width: min(100%, 340px); justify-self: center; }
+.vid-tel { order: -1; width: min(100%, 260px); justify-self: center; }
 @media (min-width: 900px) {
   .vids { grid-template-columns: minmax(0, 3.16fr) minmax(0, 1fr); align-items: start; }
   .vid-tel { order: 0; width: auto; justify-self: stretch; }
@@ -198,178 +272,142 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 .vid figcaption { display: grid; gap: 2px; padding-inline: 4px; }
 .vid figcaption b { font: 600 1.125rem/1.3 var(--display); letter-spacing: -0.018em; }
 .vid figcaption span { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
-/* časti videa: ťuknutím sa prehliadka pustí od nich */
+/* časti videa: ťuknutím sa prehliadka pustí od nich; na telefóne jeden riadok na posúvanie prstom */
 .vid-ch { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0 4px; list-style: none; }
-.vid-ch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tint); color: var(--ink); font: 500 0.9375rem/1.2 var(--text, inherit); cursor: pointer; transition: background-color 0.2s, transform 0.1s ease-out; }
+.vid-ch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tint); color: var(--ink); font: 500 0.9375rem/1.2 var(--text, inherit); white-space: nowrap; cursor: pointer; transition: background-color 0.2s, transform 0.1s ease-out; }
 .vid-ch button:active { transform: scale(0.97); }
 .vid-ch i { color: var(--muted); font-style: normal; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .vid-ch button:hover { background: var(--line); } }
 @media (pointer: coarse) { .vid-ch button { min-height: 44px; } }
-.works-h { margin-top: clamp(64px, 7vw, 96px); text-align: center; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.024em; }
-.works-h + .works { margin-top: clamp(24px, 3vw, 36px); }
+@media (max-width: 699px) { .vid-ch { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; scrollbar-width: none; } .vid-ch::-webkit-scrollbar { display: none; } }
+.vyskusat { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(28px, 3vw, 40px); }
 
-/* Balíky */
-.packs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px clamp(14px, 1.6vw, 20px); margin-top: clamp(44px, 5vw, 72px); align-items: stretch; }
-@media (min-width: 640px) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 980px) { .packs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pack { position: relative; display: flex; flex-direction: column; padding: clamp(28px, 2.8vw, 40px); border-radius: var(--r-lg); background: var(--tint); color: var(--ink); }
-.pack h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.022em; }
-.pack-for { margin-top: 10px; color: var(--muted); font-size: 1rem; line-height: 1.45; }
-/* rovnaká výška popisu len keď sú karty vedľa seba; v jednom stĺpci by ostala prázdna medzera */
-@media (min-width: 640px) { .pack-for { min-height: 2.9em; } }
-/* tri úzke stĺpce: popis môže mať tri riadky, ceny ostanú v jednej línii */
-@media (min-width: 980px) and (max-width: 1199px) { .pack-for { min-height: 4.35em; } }
-.pack-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 28px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
-/* ceny vo všetkých kartách v jednej línii: popis ceny vždy pod sumou, blok cien rovnako vysoký */
-@media (min-width: 640px) {
-  .pack-price { align-content: flex-start; min-height: calc(clamp(2.5rem, 2rem + 1.4vw, 3.25rem) + 4px + 2 * 1.35 * 0.9375rem + 26px); }
-  .pack-price span { flex-basis: 100%; }
-}
-.pack-price strong { font: 600 clamp(2.5rem, 2rem + 1.4vw, 3.25rem)/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
-.pack-price span { font-size: 0.9375rem; color: var(--muted); line-height: 1.35; letter-spacing: -0.006em; }
-.pack ul { display: grid; gap: 12px; margin: 24px 0 32px; }
-.pack li { position: relative; padding-left: 28px; font-size: 1rem; line-height: 1.45; }
-.pack li::before { content: ""; position: absolute; left: 3px; top: 0.42em; width: 11px; height: 6px; border-left: 1.75px solid var(--brand); border-bottom: 1.75px solid var(--brand); transform: rotate(-45deg); }
-.pack .btn { margin-top: auto; align-self: stretch; }
-/* štítok sedí na hornej hrane karty, s názvom sa nikdy nezrazí */
-.pack-tag { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 7px 14px; border-radius: 999px; background: var(--brand); color: var(--white); font: 600 0.8125rem/1 var(--text); letter-spacing: 0; }
-.pack.best { background: var(--white); box-shadow: inset 0 0 0 1.5px var(--brand), var(--sh-card); }
-/* Dva stĺpce (tablet): tretí balík nenechávame osamote v polovici riadka. */
-@media (min-width: 640px) and (max-width: 979px) {
-  .packs > .pack:nth-child(3):last-child { grid-column: 1 / -1; }
-  .packs > .pack:nth-child(3):last-child ul { grid-template-columns: 1fr 1fr; column-gap: 24px; }
-  .packs > .pack:nth-child(3):last-child .pack-for { min-height: 0; }
-}
-.sec-note { max-width: 62ch; margin: clamp(28px, 3vw, 40px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
+/* Cena: jedna hlavná karta s rozpätím podľa veľkosti kempu, vedľa dve menšie */
+.ceny { display: grid; gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(32px, 4vw, 56px); }
+@media (min-width: 900px) { .ceny { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } .cena-hl { grid-row: span 2; } }
+.cena { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 2.8vw, 38px) clamp(20px, 2.8vw, 38px); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
+.cena-hl { box-shadow: inset 0 0 0 1.5px var(--brand), var(--sh-card); }
+.cena h3 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.022em; }
+.cena p { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.cena h3 + p { margin-top: 8px; }
+.cena strong { font: 600 clamp(1.875rem, 1.2rem + 2.6vw, 3rem)/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cena .btn { margin-top: 24px; }
+.rozsah { display: grid; grid-template-columns: auto minmax(20px, 1fr) auto; align-items: end; gap: 6px clamp(10px, 1.6vw, 24px); width: 100%; margin-top: 24px; }
+.rozsah svg { width: clamp(84px, 11vw, 132px); margin-bottom: 14px; border-radius: 12px; }
+.rozsah div { display: grid; gap: 5px; }
+.rozsah div:last-child { justify-items: end; }
+.rozsah small { color: var(--muted); font-size: 0.9375rem; line-height: 1.2; }
+.rozsah i { height: 3px; margin-bottom: clamp(35px, 3vw, 42px); border-radius: 2px; background: linear-gradient(90deg, var(--brand-soft), var(--brand)); }
+.cena .cena-mes { margin-top: 18px; color: var(--ink); font-size: 1.0625rem; }
+.cena .cena-vplyv { width: 100%; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.cena b { color: var(--ink); font-weight: 600; }
+.cena ul { display: grid; gap: 9px 28px; width: 100%; margin-top: 14px; }
+@media (min-width: 620px) { .cena ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cena li { padding-left: 26px; font-size: 1rem; line-height: 1.45; }
+.cena-mala { justify-content: space-between; }
+.cena-mala strong { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); }
+.cena-dole { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; width: 100%; margin-top: 20px; }
+.cena-suma { display: grid; gap: 7px; }
+.cena .cena-suma span { font-size: 0.9375rem; line-height: 1.3; }
+.cena-mala .btn { flex: none; margin-top: 0; }
+.sec-note { max-width: 62ch; margin: clamp(22px, 2.6vw, 32px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
 .sec-note b { color: var(--ink); }
 
-/* Ako to funguje: striedavé riadky text + záber, na mobile text nad záberom */
-.feats { display: grid; gap: clamp(64px, 8vw, 120px); margin-top: clamp(48px, 6vw, 88px); }
-.feat { display: grid; gap: clamp(24px, 3vw, 40px); align-items: center; }
-.feat-copy { max-width: 30rem; }
-.feat-copy h3 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.12; letter-spacing: -0.026em; }
-.feat-copy p { margin-top: 16px; color: var(--muted); font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.55; }
-.feat-media .frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-.feat-phone .feat-media { justify-self: center; width: min(100%, 300px); }
-.phone { padding: 10px; border-radius: 46px; background: #1c1c1e; box-shadow: var(--sh-device); }
-.phone img { width: 100%; border-radius: 36px; }
-@media (min-width: 900px) {
-  .feat { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 5vw, 80px); }
-  .feat:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .feat:nth-child(even) .feat-copy { order: 2; }
-  .feat-phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
-/* úvod: krátke fakty pod tlačidlami */
-.hero-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 22px; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
-.hero-facts li { position: relative; padding-left: 22px; }
-.hero-facts li::before { content: ""; position: absolute; left: 2px; top: 0.36em; width: 10px; height: 5.5px; border-left: 1.75px solid var(--brand); border-bottom: 1.75px solid var(--brand); transform: rotate(-45deg); }
+/* Ako pracujeme: tri kroky vedľa seba, na telefóne pod sebou */
+.kroky { display: grid; gap: 28px clamp(24px, 3vw, 44px); margin-top: clamp(28px, 3.4vw, 48px); counter-reset: k; }
+@media (min-width: 860px) { .kroky { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kroky li { counter-increment: k; position: relative; padding-left: 58px; }
+.kroky li::before { content: counter(k); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: var(--white); font: 600 1.0625rem/1 var(--display); }
+.kroky h4 { margin: 0; padding-top: 8px; font: 600 1.25rem/1.25 var(--display); letter-spacing: -0.02em; }
+.kroky span { display: inline-block; margin-top: 8px; padding: 5px 11px; border-radius: 999px; background: var(--white); color: var(--brand); font: 600 0.8125rem/1.25 var(--text); letter-spacing: 0; }
+.kroky p { margin-top: 8px; color: var(--muted); font-size: 1rem; line-height: 1.5; }
 
-/* Pre koho: dlaždice; na mobile prvých 6 a tlačidlo na zvyšok */
-.who { display: grid; gap: clamp(12px, 1.4vw, 18px); margin: clamp(44px, 5vw, 72px) 0 0; }
-@media (min-width: 640px) { .who { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 980px) { .who { grid-template-columns: repeat(3, 1fr); } }
-.who div { display: grid; align-content: start; gap: 8px; padding: clamp(22px, 2.4vw, 32px); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
-.who dt { font: 600 clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem)/1.2 var(--display); letter-spacing: -0.02em; }
-.who dd { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
-.who-toggle { display: flex; justify-content: center; margin-top: 18px; }
-.who-toggle[hidden] { display: none; }
-@media (max-width: 639.98px) { .who.is-short > div:nth-child(n+7) { display: none; } }
-@media (min-width: 640px) { .who-toggle { display: none; } }
-.who-more { margin-top: clamp(22px, 2.6vw, 32px); color: var(--muted); text-align: center; }
-.who-more a { color: var(--brand); font-weight: 600; }
-
-/* Návrh a poplatok */
-.flow { display: grid; gap: clamp(36px, 4.4vw, 64px); margin-top: clamp(44px, 5vw, 72px); align-items: start; }
-@media (min-width: 960px) { .flow { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
-.steps { display: grid; gap: 0; counter-reset: s; }
-.steps li { counter-increment: s; position: relative; padding: 0 0 36px 72px; }
-.steps li:last-child { padding-bottom: 0; }
-.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--brand); color: var(--white); font: 600 1.125rem/1 var(--display); }
-.steps li::after { content: ""; position: absolute; left: 23px; top: 60px; bottom: 10px; width: 2px; border-radius: 1px; background: rgba(28, 38, 45, 0.16); }
-.steps li:last-child::after { display: none; }
-.steps h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.022em; padding-top: 10px; }
-.steps h3 span { display: inline-block; margin-left: 8px; padding: 5px 11px; border-radius: 999px; background: var(--white); color: var(--brand); font: 600 0.8125rem/1.2 var(--text); letter-spacing: 0; vertical-align: 0.2em; }
-.steps p { margin-top: 8px; color: var(--muted); max-width: 34em; }
-.fee { background: var(--white); color: var(--ink); border-radius: var(--r-lg); padding: clamp(28px, 3.2vw, 44px); box-shadow: var(--sh-card); }
-.fee h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
-.fee dl { margin: 20px 0 0; display: grid; gap: 0; }
-.fee dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
-.fee dt { font-weight: 500; }
-.fee dd { margin: 0; font: 600 1.875rem/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
-.fee p { margin-top: 16px; font-size: 1rem; line-height: 1.5; color: var(--muted); }
-.fee p b { color: var(--ink); }
-.fee p + p { padding-top: 16px; border-top: 1px solid var(--line); }
-
-/* Otázky: jeden stĺpec v strede, otvorená otázka sa zdvihne */
-.faq-in { display: grid; justify-items: center; gap: clamp(36px, 4.4vw, 60px); }
-.faq-in h2 { font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem); line-height: 1.1; letter-spacing: -0.026em; text-align: center; }
-.faq-list { display: grid; gap: 12px; width: 100%; max-width: 860px; }
-.faq-list details { background: var(--tint); border-radius: var(--r-md); padding: 0 clamp(20px, 2.4vw, 30px); transition: background-color 0.3s, box-shadow 0.3s; }
+/* Otázky: na počítači dva stĺpce, otvorená otázka sa zdvihne */
+.faq-list { display: grid; gap: 10px; margin-top: clamp(28px, 3.4vw, 48px); }
+.faq-list > div { display: grid; gap: 10px; align-content: start; }
+@media (min-width: 860px) { .faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } .faq-list > div { gap: 12px; } }
+.faq-list details { background: var(--tint); border-radius: var(--r-md); padding: 0 clamp(18px, 2vw, 26px); transition: background-color 0.3s, box-shadow 0.3s; }
 .faq-list details[open] { background: var(--white); box-shadow: var(--sh-card); }
-.faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 18px 0; cursor: pointer; list-style: none; font: 600 clamp(1.0625rem, 1rem + 0.3vw, 1.25rem)/1.3 var(--display); letter-spacing: -0.018em; }
+.faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; cursor: pointer; list-style: none; font: 600 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem)/1.3 var(--display); letter-spacing: -0.018em; transition: transform 0.1s ease-out; }
 .faq-list summary::-webkit-details-marker { display: none; }
 .faq-list summary::after { content: ""; flex: none; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(var(--brand), var(--brand)) center / 12px 2px no-repeat, linear-gradient(var(--brand), var(--brand)) center / 2px 12px no-repeat, var(--white); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.068), 0 3px 10px -3px rgba(0, 0, 0, 0.136); transition: transform 0.35s var(--ease), background-color 0.3s; }
 .faq-list details[open] summary::after { transform: rotate(45deg); background-color: var(--tint); }
-.faq-list details p { padding: 0 0 26px; max-width: 62ch; color: var(--muted); }
+.faq-list details p { padding: 0 0 22px; max-width: 62ch; color: var(--muted); }
 
-/* Kontakt */
-.contact-in { display: grid; gap: 40px 80px; }
-@media (min-width: 940px) { .contact-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; } }
-.contact-in h2 { font-size: clamp(1.875rem, 1.25rem + 2.2vw, 2.75rem); line-height: 1.1; letter-spacing: -0.026em; }
-.contact-lead { margin-top: 18px; color: var(--muted); max-width: 30em; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.5; letter-spacing: -0.014em; }
-.contact-ways { display: grid; gap: 4px; margin-top: 30px; }
-.contact-ways a { display: inline-flex; align-items: center; min-height: 46px; width: fit-content; font: 600 1.375rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-decoration-color: var(--brand-soft); text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.form { display: grid; gap: 18px; padding: clamp(24px, 3.4vw, 44px); background: var(--white); color: var(--ink); border-radius: var(--r-lg); box-shadow: var(--sh-card); }
-.field { display: grid; gap: 8px; }
-.field label { font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.006em; }
-.field input, .field select, .field textarea { width: 100%; min-height: 54px; padding: 14px 16px; border-radius: var(--r-sm); border: 1px solid var(--field-line); background: var(--white); color: var(--ink); font: 400 1.0625rem/1.4 var(--text); letter-spacing: -0.012em; transition: border-color 0.2s, box-shadow 0.2s; }
-.field select { -webkit-appearance: none; appearance: none; padding-right: 46px; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath d='M1.4 1.4 7 6.6l5.6-5.2' fill='none' stroke='%231c262d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center / 13px 8px; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(45, 70, 84, 0.16); }
-.field textarea { min-height: 128px; resize: vertical; }
-@media (max-width: 359px) {
-  .form { padding-left: 16px; padding-right: 16px; }
-  .field select { padding-left: 12px; padding-right: 36px; background-position: right 12px center; }
-}
-.form :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.field [aria-invalid="true"] { border-color: var(--ink); border-width: 2px; }
-.form-note { font-size: 0.9375rem; color: var(--muted); letter-spacing: -0.006em; }
-.form-note.is-error { font-weight: 600; padding: 12px 14px; border-radius: 12px; background: #f6ebe6; color: #7a2e16; }
+/* Kontakt: vľavo sa ťuká, čo kemp má, vpravo sa z toho sama skladá správa */
+.form { display: grid; gap: 16px; margin-top: clamp(28px, 3.4vw, 48px); align-items: start; }
+@media (min-width: 940px) { .form { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; } .form-msg { position: sticky; top: 80px; } }
+.form-q, .form-msg { padding: clamp(24px, 2.8vw, 38px) clamp(18px, 2.8vw, 38px); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
+.form-q { display: grid; gap: 26px; }
+.q legend, .field label { margin-bottom: 11px; font: 600 1.0625rem/1.3 var(--display); letter-spacing: -0.014em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.q:first-child .chips { max-width: 520px; }
+.chip { position: relative; display: block; }
+.chip > span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; white-space: nowrap; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; font-size: 1rem; line-height: 1.2; letter-spacing: -0.01em; transition: background-color 0.15s, color 0.15s, transform 0.1s ease-out; }
+.chip input:checked + span { background: var(--brand); box-shadow: none; color: var(--white); }
+.chip input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
+.chips-rad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 420px; }
+.chips-rad .chip > span { padding: 0 4px; }
+@media (max-width: 349px) { .chips-rad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (hover: hover) { .chip:hover input:not(:checked) + span { background: var(--line); } }
+.fields { display: grid; gap: 18px 16px; }
+@media (min-width: 620px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fields > :last-child { grid-column: 1 / -1; } }
+.field { display: grid; align-content: start; }
+.field label { margin-bottom: 8px; }
+.field input, .field textarea { width: 100%; min-height: 52px; padding: 13px 16px; border-radius: var(--r-sm); border: 1px solid var(--field-line); background: var(--white); color: var(--ink); font: 400 1.0625rem/1.4 var(--text); letter-spacing: -0.012em; transition: border-color 0.2s, box-shadow 0.2s; }
+.field input:focus, .field textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(45, 70, 84, 0.16); }
+.field textarea { field-sizing: content; max-height: 220px; resize: vertical; }
+.form-msg { display: grid; gap: 14px; }
+.form-msg h3 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.02em; }
+.bublina { padding: 14px 18px; border-radius: 22px 22px 6px 22px; background: #e3eaed; color: var(--ink); font-size: 1rem; line-height: 1.45; letter-spacing: -0.008em; overflow-wrap: anywhere; }
+.bublina p + p { margin-top: 3px; }
+@media (prefers-reduced-motion: no-preference) { .bublina .nove { animation: riadok 0.3s var(--ease); } }
+.form-note { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; letter-spacing: -0.006em; }
+/* telefón správu otvorí v SMS; počítač SMS poslať nevie, preto tam je QR kód do telefónu a kopírovanie */
+.na-tel { display: none; gap: 12px; }
+.na-pc { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 18px; margin-top: 4px; }
+.qr { flex: none; min-width: 232px; min-height: 232px; }
+.qr svg { display: block; }
+.qr-text { flex: 1 1 150px; display: grid; justify-items: start; gap: 14px; }
+.qr-text .btn { min-width: 150px; padding-inline: 13px; }
+@media (pointer: coarse) { .na-tel { display: grid; } .na-pc, .len-pc { display: none; } }
+.form-tel { padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
+.form-tel a { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--ink); font: 600 1.375rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-decoration-color: var(--brand-soft); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
 /* Pätička */
-.foot { background: var(--ink); color: var(--brand-soft); padding: 40px 0 48px; font-size: 0.9375rem; letter-spacing: -0.006em; }
-.foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
-.foot .brand { color: var(--white); }
-.foot .brand b { color: var(--white); }
+.foot { background: var(--ink); color: var(--brand-soft); padding: 32px 0 40px; font-size: 0.9375rem; letter-spacing: -0.006em; }
+.foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.foot .brand { color: var(--white); --l-list: var(--white); --l-riad: var(--ink); }
 .foot-nav { display: flex; flex-wrap: wrap; gap: 0 2px; margin-inline: -10px; }
 .foot-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-underline-offset: 4px; }
-.foot-legal { flex-basis: 100%; margin-top: 8px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.875rem; }
+.foot-legal { flex-basis: 100%; margin-top: 4px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.875rem; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kempnote" viewBox="0 0 294.4 64" fill="none"><path d="M22.5 11.5L5.5 54H34.5Z" fill="#f2a93b"/><path d="M22.5 11.5H47L59 51.5H34.5Z" fill="var(--l-list)" stroke="var(--l-list)" stroke-width="5" stroke-linejoin="round"/><path d="M22.5 11.5L5.5 51.5" stroke="var(--l-list)" stroke-width="5" stroke-linecap="round"/><path d="M32.2 22.5H45.1" stroke="var(--l-riad)" stroke-width="3.3" stroke-linecap="round"/><path d="M34.9 31.5H47.8" stroke="var(--l-riad)" stroke-width="3.3" stroke-linecap="round"/><path d="M37.6 40.5H45.08" stroke="var(--l-riad)" stroke-width="3.3" stroke-linecap="round"/><g fill="currentColor"><path transform="translate(68.736 54) scale(0.046 -0.046)" d="M206 0H71V715H206ZM725.2 0H542.5L181.3 371H196.6L515.7 715H683.2L341.7 356.8V385.2Z"/><path transform="translate(98.36 54) scale(0.046 -0.046)" d="M492.1 157.1 562.4 76.3Q524 33.1 464.5 8.5Q404.9 -16 333.3 -16Q246.1 -16 180 18Q113.9 52 76.8 112.2Q39.7 172.4 39.7 250.9Q39.7 329.9 75.3 390.5Q110.9 451 172.7 485Q234.4 519 311.3 519Q386.3 519 444.6 485.5Q502.8 452 536 393.1Q569.3 334.2 569.3 256.3V250.3H439.5V263.7Q439.5 310.1 423.4 344.1Q407.4 378.1 378.6 397.1Q349.9 416.1 310.7 416.1Q270.1 416.1 239.2 396.3Q208.2 376.5 190.7 340.5Q173.2 304.4 173.2 253.7Q173.2 201.2 194.6 163.8Q215.9 126.5 253.6 107Q291.3 87.5 340.4 87.5Q430.3 87.5 492.1 157.1ZM569.3 211.5H125.5V295H552.7L569.3 255.7Z"/><path transform="translate(124.994 54) scale(0.046 -0.046)" d="M865.3 0H733.3V294.4Q733.3 352 709.3 380.7Q685.3 409.4 643.9 409.4Q613.9 409.4 587.3 392.8Q560.7 376.2 544.3 340.7Q527.9 305.1 527.9 248.5V0H395.9V294.4Q395.9 352 371.8 380.7Q347.8 409.4 306.4 409.4Q276.4 409.4 249.8 392.8Q223.2 376.2 206.8 340.7Q190.4 305.1 190.4 248.5V0H58.4V503H189.4V393.5L182 394.5Q196 442.8 222.5 469.6Q249 496.5 281.5 507.7Q314 519 346.3 519Q409.2 519 451.6 485.1Q493.9 451.1 507.5 383.6L495.1 383.3Q510.4 435.4 539.9 465Q569.4 494.5 606.4 506.7Q643.5 519 679.4 519Q766.5 519 815.9 463.8Q865.3 408.6 865.3 304.2Z"/><path transform="translate(166.026 54) scale(0.046 -0.046)" d="M190.4 -194H58.4V503H189.4V346.7H161Q168.2 396.3 194.7 435.1Q221.3 473.9 264 496.5Q306.8 519 361.6 519Q431.1 519 488.1 484.8Q545 450.6 578.3 390.7Q611.6 330.8 611.6 251.5Q611.6 172.4 577.9 112.2Q544.2 52 487 18Q429.8 -16 359.5 -16Q293.7 -16 246.9 11.8Q200 39.6 176 87.1Q152.1 134.6 154.8 192.4L183.5 209.9Q188.1 175.8 208.3 149.3Q228.5 122.7 259.8 108.2Q291.1 93.6 327.7 93.6Q372.3 93.6 405 113.9Q437.8 134.2 456.4 170.1Q475 206.1 475 251.5Q475 297.5 457.4 333.2Q439.8 368.8 408.3 389.1Q376.9 409.4 333.7 409.4Q291.9 409.4 259.6 389.4Q227.4 369.5 208.9 333.6Q190.4 297.7 190.4 248.1Z"/><path transform="translate(194.822 54) scale(0.046 -0.046)" d="M547.9 0H415.9V290.7Q415.9 350.2 389 379.8Q362.2 409.4 316.4 409.4Q284 409.4 255.1 392.2Q226.2 375 208.3 338.8Q190.4 302.7 190.4 244.2V0H58.4V503H189.4V346.7H172.7Q181.7 414.4 210.3 451.6Q238.9 488.8 277.5 503.9Q316.2 519 354.5 519Q443.9 519 495.9 463.8Q547.9 408.6 547.9 304.2Z"/><path transform="translate(220.766 54) scale(0.046 -0.046)" d="M318 -16Q236.3 -16 173.3 18.3Q110.3 52.6 75 113.1Q39.7 173.6 39.7 251.5Q39.7 329.9 75 390.2Q110.3 450.4 173.3 484.7Q236.3 519 318 519Q400.1 519 462.9 484.7Q525.6 450.4 561 390.2Q596.3 329.9 596.3 251.8Q596.3 173.7 561 113.1Q525.6 52.6 462.9 18.3Q400.1 -16 318 -16ZM318.3 93.6Q360.4 93.6 392.2 113.6Q424 133.6 441.9 169.3Q459.7 204.9 459.7 251.4Q459.7 297.9 441.9 333.6Q424 369.3 392.2 389.4Q360.4 409.4 318.3 409.4Q276.1 409.4 244.2 389.4Q212.2 369.3 194.2 333.7Q176.3 298 176.3 251.5Q176.3 205 194.2 169.3Q212.2 133.7 244.2 113.6Q276.1 93.6 318.3 93.6Z"/><path transform="translate(247.952 54) scale(0.046 -0.046)" d="M383.9 0H258.1Q189.6 0 155.3 34.3Q121 68.6 121 137.1V636H253V159.6Q253 132.5 264.8 120.2Q276.6 108 303.4 108H383.9ZM378.1 396.6H33.1V503H378.1Z"/><path transform="translate(265.248 54) scale(0.046 -0.046)" d="M492.1 157.1 562.4 76.3Q524 33.1 464.5 8.5Q404.9 -16 333.3 -16Q246.1 -16 180 18Q113.9 52 76.8 112.2Q39.7 172.4 39.7 250.9Q39.7 329.9 75.3 390.5Q110.9 451 172.7 485Q234.4 519 311.3 519Q386.3 519 444.6 485.5Q502.8 452 536 393.1Q569.3 334.2 569.3 256.3V250.3H439.5V263.7Q439.5 310.1 423.4 344.1Q407.4 378.1 378.6 397.1Q349.9 416.1 310.7 416.1Q270.1 416.1 239.2 396.3Q208.2 376.5 190.7 340.5Q173.2 304.4 173.2 253.7Q173.2 201.2 194.6 163.8Q215.9 126.5 253.6 107Q291.3 87.5 340.4 87.5Q430.3 87.5 492.1 157.1ZM569.3 211.5H125.5V295H552.7L569.3 255.7Z"/></g></symbol></svg>
 <a class="skip" href="#obsah">Preskočiť na obsah</a>
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#" aria-label="ML&amp;T Marketing, na začiatok stránky"><b>ML&amp;T</b> Marketing</a>
+    <a class="brand" href="#" aria-label="Kempnote, na začiatok stránky"><svg class="logo" viewBox="0 0 294.4 64" aria-hidden="true" focusable="false"><use href="#kempnote"/></svg></a>
     <nav class="nav" aria-label="Hlavná navigácia">
-      <a href="#ukazky">Ukážky</a>
-      <a href="#moznosti">Ako to funguje</a>
-      <a href="#pre-koho">Pre koho</a>
-      <a href="#cennik">Cenník</a>
+      <a href="#pre-koho">Čo nastavíme</a>
+      <a href="#moznosti">Ukážka</a>
+      <a href="#cennik">Cena</a>
       <a href="#navrh">Ako pracujeme</a>
+      <a href="#otazky">Otázky</a>
     </nav>
-    <a class="btn btn-small top-cta" href="#kontakt">Napísať nám</a>
+    <a class="btn btn-small top-cta" href="#kontakt">Opísať svoj kemp</a>
     <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
   </div>
   <nav class="menu" id="menu" aria-label="Navigácia na mobile">
     <div class="wrap">
-      <a href="#ukazky">Ukážky</a>
-      <a href="#moznosti">Ako to funguje</a>
-      <a href="#pre-koho">Pre koho</a>
-      <a href="#cennik">Cenník</a>
+      <a href="#pre-koho">Čo nastavíme podľa vás</a>
+      <a href="#moznosti">Ukážka</a>
+      <a href="#cennik">Cena</a>
       <a href="#navrh">Ako pracujeme</a>
-      <a href="#otazky">Časté otázky</a>
-      <a class="btn" href="#kontakt">Napísať nám</a>
+      <a href="#otazky">Otázky</a>
+      <a class="btn" href="#kontakt">Opísať svoj kemp</a>
     </div>
   </nav>
 </header>
@@ -378,16 +416,16 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
   <section class="hero">
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <h1>Váš kemp v&nbsp;3D. Rezervácie v&nbsp;jednej aplikácii.</h1>
-        <p class="hero-lead">Hosť povie, s&nbsp;čím príde, a&nbsp;hneď dostane najlepšie voľné miesto s&nbsp;cenou. Žiadosť vám príde do aplikácie Recepcia, schválite ju jedným klikom a&nbsp;potvrdenie odíde v&nbsp;jazyku hosťa.</p>
+        <h1>Váš kemp v&nbsp;3D. Rezervácie podľa vašich pravidiel.</h1>
+        <p class="hero-lead">Každý kemp funguje inak. Miesta, prípojky, ceny aj pravidlá nastavíme podľa vášho. Hosť si vyberie sám, vy žiadosť schválite jedným klikom.</p>
         <div class="hero-cta">
-          <a class="btn" href="#kontakt">Napísať nám</a>
+          <a class="btn" href="#kontakt">Opísať svoj kemp</a>
           <a class="btn btn-line" href="#video">Pozrieť video</a>
         </div>
         <ul class="hero-facts" aria-label="V skratke">
-          <li>Bez provízie z&nbsp;rezervácií</li>
+          <li>Pre malý aj veľký kemp</li>
           <li>5&nbsp;jazykov</li>
-          <li>Na mobile aj v&nbsp;recepcii</li>
+          <li>Bez provízie</li>
           <li>Hostia platia priamo vám</li>
         </ul>
       </div>
@@ -398,81 +436,186 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
           <button class="show-tab" type="button" role="tab" id="st-recepcia" aria-controls="sp-recepcia" aria-selected="false" tabindex="-1">Aplikácia Recepcia</button>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-kemp" aria-labelledby="st-kemp">
-          <div class="frame"><picture><source media="(max-width: 559px)" srcset="assets/img/hostia-mobil-390.webp 390w, assets/img/hostia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/hostia-parcely-1600.webp" srcset="assets/img/hostia-parcely-640.webp 640w, assets/img/hostia-parcely-800.webp 800w, assets/img/hostia-parcely-1200.webp 1200w, assets/img/hostia-parcely-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" fetchpriority="high" alt="Web kempu pre hostí: vľavo najlepšie voľné miesto s cenou za pobyt a dôvodmi, vpravo areál v 3D s voľnými parcelami zelenou"></picture></div>
+          <div class="frame"><p class="frame-bar"><span>Ukážka · Camping Pullmann</span></p><picture><source media="(max-width: 559px)" srcset="assets/img/hostia-mobil-390.webp 390w, assets/img/hostia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/hostia-parcely-1600.webp" srcset="assets/img/hostia-parcely-640.webp 640w, assets/img/hostia-parcely-800.webp 800w, assets/img/hostia-parcely-1200.webp 1200w, assets/img/hostia-parcely-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" fetchpriority="high" alt="Ukážka webu pre hostí: vľavo najlepšie voľné miesto s cenou za pobyt a dôvodmi, vpravo areál v 3D s voľnými miestami zelenou"></picture></div>
           <div class="show-foot">
-            <p class="show-cap"><b>Hosť hneď dostane najlepšie miesto</b>Zadá termín a&nbsp;s&nbsp;čím príde. Vidí cenu, dôvody aj ostatné voľné parcely v&nbsp;3D.</p>
+            <p class="show-cap"><b>Hosť hneď dostane najlepšie miesto</b>Povie, kedy a&nbsp;s&nbsp;čím príde. Vidí cenu za celý pobyt aj ostatné voľné miesta.</p>
             <a class="btn btn-small" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">Otvoriť ukážku</a>
           </div>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-recepcia" aria-labelledby="st-recepcia" hidden>
-          <div class="frame"><picture><source media="(max-width: 559px)" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Aplikácia Recepcia, obrazovka Dnes: žiadosti s tlačidlom Schváliť, dnešné príchody, odchody a voľné miesta"></picture></div>
+          <div class="frame"><p class="frame-bar"><span>Ukážka · Camping Pullmann</span></p><picture><source media="(max-width: 559px)" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Ukážka aplikácie Recepcia, obrazovka Dnes: žiadosti s tlačidlom Schváliť, dnešné príchody, odchody a voľné miesta"></picture></div>
           <div class="show-foot">
-            <p class="show-cap"><b>Vy máte na jednej obrazovke všetko na dnes</b>Žiadosti schválite jedným klikom, vidíte príchody, odchody aj voľné miesta.</p>
-            <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť aplikáciu</a>
+            <p class="show-cap"><b>Vy máte všetko na dnes pred sebou</b>Žiadosti schválite jedným klikom, vidíte príchody, odchody aj voľné miesta.</p>
+            <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť ukážku</a>
           </div>
         </div>
+        <p class="demo-note">Je to príklad na Campingu Pullmann v&nbsp;Piešťanoch, hostia sú vymyslení. Váš kemp bude mať vlastný areál, miesta a&nbsp;ceny.</p>
       </div>
     </div>
   </section>
 
-  <section class="sec sec-tint" id="moznosti" aria-labelledby="h-moznosti">
+  <section class="sec sec-tint" id="pre-koho" aria-labelledby="h-koho">
+    <!-- Kresby kempov: k-* sú jednotlivé veci (strom, karavan, stan…), s-* celé plány poskladané z nich -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="g-voda" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c2d8e1"/><stop offset="1" stop-color="#9dbfce"/></linearGradient>
+        <linearGradient id="g-trava" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9efdf"/><stop offset="1" stop-color="#dbe5cf"/></linearGradient>
+        <symbol id="k-strom" viewBox="0 0 28 28"><circle cx="16.5" cy="17" r="10.5" fill="#1c262d" opacity=".12"/><circle cx="12.5" cy="12.5" r="11" fill="#8aa780"/><circle cx="10.5" cy="10.5" r="7.5" fill="#9db792"/><circle cx="8.5" cy="8.5" r="3.8" fill="#b6caac"/></symbol>
+        <symbol id="k-ihlican" viewBox="0 0 28 28"><circle cx="16" cy="16.5" r="9" fill="#1c262d" opacity=".13"/><path d="M13 1l2.6 6 5.9-2.6-2.6 5.9 6.1 2.7-6.1 2.6 2.6 5.9-5.9-2.6L13 25l-2.6-6.1-5.9 2.6 2.6-5.9L1 13l6.1-2.7-2.6-5.9L10.4 7z" fill="#6f9072"/><path d="M13 6l1.6 3.7 3.6-1.6-1.6 3.6 3.7 1.6-3.7 1.6 1.6 3.6-3.6-1.6L13 20.6l-1.6-3.7-3.6 1.6 1.6-3.6-3.7-1.6 3.7-1.6-1.6-3.6 3.6 1.6z" fill="#8aa98a"/></symbol>
+        <symbol id="k-karavan" viewBox="0 0 38 18"><rect x="4" y="4.5" width="27" height="13" rx="3" fill="#1c262d" opacity=".16"/><path d="M27 8h8.5" stroke="#7e8b92" stroke-width="1.6" stroke-linecap="round"/><rect x="1.5" y="1.5" width="27" height="13" rx="3" fill="#fff"/><rect x="23.5" y="3.5" width="3" height="9" rx="1.2" fill="#9fb4bf"/><rect x="9" y="5.2" width="6" height="5.6" rx="1.2" fill="#dfe6e8"/><rect x="1.5" y="11.5" width="27" height="1.3" fill="#cfd8dc"/></symbol>
+        <symbol id="k-auto" viewBox="0 0 24 14"><rect x="3" y="3.5" width="19" height="9.5" rx="3" fill="#1c262d" opacity=".16"/><rect x="1" y="1" width="19" height="9.5" rx="3" fill="currentColor"/><path d="M13.5 2.4h2.3v6.7h-2.3zM4 2.7h1.9v6.1H4z" fill="#fff" opacity=".62"/></symbol>
+        <symbol id="k-stan" viewBox="0 0 30 24"><path d="M4 6l13-2 11 2v13l-11 2.5L4 19z" fill="#1c262d" opacity=".15"/><path d="M1.5 3.5L13 1.5l11.5 2v7.5h-23z" fill="currentColor"/><path d="M1.5 11h23v7.5L13 20.5l-11.5-2z" fill="currentColor"/><path d="M1.5 11h23v7.5L13 20.5l-11.5-2z" fill="#1c262d" opacity=".16"/><path d="M1.5 11h23" stroke="#fff" stroke-opacity=".55"/><path d="M24.5 8.5v5L18 11z" fill="#fff" opacity=".55"/></symbol>
+        <symbol id="k-chatka" viewBox="0 0 40 36"><path d="M5 5h33v29H5z" fill="#1c262d" opacity=".15"/><path d="M4 24.5h27V31H4z" fill="#dcc6a1"/><path d="M4 27.7h27" stroke="#c6ad85" stroke-width=".8"/><path d="M1.5 1.5H34v11.5H1.5z" fill="#6d8593"/><path d="M1.5 13H34v11.5H1.5z" fill="#48606d"/><path d="M1.5 13H34" stroke="#c6d2d7" stroke-width="1"/><path d="M25 5h4v4h-4z" fill="#3a4f5b"/></symbol>
+        <symbol id="k-zvon" viewBox="0 0 40 40"><path d="M3 4h31v31H3z" fill="#d9c3a0"/><path d="M3 9.2h31M3 14.4h31M3 19.6h31M3 24.8h31M3 30h31" stroke="#c6ad85" stroke-width=".7"/><circle cx="22" cy="23" r="13.5" fill="#1c262d" opacity=".17"/><circle cx="18.5" cy="19.5" r="13.5" fill="#fbf5e9"/><path d="M18.5 19.5V6a13.5 13.5 0 0 1 9.55 3.95zM18.5 19.5H32a13.5 13.5 0 0 1-3.95 9.55zM18.5 19.5V33a13.5 13.5 0 0 1-9.55-3.95zM18.5 19.5H5a13.5 13.5 0 0 1 3.95-9.55z" fill="#eadbbd"/><circle cx="18.5" cy="19.5" r="1.9" fill="#b99b6b"/></symbol>
+        <symbol id="k-obytne" viewBox="0 0 9 16"><rect x="1" y="1" width="7" height="14" rx="1.5" fill="#1c262d" opacity=".18"/><rect width="7" height="14" rx="1.5" fill="#fff"/><rect x="1.2" y="1.4" width="4.6" height="2" rx=".8" fill="#9fb4bf"/></symbol>
+        <symbol id="k-dom" viewBox="0 0 29 35"><path d="M3 3h26v32H3z" fill="#1c262d" opacity=".14"/><path d="M0 0h13v32H0z" fill="#6d8593"/><path d="M13 0h13v32H13z" fill="#48606d"/></symbol>
+        <symbol id="k-rad" viewBox="0 0 90 22"><rect x="1" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="16" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="31" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="46" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="61" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="76" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/></symbol>
+        <symbol id="s-voda" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M186 0c4 30 36 46 32 80s-36 40-28 72c2 12 8 20 10 28h120V0z" fill="#f3ead6"/><path d="M198 0c4 30 34 46 31 80s-35 42-27 70c3 12 8 22 10 30h108V0z" fill="url(#g-voda)"/><path d="M254 30q7-5 14 0t14 0M276 128q7-5 14 0t14 0M244 152q7-5 14 0t14 0M284 62q7-5 14 0t14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M222 88h48v11h-48z" fill="#1c262d" opacity=".14"/><path d="M218 84h50v10h-50z" fill="#dcc6a1"/><path d="M228 84v10M238 84v10M248 84v10M258 84v10" stroke="#c6ad85"/><path d="M272 100c10-6 22-6 32 0-10 7-22 7-32 0z" fill="#fff"/><path d="M279 100c6-3 12-3 18 0-6 3-12 3-18 0z" fill="#d99a62"/><path d="M-6 150C50 154 74 124 118 122s52-8 84-20" fill="none" stroke="#f7f3e9" stroke-width="11" stroke-linecap="round"/><use href="#k-strom" x="-8" y="-8" width="36" height="36"/><use href="#k-strom" x="20" y="-12" width="28" height="28"/><use href="#k-strom" x="-10" y="24" width="26" height="26"/><use href="#k-strom" x="150" y="-10" width="30" height="30"/><use href="#k-stan" transform="translate(50 38) rotate(-10)" width="34" height="27" color="#d99a62"/><use href="#k-stan" transform="translate(104 22) rotate(12)" width="34" height="27" color="#6f97ab"/><use href="#k-stan" transform="translate(142 52) rotate(-8)" width="34" height="27" color="#93a56a"/><use href="#k-stan" transform="translate(88 74) rotate(6)" width="34" height="27" color="#d99a62"/><use href="#k-karavan" transform="translate(20 96) rotate(-6)" width="46" height="22"/><use href="#k-karavan" transform="translate(104 142) rotate(-8)" width="46" height="22"/><use href="#k-auto" transform="translate(154 134) rotate(-8)" width="27" height="16" color="#58707e"/><use href="#k-strom" x="56" y="150" width="30" height="30"/><use href="#k-strom" x="30" y="160" width="24" height="24"/><use href="#k-strom" x="168" y="152" width="26" height="26"/></symbol>
+        <symbol id="s-chatky" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M110 190v-34M40 24h140a16 16 0 0 1 16 16v100a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16z" fill="none" stroke="#f7f3e9" stroke-width="12"/><rect x="39" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="39" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="75" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="75" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="111" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="111" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="147" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="147" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><path d="M39 90h140" stroke="#8aa780" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 9"/><use href="#k-karavan" x="42" y="45" width="27" height="13"/><use href="#k-karavan" x="114" y="45" width="27" height="13"/><use href="#k-auto" x="119" y="55" width="15" height="9" color="#58707e"/><use href="#k-karavan" x="78" y="119" width="27" height="13"/><use href="#k-stan" x="151" y="116" width="26" height="21" color="#d99a62"/><use href="#k-stan" x="79" y="42" width="26" height="21" color="#6f97ab"/><use href="#k-karavan" x="42" y="125" width="27" height="13"/><path d="M260 8v164" stroke="#f7f3e9" stroke-width="7" stroke-linecap="round"/><use href="#k-chatka" x="214" y="14" width="40" height="36"/><use href="#k-chatka" x="214" y="68" width="40" height="36"/><use href="#k-chatka" x="214" y="122" width="40" height="36"/><use href="#k-chatka" x="270" y="14" width="40" height="36"/><use href="#k-chatka" x="270" y="68" width="40" height="36"/><use href="#k-chatka" x="270" y="122" width="40" height="36"/><use href="#k-strom" x="-10" y="-8" width="30" height="30"/><use href="#k-strom" x="-12" y="70" width="26" height="26"/><use href="#k-strom" x="-6" y="150" width="30" height="30"/><use href="#k-strom" x="118" y="74" width="24" height="24"/><use href="#k-strom" x="60" y="76" width="22" height="22"/><use href="#k-strom" x="302" y="50" width="24" height="24"/><use href="#k-strom" x="244" y="156" width="24" height="24"/><use href="#k-strom" x="140" y="164" width="24" height="24"/></symbol>
+        <symbol id="s-glamping" viewBox="0 0 320 180"><rect width="320" height="180" fill="#dbe5cf"/><path d="M-8 160c50 4 70-30 104-44s50-8 84-26 60-34 82-66 30-24 60-30M96 116C84 96 82 92 78 76M180 90c-6-14-10-20-14-34M172 94c6 20 14 30 30 40" fill="none" stroke="#f7f3e9" stroke-width="7" stroke-linecap="round"/><use href="#k-zvon" x="52" y="32" width="48" height="48"/><use href="#k-zvon" x="142" y="14" width="48" height="48"/><use href="#k-zvon" x="196" y="118" width="48" height="48"/><use href="#k-zvon" x="238" y="52" width="48" height="48"/><circle cx="136" cy="130" r="13" fill="#1c262d" opacity=".12"/><circle cx="134" cy="128" r="13" fill="#d9c3a0"/><circle cx="134" cy="128" r="9.5" fill="url(#g-voda)"/><use href="#k-ihlican" x="-8" y="-8" width="34" height="34"/><use href="#k-ihlican" x="22" y="-12" width="30" height="30"/><use href="#k-strom" x="-10" y="26" width="32" height="32"/><use href="#k-ihlican" x="4" y="62" width="28" height="28"/><use href="#k-ihlican" x="-6" y="98" width="30" height="30"/><use href="#k-strom" x="108" y="-12" width="30" height="30"/><use href="#k-ihlican" x="202" y="-12" width="32" height="32"/><use href="#k-ihlican" x="110" y="58" width="26" height="26"/><use href="#k-strom" x="24" y="96" width="26" height="26"/><use href="#k-ihlican" x="206" y="62" width="26" height="26"/><use href="#k-ihlican" x="290" y="92" width="34" height="34"/><use href="#k-strom" x="276" y="122" width="32" height="32"/><use href="#k-ihlican" x="252" y="152" width="32" height="32"/><use href="#k-ihlican" x="298" y="140" width="32" height="32"/><use href="#k-strom" x="160" y="152" width="32" height="32"/><use href="#k-ihlican" x="112" y="158" width="28" height="28"/><use href="#k-ihlican" x="62" y="142" width="30" height="30"/><use href="#k-strom" x="20" y="160" width="28" height="28"/><use href="#k-ihlican" x="286" y="22" width="28" height="28"/></symbol>
+        <symbol id="s-velky" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M-6 86h332M106 -6v192M212 -6v192" stroke="#f7f3e9" stroke-width="11"/><path d="M4 4h94v74H4zM4 94h94v82H4z" fill="#9db792" opacity=".28"/><path d="M114 4h90v74h-90z" fill="#c2d8e1" opacity=".6"/><path d="M114 94h90v82h-90z" fill="#e3cda6" opacity=".55"/><use href="#k-rad" x="6" y="10" width="90" height="22"/><use href="#k-rad" x="6" y="50" width="90" height="22"/><use href="#k-rad" x="6" y="100" width="90" height="22"/><use href="#k-rad" x="6" y="148" width="90" height="22"/><use href="#k-rad" x="114" y="10" width="90" height="22"/><use href="#k-rad" x="114" y="50" width="90" height="22"/><use href="#k-rad" x="114" y="100" width="90" height="22"/><use href="#k-rad" x="114" y="148" width="90" height="22"/><use href="#k-obytne" x="10" y="14" width="9" height="16"/><use href="#k-obytne" x="40" y="14" width="9" height="16"/><use href="#k-obytne" x="55" y="14" width="9" height="16"/><use href="#k-obytne" x="85" y="54" width="9" height="16"/><use href="#k-obytne" x="25" y="54" width="9" height="16"/><use href="#k-obytne" x="55" y="54" width="9" height="16"/><use href="#k-obytne" x="10" y="104" width="9" height="16"/><use href="#k-obytne" x="70" y="104" width="9" height="16"/><use href="#k-obytne" x="85" y="104" width="9" height="16"/><use href="#k-obytne" x="40" y="152" width="9" height="16"/><use href="#k-obytne" x="55" y="152" width="9" height="16"/><use href="#k-obytne" x="118" y="14" width="9" height="16"/><use href="#k-obytne" x="148" y="14" width="9" height="16"/><use href="#k-obytne" x="193" y="14" width="9" height="16"/><use href="#k-obytne" x="133" y="54" width="9" height="16"/><use href="#k-obytne" x="163" y="54" width="9" height="16"/><use href="#k-obytne" x="178" y="54" width="9" height="16"/><use href="#k-obytne" x="118" y="104" width="9" height="16"/><use href="#k-obytne" x="163" y="104" width="9" height="16"/><use href="#k-obytne" x="148" y="152" width="9" height="16"/><use href="#k-obytne" x="193" y="152" width="9" height="16"/><path d="M4 41h94M4 135h94M114 41h90M114 135h90" stroke="#f7f3e9" stroke-width="5"/><path d="M226 14h50v32h-50z" fill="#1c262d" opacity=".14"/><path d="M222 10h50v16h-50z" fill="#6d8593"/><path d="M222 26h50v16h-50z" fill="#48606d"/><path d="M222 26h50" stroke="#c6d2d7"/><rect x="276" y="46" width="38" height="28" rx="9" fill="#fff"/><rect x="279" y="49" width="32" height="22" rx="7" fill="url(#g-voda)"/><rect x="226" y="52" width="38" height="20" rx="8" fill="#fff"/><rect x="229" y="55" width="32" height="14" rx="6" fill="url(#g-voda)"/><use href="#k-dom" x="222" y="98" width="29" height="35"/><use href="#k-dom" x="256" y="98" width="29" height="35"/><use href="#k-dom" x="290" y="98" width="29" height="35"/><use href="#k-dom" x="222" y="138" width="29" height="35"/><use href="#k-dom" x="256" y="138" width="29" height="35"/><use href="#k-dom" x="290" y="138" width="29" height="35"/><use href="#k-strom" x="284" y="-4" width="28" height="28"/><use href="#k-strom" x="300" y="14" width="24" height="24"/><use href="#k-strom" x="94" y="74" width="20" height="20"/><use href="#k-strom" x="200" y="74" width="20" height="20"/><use href="#k-strom" x="94" y="-8" width="20" height="20"/><use href="#k-strom" x="200" y="160" width="22" height="22"/><use href="#k-strom" x="94" y="162" width="22" height="22"/></symbol>
+      </defs>
+    </svg>
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-moznosti">Od výberu parcely po zaplatený pobyt</h2>
-        <p>Hosť dostane web, na ktorom si vie vybrať sám. Vy aplikáciu, v&nbsp;ktorej sa žiadny dopyt nestratí.</p>
+        <h2 id="h-koho">Čo kemp, <span class="nw">to iné podmienky</span></h2>
+        <p>U&nbsp;Pullmanna je to takto, u&nbsp;vás to bude podľa vás. Vyberte, čomu sa podobá váš kemp, a&nbsp;uvidíte, čo by sme nastavili inak.</p>
       </div>
-      <div class="feats">
-        <article class="feat">
-          <div class="feat-copy">
-            <span class="kicker">Web pre hostí</span>
-            <h3>Celý kemp v&nbsp;3D, s&nbsp;cenou pri každej parcele</h3>
-            <p>Areál postavíme podľa leteckej snímky a&nbsp;vašich fotiek. Hosť vidí, ktoré parcely sú voľné, ako sa na ne cúva, v&nbsp;ktorú hodinu je tam tieň a&nbsp;ako ďaleko sú sprchy. Cena je podľa vášho cenníka aj s&nbsp;rozpisom.</p>
+      <fieldset class="typy" id="typy">
+        <legend class="sr">Čomu sa podobá váš kemp</legend>
+          <label class="typ"><input type="radio" name="typ" value="voda" checked><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-voda"/></svg><b>Malý kemp pri vode</b></span></label>
+          <label class="typ"><input type="radio" name="typ" value="chatky"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-chatky"/></svg><b>Autokemp s&nbsp;chatkami</b></span></label>
+          <label class="typ"><input type="radio" name="typ" value="glamping"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-glamping"/></svg><b>Glamping</b></span></label>
+          <label class="typ"><input type="radio" name="typ" value="velky"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-velky"/></svg><b>Veľký areál</b></span></label>
+      </fieldset>
+      <div class="cmp" id="cmp" data-typ="voda">
+        <div class="cmp-head">
+          <span aria-hidden="true"></span>
+          <div><span>V&nbsp;ukážke</span><b>Camping Pullmann</b><small>Skutočný kemp v&nbsp;Piešťanoch</small></div>
+          <div><span>U&nbsp;vás napríklad</span><b id="cmp-nazov">Malý kemp pri vode</b><small>Len príklad nastavenia, nie skutočný kemp</small></div>
+        </div>
+          <div class="cmp-row">
+            <h3>Miesta</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>33&nbsp;parciel v&nbsp;troch veľkostiach, 6&nbsp;voľných plôch, chatka a&nbsp;ubytovňa</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">Lúka pre stany bez čísel a&nbsp;pár miest pre karavany</p>
+              <p data-pre="chatky">Parcely, stanová lúka a&nbsp;chatky podľa počtu lôžok</p>
+              <p data-pre="glamping">Zariadené stany a&nbsp;domčeky, každý s&nbsp;vlastnými fotkami</p>
+              <p data-pre="velky">Stovky parciel v&nbsp;zónach, chatky a&nbsp;mobilné domy</p>
+            </div>
           </div>
-          <div class="feat-media"><div class="frame"><img src="assets/img/hostia-parcela-1200.webp" srcset="assets/img/hostia-parcela-640.webp 640w, assets/img/hostia-parcela-1200.webp 1200w, assets/img/hostia-parcela-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Vybraná parcela v 3D medzi susednými parcelami, vľavo jej veľkosť, prípojky, vzdialenosti, tieň podľa hodín a cena pobytu"></div></div>
-        </article>
-        <article class="feat">
-          <div class="feat-copy">
-            <span class="kicker">Web pre hostí</span>
-            <h3>Overí si, že sa jeho karavan zmestí</h3>
-            <p>Karavan zadanej dĺžky už na parcele stojí v&nbsp;skutočnej mierke, pridá si auto, stan aj doplnky. Zostava príde so žiadosťou, takže viete, s&nbsp;čím hosť príde.</p>
+          <div class="cmp-row">
+            <h3>Prípojky</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Elektrina, na väčších parcelách aj voda a&nbsp;odpad</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">Elektrina len na niektorých miestach</p>
+              <p data-pre="chatky">Elektrina na parcelách, v&nbsp;chatkách je všetko</p>
+              <p data-pre="glamping">Všetko je v&nbsp;cene, hosť nič nerieši</p>
+              <p data-pre="velky">V&nbsp;každej zóne iné, od stanov po plné pripojenie</p>
+            </div>
           </div>
-          <div class="feat-media"><div class="frame"><img src="assets/img/hostia-izba-1200.webp" srcset="assets/img/hostia-izba-640.webp 640w, assets/img/hostia-izba-1200.webp 1200w, assets/img/hostia-izba-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Parcela M1 zblízka s karavanom a autom v skutočnej mierke, štítok Zmestí sa"></div></div>
-        </article>
-        <article class="feat feat-phone">
-          <div class="feat-copy">
-            <span class="kicker">Aplikácia Recepcia</span>
-            <h3>Žiadosť so všetkým, schválenie jedným ťuknutím</h3>
-            <p>Žiadosti z&nbsp;webu, <span class="nw">e-mailu</span> aj telefónu máte na jednej obrazovke a&nbsp;kto chce faktúru, vidíte hneď. Potvrdenie odíde v&nbsp;jazyku hosťa, text si môžete upraviť.</p>
+          <div class="cmp-row">
+            <h3>Položky v&nbsp;cene</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Miesto, osoby, deti podľa veku, elektrina, zviera, daň, zľava nad 7&nbsp;nocí</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">Osoba, stan, auto a&nbsp;pes, jedna cena na celé leto</p>
+              <p data-pre="chatky">Parcela a&nbsp;osoby za noc, chatka za celok, v&nbsp;sezóne viac</p>
+              <p data-pre="glamping">Jedna cena za noc pre dvoch, raňajky navyše</p>
+              <p data-pre="velky">Viac sezón, zľavy za dlhší pobyt, iná cena v&nbsp;každej zóne</p>
+            </div>
           </div>
-          <div class="feat-media"><div class="phone"><img src="assets/img/recepcia-mobil-780.webp" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="280px" width="780" height="1688" loading="lazy" alt="Recepcia na mobile: detail žiadosti s termínom, parcelou, posádkou, správou hosťa a tlačidlom Schváliť a poslať potvrdenie"></div></div>
-        </article>
-        <article class="feat">
-          <div class="feat-copy">
-            <span class="kicker">Aplikácia Recepcia</span>
-            <h3>Kalendár, ktorý sa vedie sám</h3>
-            <p>Schválený pobyt sa zapíše sám a&nbsp;prekryv termínov uvidíte hneď. Deň si pozriete aj v&nbsp;3D, aby tím vedel, kto kde stojí. Pri príchode dvoma kliknutiami označíte, kto zaplatil.</p>
+          <div class="cmp-row">
+            <h3>Pravidlá</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Príchod 13:00&nbsp;– 20:00, odchod do 12:00, zrušenie zadarmo najneskôr 3&nbsp;dni vopred</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">Cez víkend najmenej dve noci</p>
+              <p data-pre="chatky">Chatky v&nbsp;júli a&nbsp;auguste len na celý týždeň</p>
+              <p data-pre="glamping">Najmenej dve noci, príchod od 15:00</p>
+              <p data-pre="velky">Iné storno v&nbsp;sezóne a&nbsp;mimo nej</p>
+            </div>
           </div>
-          <div class="feat-media"><div class="frame"><img src="assets/img/recepcia-3d-1200.webp" srcset="assets/img/recepcia-3d-640.webp 640w, assets/img/recepcia-3d-1200.webp 1200w, assets/img/recepcia-3d-1600.webp 1600w" sizes="(min-width: 1180px) 640px, (min-width: 900px) 55vw, 88vw" width="1200" height="750" loading="lazy" alt="Kalendár Recepcie v 3D: kemp zhora s obsadenými parcelami, vpravo príchody, odchody a kto sa na parcelu nezmestí"></div></div>
-        </article>
+          <div class="cmp-row">
+            <h3>Platba</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Pri príchode na recepcii, faktúra v&nbsp;hotovosti</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">V&nbsp;hotovosti na mieste</p>
+              <p data-pre="chatky">Na recepcii v&nbsp;hotovosti aj kartou, na želanie faktúra</p>
+              <p data-pre="glamping">Pri odchode, kartou alebo v&nbsp;hotovosti</p>
+              <p data-pre="velky">Na recepcii, firmám s&nbsp;faktúrou</p>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <h3>Jazyky</h3>
+            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Slovenčina, čeština, angličtina, nemčina, poľština</p>
+            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
+              <p data-pre="voda">Slovenčina a&nbsp;čeština</p>
+              <p data-pre="chatky">Slovenčina, čeština a&nbsp;poľština</p>
+              <p data-pre="glamping">Slovenčina, angličtina a&nbsp;nemčina</p>
+              <p data-pre="velky">Všetkých päť ako v&nbsp;ukážke</p>
+            </div>
+          </div>
+      </div>
+      <div class="po-cmp">
+        <p>Nesedí ani jeden? Nevadí, každý kemp nastavujeme zvlášť.</p>
+        <a class="btn" href="#kontakt" id="opisat">Opísať svoj kemp</a>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="prace" aria-labelledby="h-prace">
+  <section class="sec" id="moznosti" aria-labelledby="h-moznosti">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-prace">Pozrite si to celé, potom si to vyskúšajte</h2>
-        <p>Prehliadka s&nbsp;komentárom ukáže všetko, čo hosť aj recepcia môžu robiť, od výberu parcely v&nbsp;3D po kalendár a&nbsp;platby. Ukážky stoja na skutočnom kempe v&nbsp;Piešťanoch, hostia a&nbsp;obsadenosť sú vymyslení.</p>
+        <h2 id="h-moznosti">Takto to môže vyzerať</h2>
+        <p>Ukážka stojí na Campingu Pullmann v&nbsp;Piešťanoch. Nie je to jeho oficiálny web, hostia a&nbsp;obsadenosť sú vymyslení. U&nbsp;vás to bude váš kemp.</p>
       </div>
-      <div class="vids" id="video">
+      <div class="demos">
+        <article class="demo">
+          <div class="demo-copy">
+            <span class="kicker">Web pre hostí</span>
+            <h3>Hosť vopred vie, čo ho čaká</h3>
+            <p>Pri každom mieste vidí prípojky, vzdialenosť k&nbsp;sprchám, tieň po hodinách a&nbsp;cenu za celý pobyt aj s&nbsp;rozpisom.</p>
+          </div>
+          <div class="demo-media demo-parcela"><img src="assets/img/hostia-parcela-1200.webp" srcset="assets/img/hostia-parcela-640.webp 640w, assets/img/hostia-parcela-1200.webp 1200w, assets/img/hostia-parcela-1600.webp 1600w" sizes="(min-width: 800px) 700px, 170vw" width="1200" height="750" loading="lazy" alt="Vybrané miesto v ukážke: veľkosť, prípojky, vzdialenosti, tieň podľa hodín a cena pobytu"><span class="demo-tag">Ukážka</span></div>
+        </article>
+        <article class="demo">
+          <div class="demo-copy">
+            <span class="kicker">Web pre hostí</span>
+            <h3>Vidí tam svoj karavan</h3>
+            <p>Na skutočnom mieste a&nbsp;v&nbsp;skutočnej mierke. Pridá si auto, stan aj stôl a&nbsp;vy vopred viete, s&nbsp;čím príde.</p>
+          </div>
+          <div class="demo-media demo-izba"><img src="assets/img/hostia-izba-1200.webp" srcset="assets/img/hostia-izba-640.webp 640w, assets/img/hostia-izba-1200.webp 1200w, assets/img/hostia-izba-1600.webp 1600w" sizes="(min-width: 800px) 730px, 170vw" width="1200" height="750" loading="lazy" alt="Miesto v ukážke zblízka s karavanom a autom v skutočnej mierke"><span class="demo-tag">Ukážka</span></div>
+        </article>
+        <article class="demo">
+          <div class="demo-copy">
+            <span class="kicker">Aplikácia Recepcia</span>
+            <h3>Schválite jedným klikom</h3>
+            <p>Žiadosti z&nbsp;webu, <span class="nw">e-mailu</span> aj telefónu sú spolu. Potvrdenie odíde v&nbsp;jazyku hosťa.</p>
+          </div>
+          <div class="demo-media demo-tel"><span><img src="assets/img/recepcia-mobil-780.webp" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="244px" width="780" height="1688" loading="lazy" alt="Recepcia v telefóne: žiadosť hosťa s miestom a posádkou a tlačidlo Schváliť a poslať potvrdenie"></span><span class="demo-tag">Ukážka</span></div>
+        </article>
+        <article class="demo">
+          <div class="demo-copy">
+            <span class="kicker">Aplikácia Recepcia</span>
+            <h3>Viete, kto kde stojí</h3>
+            <p>Tabuľa miest s&nbsp;menami hostí, rýchla ponuka počas telefonátu, mapka k&nbsp;miestu pre hosťa a&nbsp;večer uzávierka dňa.</p>
+          </div>
+          <div class="demo-media demo-mapa"><img src="assets/img/recepcia-3d-1200.webp" srcset="assets/img/recepcia-3d-640.webp 640w, assets/img/recepcia-3d-1200.webp 1200w, assets/img/recepcia-3d-1600.webp 1600w" sizes="(min-width: 800px) 730px, 170vw" width="1200" height="750" loading="lazy" alt="Kemp v ukážke zhora s obsadenými miestami na zvolený deň"><span class="demo-tag">Ukážka</span></div>
+        </article>
+      </div>
+
+      <div class="sec-head sec-sub" id="video">
+        <h3>Pozrite si celú ukážku</h3>
+        <p>Od výberu miesta po platby, s&nbsp;komentárom a&nbsp;titulkami.</p>
+      </div>
+      <div class="vids">
         <figure class="vid vid-pc">
           <div class="vid-box">
-            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Prehliadka na počítači, 4 minúty, s komentárom a titulkami">
+            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Ukážka na počítači, 4 minúty, s komentárom a titulkami">
               <source src="assets/video/prehliadka-pc.mp4" type="video/mp4">
             </video>
-            <button class="vid-play" type="button" aria-label="Prehrať prehliadku na počítači" hidden><span aria-hidden="true"></span></button>
+            <button class="vid-play" type="button" aria-label="Prehrať ukážku na počítači" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Na počítači</b><span>4&nbsp;min · web pre hostí aj Recepcia, s&nbsp;komentárom a&nbsp;titulkami</span></figcaption>
+          <figcaption><b>Ukážka na počítači</b><span>4&nbsp;min · web pre hostí aj Recepcia</span></figcaption>
           <ul class="vid-ch" aria-label="Pustiť video od časti" hidden>
             <li><button type="button" data-t="0.3">Kemp v&nbsp;3D <i>0:00</i></button></li>
             <li><button type="button" data-t="26.7">Termín a&nbsp;hostia <i>0:26</i></button></li>
@@ -488,209 +631,211 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
         </figure>
         <figure class="vid vid-tel">
           <div class="vid-box">
-            <video controls playsinline preload="none" poster="assets/video/prehliadka-mobil.webp" width="648" height="1152" aria-label="Prehliadka na mobile, 4 minúty, s komentárom a titulkami">
+            <video controls playsinline preload="none" poster="assets/video/prehliadka-mobil.webp" width="648" height="1152" aria-label="Ukážka na mobile, 4 minúty, s komentárom a titulkami">
               <source src="assets/video/prehliadka-mobil.mp4" type="video/mp4">
             </video>
-            <button class="vid-play" type="button" aria-label="Prehrať prehliadku na mobile" hidden><span aria-hidden="true"></span></button>
+            <button class="vid-play" type="button" aria-label="Prehrať ukážku na mobile" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Na mobile</b><span>4&nbsp;min · to isté v&nbsp;telefóne</span></figcaption>
+          <figcaption><b>Ukážka na mobile</b><span>4&nbsp;min · to isté v&nbsp;telefóne</span></figcaption>
         </figure>
       </div>
-      <h3 class="works-h">Vyskúšajte si to sami</h3>
-      <div class="works">
-        <a class="work" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">
-          <div class="work-media"><div class="frame"><img src="assets/img/hostia-start-720.webp" srcset="assets/img/hostia-start-720.webp 720w, assets/img/hostia-start-1200.webp 1200w" sizes="(min-width: 760px) 440px, calc(100vw - 48px)" width="720" height="450" loading="lazy" alt="Web kempu pre hostí: kemp v 3D a výber, s čím hosť príde"></div></div>
-          <div class="work-body">
-            <h3>Web pre hostí</h3>
-            <p>S&nbsp;čím hosť príde, výber v&nbsp;3D, doplnky, cena a&nbsp;žiadosť.</p>
-            <span class="work-link">Otvoriť ukážku</span>
-          </div>
-        </a>
-        <a class="work" href="ukazky/recepcia/">
-          <div class="work-media"><div class="frame"><img src="assets/img/recepcia-kalendar-720.webp" srcset="assets/img/recepcia-kalendar-720.webp 720w, assets/img/recepcia-kalendar-1200.webp 1200w" sizes="(min-width: 760px) 440px, calc(100vw - 48px)" width="720" height="450" loading="lazy" alt="Aplikácia Recepcia: kalendár obsadenosti parciel po dňoch"></div></div>
-          <div class="work-body">
-            <h3>Aplikácia Recepcia</h3>
-            <p>To, čo vidí majiteľ: všetko na dnes, kalendár parciel a&nbsp;rezervácie s&nbsp;platbami.</p>
-            <span class="work-link">Otvoriť aplikáciu</span>
-          </div>
-        </a>
+      <div class="vyskusat">
+        <a class="btn btn-line" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">Vyskúšať web pre hostí</a>
+        <a class="btn btn-line" href="ukazky/recepcia/">Vyskúšať Recepciu</a>
       </div>
     </div>
   </section>
 
-  <section class="sec sec-tint" id="pre-koho" aria-labelledby="h-koho">
+  <section class="sec sec-tint" id="cennik" aria-labelledby="h-cennik">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-koho">Pre kempy, ktoré chcú viac priamych rezervácií</h2>
-        <p>Venujeme sa len kempom. Vďaka tomu vieme, na čo sa hosť pýta a&nbsp;čo recepcia potrebuje vedieť ešte pred jeho príchodom.</p>
+        <h2 id="h-cennik">Cena podľa veľkosti kempu</h2>
+        <p>Menší kemp zaplatí menej, väčší viac. Presnú sumu dostanete písomne po krátkom hovore, ešte pred začatím práce.</p>
       </div>
-      <dl class="who" id="who-list">
-        <div><dt>Kempy a&nbsp;autokempy</dt><dd>Parcely, voľné státie aj stanová lúka s&nbsp;vaším cenníkom a&nbsp;sezónami.</dd></div>
-        <div><dt>Státia pre karavany a&nbsp;obytné autá</dt><dd>Rozmery miest, prípojky a&nbsp;dĺžka vozidla ešte pred príchodom.</dd></div>
-        <div><dt>Chatové osady a&nbsp;glamping</dt><dd>Chatky a&nbsp;stany podľa počtu lôžok, každá na svojom mieste v&nbsp;areáli.</dd></div>
-        <div><dt>Kemp s&nbsp;reštauráciou alebo barom</dt><dd>Rezervácia stola v&nbsp;tom istom systéme, podnik v&nbsp;3D ako doplnok.</dd></div>
-        <div><dt>Sezónne aj celoročné areály</dt><dd>Iné ceny mimo sezóny, zľava za dlhší pobyt a&nbsp;miesta zatvorené mimo sezóny alebo na opravu.</dd></div>
-        <div><dt>Hostia zo zahraničia</dt><dd>Web aj odpovede po slovensky, česky, anglicky, nemecky a&nbsp;poľsky.</dd></div>
-      </dl>
-      <p class="who-more">Neviete, či sa to hodí pre váš areál? <a href="#kontakt">Napíšte nám</a>, pozrieme sa na váš web a&nbsp;povieme to na rovinu.</p>
-    </div>
-  </section>
-
-  <section class="sec" id="cennik" aria-labelledby="h-cennik">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="h-cennik">Cenník pre kempy</h2>
-        <p>Presnú sumu dostanete písomne po krátkom hovore, ešte pred začatím práce. Hostia platia priamo vám, cez nás nejdú žiadne ich peniaze.</p>
-      </div>
-      <div class="packs">
-        <article class="pack">
-          <h3>Rezervácie bez 3D</h3>
-          <p class="pack-for">Nový alebo prerobený web kempu a&nbsp;aplikácia Recepcia.</p>
-          <p class="pack-price"><strong>na mieru</strong><span>cenu napíšeme<br>po hovore</span></p>
-          <ul>
-            <li>Úprava súčasného webu alebo nový web</li>
-            <li>Výber termínu a&nbsp;miesta zo zoznamu a&nbsp;plánu</li>
-            <li>Žiadosť so všetkými údajmi o&nbsp;pobyte</li>
-            <li>Aplikácia Recepcia: žiadosti, kalendár, platby</li>
-            <li>Šablóny odpovedí v&nbsp;piatich jazykoch</li>
-            <li>Evidencia faktúr a&nbsp;úhrad na mieste</li>
-          </ul>
-          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Rezervácie bez 3D">Mám záujem</a>
-        </article>
-        <article class="pack best">
-          <span class="pack-tag">Odporúčame</span>
+      <div class="ceny">
+        <article class="cena cena-hl">
           <h3>Kemp v&nbsp;3D</h3>
-          <p class="pack-for">Hosť si kemp prejde a&nbsp;parcelu si vyberie priamo v&nbsp;ňom.</p>
-          <p class="pack-price"><strong>3&nbsp;500&nbsp;€</strong><span>jednorazovo<br>+ 119&nbsp;€ mesačne</span></p>
+          <div class="rozsah">
+            <div><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-voda"/></svg><small>menší kemp od</small><strong>3&nbsp;000&nbsp;€</strong></div>
+            <i aria-hidden="true"></i>
+            <div><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-velky"/></svg><small>väčší kemp do</small><strong>5&nbsp;000&nbsp;€</strong></div>
+          </div>
+          <p class="cena-mes">jednorazovo, k&nbsp;tomu <b>119&nbsp;€ mesačne</b></p>
+          <p class="cena-vplyv">Sumu určujú <b>počet a&nbsp;druhy miest, prípojky, položky v&nbsp;cenníku a&nbsp;veľkosť areálu</b>.</p>
           <ul>
-            <li>Všetko z&nbsp;úrovne Rezervácie bez 3D</li>
-            <li>3D model areálu podľa leteckej snímky a&nbsp;fotiek</li>
-            <li>Výber parcely priamo v&nbsp;3D</li>
-            <li>Zariadenie parcely: hosť si overí, či sa zmestí</li>
-            <li>Úpravy modelu, keď sa v&nbsp;areáli niečo zmení</li>
+            <li>Web pre hostí s&nbsp;vaším areálom v&nbsp;3D</li>
+            <li>Aplikácia Recepcia na počítač aj telefón</li>
+            <li>Vaše miesta, ceny, sezóny a&nbsp;pravidlá</li>
+            <li>Odpovede hosťom v&nbsp;piatich jazykoch</li>
+            <li>Úpravy modelu pri zmenách v&nbsp;areáli</li>
           </ul>
-          <a class="btn btn-small" href="#kontakt" data-pack="Kemp v 3D">Mám záujem</a>
+          <a class="btn" href="#kontakt" data-pack="kemp v 3D">Mám záujem</a>
         </article>
-        <article class="pack">
-          <h3>Bar alebo reštaurácia v&nbsp;3D</h3>
-          <p class="pack-for">Doplnok pre podnik v&nbsp;areáli alebo pri kempe.</p>
-          <p class="pack-price"><strong>1&nbsp;650&nbsp;€</strong><span>jednorazovo<br>+ 49&nbsp;€ mesačne</span></p>
-          <ul>
-            <li>3D model interiéru podľa fotiek a&nbsp;pôdorysu</li>
-            <li>Hosť si vyberie stôl priamo v&nbsp;priestore</li>
-            <li>Rezervácie stolov zoradené a&nbsp;označené</li>
-            <li>Potvrdenie hosťovi zo šablóny</li>
-          </ul>
-          <a class="btn btn-line btn-small" href="#kontakt" data-pack="Bar alebo reštaurácia v 3D">Mám záujem</a>
+        <article class="cena cena-mala">
+          <div>
+            <h3>Rezervácie bez 3D</h3>
+            <p>Nový alebo upravený web, výber miesta zo zoznamu a&nbsp;plánu a&nbsp;aplikácia Recepcia.</p>
+          </div>
+          <div class="cena-dole">
+            <p class="cena-suma"><strong>na mieru</strong><span>cenu napíšeme po&nbsp;hovore</span></p>
+            <a class="btn btn-line btn-small" href="#kontakt" data-pack="rezervácie bez 3D">Mám záujem</a>
+          </div>
+        </article>
+        <article class="cena cena-mala">
+          <div>
+            <h3>Bar alebo reštaurácia v&nbsp;3D</h3>
+            <p>Doplnok pre podnik v&nbsp;areáli. Hosť si vyberie stôl priamo v&nbsp;priestore.</p>
+          </div>
+          <div class="cena-dole">
+            <p class="cena-suma"><strong>1&nbsp;650&nbsp;€</strong><span>+&nbsp;49&nbsp;€ mesačne</span></p>
+            <a class="btn btn-line btn-small" href="#kontakt" data-pack="bar alebo reštauráciu v 3D" data-podnik>Mám záujem</a>
+          </div>
         </article>
       </div>
-      <p class="sec-note"><b>Mesačná cena</b> je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. <b>Platby hostí</b> idú priamo vám pri príchode na recepcii. Platobnú bránu k&nbsp;tomu nepotrebujete.</p>
-    </div>
-  </section>
+      <p class="sec-note"><b>Mesačná cena</b> je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. <b>Hostia platia priamo vám</b> na recepcii, cez nás nejdú žiadne ich peniaze.</p>
 
-  <section class="sec sec-tint" id="navrh" aria-labelledby="h-navrh">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="h-navrh">Návrh robíme na vašich podkladoch, preto je platený</h2>
-        <p>Úvodný hovor a&nbsp;cenová ponuka sú zadarmo. Návrh je už hotová práca: váš areál, vaše parcely, ceny a&nbsp;fotky.</p>
+      <div class="sec-head sec-sub" id="navrh">
+        <h3>Ako pracujeme</h3>
       </div>
-      <div class="flow">
-        <ol class="steps">
-          <li>
-            <h3>Hovor a&nbsp;cenová ponuka <span>zadarmo</span></h3>
-            <p>Za štvrť hodiny prejdeme, odkiaľ vám chodia rezervácie a&nbsp;kde sa strácajú. Dostanete písomne úroveň, cenu a&nbsp;termín.</p>
-          </li>
-          <li>
-            <h3>Návrh na vašich podkladoch <span>poplatok</span></h3>
-            <p>Do týždňa od úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, cenami a&nbsp;fotkami. Prejdeme ho spolu a&nbsp;zapracujeme pripomienky.</p>
-          </li>
-          <li>
-            <h3>Objednávka a&nbsp;spustenie</h3>
-            <p>Poplatok za návrh celý odpočítame z&nbsp;ceny. Po spustení sa o&nbsp;prevádzku staráme ďalej.</p>
-          </li>
-        </ol>
-        <aside class="fee" aria-labelledby="h-fee">
-          <h3 id="h-fee">Poplatok za návrh</h3>
-          <dl>
-            <div><dt>Rezervácie bez 3D</dt><dd>49&nbsp;€</dd></div>
-            <div><dt>Kemp alebo podnik v&nbsp;3D</dt><dd>149&nbsp;€</dd></div>
-          </dl>
-          <p><b>Pri objednávke ho celý odpočítame z&nbsp;ceny.</b> Pri mesačných platbách z&nbsp;prvých splátok. Ak sa rozhodnete nepokračovať, nič ďalšie neplatíte.</p>
-          <p>Návrh ostáva naším autorským dielom, kým nie je uhradená objednávka. Bez nej ho nemožno použiť ani odovzdať niekomu inému.</p>
-        </aside>
-      </div>
+      <ol class="kroky">
+        <li>
+          <h4>Hovor a&nbsp;ponuka</h4>
+          <span>zadarmo</span>
+          <p>Za štvrť hodiny prejdeme, čo váš kemp má a&nbsp;ako dnes beriete rezervácie. Cenu a&nbsp;termín dostanete písomne.</p>
+        </li>
+        <li>
+          <h4>Návrh na vašich podkladoch</h4>
+          <span>49&nbsp;€ bez 3D, 149&nbsp;€ s&nbsp;3D</span>
+          <p>Do týždňa od úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, miestami a&nbsp;cenami. Pri objednávke vám poplatok celý odpočítame, pri mesačných platbách z&nbsp;prvých splátok.</p>
+        </li>
+        <li>
+          <h4>Spustenie</h4>
+          <p>Po objednávke systém dokončíme a&nbsp;o&nbsp;prevádzku sa staráme ďalej.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
   <section class="sec" id="otazky" aria-labelledby="h-faq">
-    <div class="wrap faq-in">
-      <h2 id="h-faq">Časté otázky</h2>
+    <div class="wrap">
+      <div class="sec-head"><h2 id="h-faq">Časté otázky</h2></div>
       <div class="faq-list">
-        <details>
-          <summary>Ako hostia platia?</summary>
-          <p>Priamo vám pri príchode na recepcii. Aplikácia len eviduje, kto má uhradené a&nbsp;kto bude chcieť faktúru. Cez nás nejdú žiadne peniaze hostí.</p>
-        </details>
-        <details>
-          <summary>Ako zistíte, či to prinieslo viac peňazí?</summary>
-          <p>V&nbsp;Recepcii ostáva pri každom dopyte, kedy prišiel, kedy hosť dostal odpoveď a&nbsp;ako sa skončil. Po prvom mesiaci to s&nbsp;vami prejdeme a&nbsp;porovnáme so stavom na začiatku: koľko dopytov prišlo, ako rýchlo ste odpovedali a&nbsp;koľko z&nbsp;nich sa zmenilo na pobyt.</p>
-        </details>
-        <details>
-          <summary>Je cena z&nbsp;ponuky konečná?</summary>
-          <p>Áno, pre rozsah, ktorý je v&nbsp;ponuke vypísaný. Ak potrebujete niečo navyše, cenu vám napíšeme skôr, než na tom začneme pracovať.</p>
-        </details>
-        <details>
-          <summary>Máme už web. Musíme ho kvôli tomu meniť?</summary>
-          <p>Nie. Rezerváciu, plán aj 3D kemp vložíme do vášho webu ako novú podstránku vo vašom vzhľade, zvyšok ostáva, ako je. Ak uvidíme miesto, kde vám z&nbsp;webu rezervácie unikajú, povieme vám o&nbsp;ňom a&nbsp;rozhodnete sa vy.</p>
-        </details>
-        <details>
-          <summary>Čo od nás potrebujete?</summary>
-          <p>Cenník, zoznam parciel s&nbsp;rozmermi alebo plán areálu, fotky a&nbsp;logo. Pri 3D stačí adresa: areál postavíme podľa leteckej snímky a&nbsp;doladíme podľa vašich fotiek. Texty a&nbsp;zvyšok pripravíme my.</p>
-        </details>
-        <details>
-          <summary>Komu web po dokončení patrí?</summary>
-          <p>Vám. Doména je registrovaná na vás a&nbsp;obsah aj údaje hostí sú vaše.</p>
-        </details>
-        <details>
-          <summary>Ako dlho trvá spustenie?</summary>
-          <p>Návrh máte do týždňa od úhrady poplatku. Rezervácie bez 3D bežia do 14&nbsp;dní od chvíle, keď máme podklady. Kemp v&nbsp;3D má termín napísaný v&nbsp;ponuke.</p>
-        </details>
+        <div>
+          <details>
+            <summary>Náš kemp je úplne iný ako v&nbsp;ukážke. Vadí to?</summary>
+            <p>Nie. Ukážka je len jeden príklad. Areál, miesta, prípojky, položky cenníka, sezóny aj pravidlá nastavíme podľa vás a&nbsp;čo nepotrebujete, v&nbsp;systéme nebude.</p>
+          </details>
+          <details>
+            <summary>Máme už web. Musíme ho meniť?</summary>
+            <p>Nie. Rezervácie aj kemp v&nbsp;3D vložíme do vášho webu ako novú podstránku vo vašom vzhľade, zvyšok ostáva, ako je.</p>
+          </details>
+          <details>
+            <summary>Čo od nás potrebujete?</summary>
+            <p>Cenník, zoznam alebo plán miest, fotky a&nbsp;logo. Areál v&nbsp;3D postavíme podľa leteckej snímky a&nbsp;doladíme podľa vašich fotiek. Texty a&nbsp;zvyšok pripravíme my.</p>
+          </details>
+          <details>
+            <summary>Ako dlho to trvá?</summary>
+            <p>Návrh máte do týždňa od úhrady poplatku. Rezervácie bez 3D bežia do 14&nbsp;dní od chvíle, keď máme podklady. Kemp v&nbsp;3D má termín napísaný v&nbsp;ponuke.</p>
+          </details>
+        </div>
+        <div>
+          <details>
+            <summary>Je cena z&nbsp;ponuky konečná?</summary>
+            <p>Áno, pre rozsah, ktorý je v&nbsp;ponuke vypísaný. Ak potrebujete niečo navyše, cenu vám napíšeme skôr, než na tom začneme pracovať.</p>
+          </details>
+          <details>
+            <summary>Čo ak sa po návrhu rozhodneme nepokračovať?</summary>
+            <p>Nič ďalšie neplatíte. Návrh ostáva naším autorským dielom, kým nie je uhradená objednávka. Bez nej ho nemožno použiť ani odovzdať niekomu inému.</p>
+          </details>
+          <details>
+            <summary>Komu web po dokončení patrí?</summary>
+            <p>Vám. Doména je registrovaná na vás a&nbsp;obsah aj údaje hostí sú vaše.</p>
+          </details>
+          <details>
+            <summary>Ako zistíme, či to prinieslo viac rezervácií?</summary>
+            <p>V&nbsp;Recepcii ostáva pri každej žiadosti, kedy prišla, kedy hosť dostal odpoveď a&nbsp;ako sa skončila. Po prvom mesiaci to s&nbsp;vami prejdeme a&nbsp;porovnáme so začiatkom.</p>
+          </details>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="sec sec-tint" id="kontakt" aria-labelledby="h-kontakt">
-    <div class="wrap contact-in">
-      <div>
-        <h2 id="h-kontakt">Napíšte nám, ozveme sa do jedného pracovného dňa</h2>
-        <p class="contact-lead">Stačí napísať, aký máte kemp, koľko rezervácií vám v&nbsp;sezóne chodí a&nbsp;odkiaľ. Úvodný hovor a&nbsp;cenová ponuka sú zadarmo a&nbsp;k&nbsp;ničomu vás nezaväzujú.</p>
-        <div class="contact-ways">
-          <a href="tel:+421907324441" data-contact="phone">+421 907 324 441</a>
-        </div>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="h-kontakt">Povedzte nám o&nbsp;svojom kempe</h2>
+        <p>Označte, čo máte, a&nbsp;správa sa zloží sama. Pošlete nám ju ako SMS a&nbsp;ozveme sa do jedného pracovného dňa.</p>
       </div>
-      <form class="form" id="form" novalidate>
-        <div class="field">
-          <label for="f-name">Vaše meno</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" required>
+      <form class="form" id="form">
+        <div class="form-q">
+          <fieldset class="q">
+            <legend>Aké miesta máte?</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="miesta" value="karavany a obytné autá"><span>Karavany a&nbsp;obytné autá</span></label>
+              <label class="chip"><input type="checkbox" name="miesta" value="stany"><span>Stany</span></label>
+              <label class="chip"><input type="checkbox" name="miesta" value="chatky"><span>Chatky</span></label>
+              <label class="chip"><input type="checkbox" name="miesta" value="izby"><span>Izby</span></label>
+              <label class="chip"><input type="checkbox" name="miesta" value="mobilné domy"><span>Mobilné domy</span></label>
+              <label class="chip"><input type="checkbox" name="miesta" value="glamping"><span>Glamping</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Koľko ich je približne spolu?</legend>
+            <div class="chips chips-rad">
+              <label class="chip"><input type="radio" name="pocet" value="do 20"><span>do 20</span></label>
+              <label class="chip"><input type="radio" name="pocet" value="20 – 50"><span>20&nbsp;– 50</span></label>
+              <label class="chip"><input type="radio" name="pocet" value="50 – 100"><span>50&nbsp;– 100</span></label>
+              <label class="chip"><input type="radio" name="pocet" value="viac ako 100"><span>viac</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Aké sú pri nich prípojky?</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="pripojky" value="elektrina"><span>Elektrina</span></label>
+              <label class="chip"><input type="checkbox" name="pripojky" value="voda"><span>Voda</span></label>
+              <label class="chip"><input type="checkbox" name="pripojky" value="odpad"><span>Odpad</span></label>
+              <label class="chip"><input type="checkbox" name="pripojky" value="žiadne"><span>Žiadne</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Kde dnes vediete rezervácie?</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="dnes" value="telefón a e-mail"><span>Telefón, e-mail</span></label>
+              <label class="chip"><input type="checkbox" name="dnes" value="zošit alebo tabuľka"><span>Zošit, tabuľka</span></label>
+              <label class="chip"><input type="checkbox" name="dnes" value="rezervačný systém"><span>Rezervačný systém</span></label>
+              <label class="chip"><input type="checkbox" name="dnes" value="Booking a podobné portály"><span>Booking a&nbsp;iné</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Máte aj reštauráciu alebo bar?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="podnik" value="máme"><span>Áno</span></label>
+              <label class="chip"><input type="radio" name="podnik" value="nemáme"><span>Nie</span></label>
+            </div>
+          </fieldset>
+          <div class="fields">
+            <div class="field"><label for="f-kemp">Názov kempu a&nbsp;obec</label><input id="f-kemp" name="kemp" type="text" autocomplete="organization" maxlength="60"></div>
+            <div class="field"><label for="f-meno">Vaše meno</label><input id="f-meno" name="meno" type="text" autocomplete="name" maxlength="40"></div>
+            <div class="field len-pc"><label for="f-dodatok">Chcete niečo dodať?</label><textarea id="f-dodatok" name="dodatok" rows="1" maxlength="200"></textarea></div>
+          </div>
         </div>
-        <div class="field">
-          <label for="f-reach">Telefón alebo <span class="nw">e-mail</span></label>
-          <input id="f-reach" name="reach" type="text" autocomplete="email" required>
+        <div class="form-msg">
+          <h3>Vaša správa</h3>
+          <div class="bublina" id="sprava"><p>Dobrý deň, máme kemp a&nbsp;zaujíma nás vaša ponuka.</p></div>
+          <div class="na-tel">
+            <button class="btn" type="submit" id="poslat">Poslať ako SMS</button>
+            <p class="form-note" id="form-note" role="status">Otvorí sa SMS s&nbsp;touto správou, môžete ju doplniť a&nbsp;odoslať.</p>
+          </div>
+          <div class="na-pc">
+            <div class="qr" id="qr" role="img" aria-label="QR kód: v&nbsp;telefóne otvorí SMS s&nbsp;touto správou"></div>
+            <div class="qr-text">
+              <p class="form-note">Naskenujte kód telefónom. Otvorí sa SMS s&nbsp;touto správou, stačí ju odoslať.</p>
+              <button class="btn btn-line btn-small" type="button" id="kopirovat">Kopírovať správu</button>
+              <span class="sr" id="kopia" role="status"></span>
+            </div>
+          </div>
+          <p class="form-tel">Radšej zavoláte?<a href="tel:+421907324441" data-contact="phone">+421 907 324 441</a></p>
         </div>
-        <div class="field">
-          <label for="f-pack">O&nbsp;čo máte záujem</label>
-          <select id="f-pack" name="pack">
-            <option value="">Ešte nevieme, poraďte nám</option>
-            <option>Kemp v 3D</option>
-            <option>Rezervácie bez 3D</option>
-            <option>Bar alebo reštaurácia v 3D</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-msg">Aký máte kemp a&nbsp;čo potrebujete</label>
-          <textarea id="f-msg" name="msg" rows="4"></textarea>
-        </div>
-        <p class="form-note" id="form-note" role="status">Na mobile sa otvorí SMS s&nbsp;vyplnenou správou, z&nbsp;počítača nám zavolajte.</p>
-        <button class="btn" type="submit">Poslať správu</button>
       </form>
     </div>
   </section>
@@ -698,15 +843,15 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
 
 <footer class="foot on-blue">
   <div class="wrap foot-in">
-    <a class="brand" href="#" aria-label="ML&amp;T Marketing, na začiatok stránky"><b>ML&amp;T</b> Marketing</a>
+    <a class="brand" href="#" aria-label="Kempnote, na začiatok stránky"><svg class="logo" viewBox="0 0 294.4 64" aria-hidden="true" focusable="false"><use href="#kempnote"/></svg></a>
     <nav class="foot-nav" aria-label="Odkazy v pätičke">
-      <a href="#ukazky">Ukážky</a>
-      <a href="#cennik">Cenník</a>
+      <a href="#moznosti">Ukážka</a>
+      <a href="#cennik">Cena</a>
       <a href="#navrh">Ako pracujeme</a>
-      <a href="#otazky">Časté otázky</a>
+      <a href="#otazky">Otázky</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <p class="foot-legal">3D kempy a&nbsp;rezervácie pre kempy. © 2026 ML&amp;T Marketing</p>
+    <p class="foot-legal">Kempy v&nbsp;3D a&nbsp;rezervácie pre kempy. Camping Pullmann je na stránke ako ukážka. © 2026 Kempnote</p>
   </div>
 </footer>
 
@@ -868,48 +1013,219 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; l
     });
   });
 
+  /* Výber podobného kempu: prepne stĺpec „U vás“ v porovnaní (všetky znenia sú v HTML) */
+  var cmp = document.getElementById('cmp'), typy = document.getElementById('typy'), typZvoleny = false;
+  function ukazTyp() {
+    var on = typy.querySelector('input:checked');
+    cmp.setAttribute('data-typ', on.value);
+    document.getElementById('cmp-nazov').textContent = on.parentNode.textContent.trim();
+  }
+  typy.addEventListener('change', function () { typZvoleny = true; ukazTyp(); });
+  ukazTyp();
 
-  /* Tlačidlá úrovní predvyplnia formulár. Text data-pack sa musí zhodovať s <option>. */
-  var select = document.getElementById('f-pack');
+  /* Formulár: z označených odpovedí skladá správu. Nič sa neodosiela na server: telefón otvorí SMS,
+     počítač správu ukáže, dá skopírovať a cez QR kód ju prenesie do SMS v telefóne. */
+  var form = document.getElementById('form'), note = document.getElementById('form-note');
+  var sprava = document.getElementById('sprava');
+  var phone = document.querySelector('[data-contact="phone"]').textContent.trim(), cislo = phone.replace(/\s/g, '');
+  var telefon = window.matchMedia('(pointer: coarse)').matches;   // to isté pravidlo ako v CSS
+  var riadky = [], zaujem = '';   // zaujem: z tlačidla „Mám záujem“ v cenníku
+
+  function vybrane(name) {
+    return Array.prototype.map.call(form.querySelectorAll('[name="' + name + '"]:checked'), function (i) { return i.value; });
+  }
+  function text(name) { return form.elements[name].value.trim().replace(/\s+/g, ' '); }
+  function zloz() {
+    var miesta = vybrane('miesta').join(', '), pocet = vybrane('pocet')[0];
+    var nove = ['Dobrý deň, ' + (zaujem ? 'máme záujem o ' + zaujem : 'máme kemp a zaujíma nás vaša ponuka') + '.'];
+    function pridaj(nazov, co) { if (co) nove.push(nazov ? nazov + ': ' + co : co); }
+    pridaj('Názov', text('kemp'));
+    if (miesta) pridaj('Miesta', miesta + (pocet ? ', spolu ' + pocet : '')); else pridaj('Počet miest', pocet);
+    pridaj('Prípojky', vybrane('pripojky').join(', '));
+    pridaj('Rezervácie dnes', vybrane('dnes').join(', '));
+    pridaj('Reštaurácia alebo bar', vybrane('podnik')[0]);
+    pridaj('', text('dodatok'));
+    pridaj('', text('meno'));
+    sprava.textContent = '';
+    nove.forEach(function (r) {
+      var p = document.createElement('p');
+      p.textContent = r.replace(/(\d) – (\d)/g, '$1' + NB + '–' + NB + '$2');   // rozsah sa v náhľade nezalomí
+      if (riadky.length && riadky.indexOf(r) < 0) p.className = 'nove';
+      sprava.appendChild(p);
+    });
+    riadky = nove;
+    ukazQr();
+  }
+  form.addEventListener('input', zloz);
+  form.addEventListener('change', function (e) {
+    /* „Žiadne“ prípojky sa vylučujú s ostatnými */
+    if (e.target.name === 'pripojky' && e.target.checked) {
+      form.querySelectorAll('[name="pripojky"]').forEach(function (i) {
+        if (i !== e.target && (i.value === 'žiadne' || e.target.value === 'žiadne')) i.checked = false;
+      });
+    }
+    zloz();
+  });
+
+  function zaskrtni(name, value) {
+    form.querySelectorAll('[name="' + name + '"]').forEach(function (i) { if (i.value === value) i.checked = true; });
+  }
+  /* „Mám záujem“ v cenníku a „Opísať svoj kemp“ pod porovnaním predvyplnia, čo si človek už vybral */
+  var PODOBNY = {
+    voda: ['stany', 'karavany a obytné autá'],
+    chatky: ['karavany a obytné autá', 'stany', 'chatky'],
+    glamping: ['glamping'],
+    velky: ['karavany a obytné autá', 'stany', 'chatky', 'mobilné domy']
+  };
+  document.getElementById('opisat').addEventListener('click', function () {
+    if (!typZvoleny || vybrane('miesta').length) return;
+    PODOBNY[cmp.getAttribute('data-typ')].forEach(function (m) { zaskrtni('miesta', m); });
+    zloz();
+  });
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-pack]');
     if (!a) return;
-    var want = a.getAttribute('data-pack');
-    Array.prototype.forEach.call(select.options, function (o) {
-      if (o.text === want) select.value = o.value;
-    });
+    zaujem = a.getAttribute('data-pack');
+    if (a.hasAttribute('data-podnik')) zaskrtni('podnik', 'máme');
+    zloz();
   });
 
-  /* Formulár skladá e-mail alebo SMS, nič neodosiela na server */
-  var form = document.getElementById('form');
-  var note = document.getElementById('form-note');
+  /* Telefón: tlačidlo otvorí SMS s hotovou správou, odosiela ju človek */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = form.elements.name.value.trim();
-    var reach = form.elements.reach.value.trim();
-    form.elements.name.setAttribute('aria-invalid', name ? 'false' : 'true');
-    form.elements.reach.setAttribute('aria-invalid', reach ? 'false' : 'true');
-    note.classList.toggle('is-error', !name || !reach);
-    if (!name || !reach) {
-      note.textContent = 'Doplňte, prosím, meno a' + NB + 'telefón alebo e-⁠mail.';
-      (name ? form.elements.reach : form.elements.name).focus();
-      return;
-    }
-    var mail = document.querySelector('[data-contact="email"]');
-    var phone = document.querySelector('[data-contact="phone"]').textContent.trim();
-    var pack = select.value || 'Ešte nevieme, poraďte nám';
-    var body = 'Meno: ' + name + '\nKontakt: ' + reach + '\nZáujem: ' + pack + '\n\n' + form.elements.msg.value.trim();
-    if (mail) {
-      var to = mail.textContent.trim();
-      location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Dopyt: ' + pack) + '&body=' + encodeURIComponent(body);
-      note.textContent = 'Otvoril sa váš e-⁠mail s' + NB + 'vyplnenou správou. Ak nie, napíšte priamo na ' + to + '.';
-    } else if (window.matchMedia('(pointer: coarse)').matches) {
-      location.href = 'sms:' + phone.replace(/\s/g, '') + '?&body=' + encodeURIComponent(body);
-      note.textContent = 'Otvorila sa SMS s' + NB + 'vyplnenou správou. Ak nie, zavolajte na ' + phone.replace(/ /g, NB) + '.';
-    } else {
-      note.textContent = 'Z' + NB + 'počítača nám, prosím, zavolajte alebo pošlite SMS na ' + phone.replace(/ /g, NB) + '.';
-    }
+    if (!telefon) { kopiruj(); return; }   // Enter v políčku na počítači
+    location.href = 'sms:' + cislo + '?&body=' + encodeURIComponent(riadky.join('\n'));
+    note.textContent = 'Ak sa SMS neotvorila, zavolajte nám na ' + phone.replace(/ /g, NB) + '.';
   });
+
+  /* Počítač: kopírovanie správy */
+  var kopirovat = document.getElementById('kopirovat'), kopia = document.getElementById('kopia'), kopiaCas = 0;
+  function kopiruj() {
+    function hotovo() {
+      kopirovat.textContent = 'Skopírované'; kopia.textContent = 'Správa je skopírovaná.';
+      clearTimeout(kopiaCas);
+      kopiaCas = setTimeout(function () { kopirovat.textContent = 'Kopírovať správu'; kopia.textContent = ''; }, 2500);
+    }
+    function oznac() {   // schránka nie je dostupná: správa sa aspoň označí
+      var r = document.createRange(), s = window.getSelection();
+      r.selectNodeContents(sprava); s.removeAllRanges(); s.addRange(r);
+      kopia.textContent = 'Správa je označená, skopírujte ju klávesmi Ctrl a C.';
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(riadky.join('\n')).then(hotovo, oznac); else oznac();
+  }
+  kopirovat.addEventListener('click', kopiruj);
+
+  /* QR kód podľa ISO/IEC 18004 priamo v stránke (bajty UTF-8, úroveň opráv L, verzie 1 – 25); vráti mriežku modulov 0/1. */
+  function qrKod(text) {
+    var EC = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26];   // opravných bajtov na blok
+    var BL = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12];                         // počet blokov
+    var bajty = new TextEncoder().encode(text), v = 0, i, j, k, x, y, zar, spolu, udaje;
+    do {   // najmenšia verzia, do ktorej sa text zmestí
+      if (++v > 25) return null;
+      zar = v > 1 ? Math.floor(v / 7) + 2 : 0;
+      spolu = (16 * v + 128) * v + 64 - (zar ? (25 * zar - 10) * zar - 55 + (v > 6 ? 36 : 0) : 0) >> 3;
+      udaje = spolu - EC[v] * BL[v];
+    } while (udaje * 8 < 4 + (v < 10 ? 8 : 16) + bajty.length * 8);
+
+    /* bity: režim, dĺžka, text, výplň */
+    var bity = [], slova = [];
+    function daj(h, n) { while (n--) bity.push(h >> n & 1); }
+    daj(4, 4); daj(bajty.length, v < 10 ? 8 : 16);
+    bajty.forEach(function (h) { daj(h, 8); });
+    daj(0, Math.min(4, udaje * 8 - bity.length)); daj(0, -bity.length & 7);
+    for (k = 236; bity.length < udaje * 8; k ^= 253) daj(k, 8);
+    for (i = 0; i < bity.length; i += 8) slova.push(parseInt(bity.slice(i, i + 8).join(''), 2));
+
+    /* Reedov–Solomonov kód nad GF(256) */
+    var exp = [], log = [];
+    for (i = 0, k = 1; i < 255; i++) { exp[i] = k; log[k] = i; k = k << 1 ^ (k > 127 ? 285 : 0); }
+    function krat(a, b) { return a && b ? exp[(log[a] + log[b]) % 255] : 0; }
+    var ec = EC[v], bl = BL[v], delitel = [];
+    for (i = 0; i < ec; i++) delitel.push(i === ec - 1 ? 1 : 0);
+    for (i = 0; i < ec; i++) for (j = 0; j < ec; j++) delitel[j] = krat(delitel[j], exp[i]) ^ (delitel[j + 1] || 0);
+    function opravne(d) {
+      var z = delitel.map(function () { return 0; });
+      d.forEach(function (h) { var f = h ^ z.shift(); z.push(0); delitel.forEach(function (c, n) { z[n] ^= krat(c, f); }); });
+      return z;
+    }
+    var kratke = bl - spolu % bl, dlzka = Math.floor(spolu / bl) - ec, bloky = [], od = 0, vysl = [];
+    for (i = 0; i < bl; i++) { var d = slova.slice(od, od += dlzka + (i < kratke ? 0 : 1)); bloky.push([d, opravne(d)]); }
+    for (i = 0; i <= dlzka; i++) bloky.forEach(function (b) { if (i < b[0].length) vysl.push(b[0][i]); });
+    for (i = 0; i < ec; i++) bloky.forEach(function (b) { vysl.push(b[1][i]); });
+
+    /* pevné vzory: časovanie, tri rohy, zarovnanie, verzia */
+    var n = 17 + 4 * v, m = [], pevne = [];
+    for (y = 0; y < n; y++) { m.push([]); pevne.push([]); for (x = 0; x < n; x++) { m[y].push(0); pevne[y].push(0); } }
+    function bod(a, b, h) { if (a >= 0 && b >= 0 && a < n && b < n) { m[b][a] = h ? 1 : 0; pevne[b][a] = 1; } }
+    function stvorec(a, b, r, biele) {
+      for (var p = -r; p <= r; p++) for (var q = -r; q <= r; q++) bod(a + p, b + q, biele.indexOf(Math.max(Math.abs(p), Math.abs(q))) < 0);
+    }
+    for (i = 0; i < n; i++) { bod(6, i, !(i & 1)); bod(i, 6, !(i & 1)); }
+    stvorec(3, 3, 4, [2, 4]); stvorec(n - 4, 3, 4, [2, 4]); stvorec(3, n - 4, 4, [2, 4]);
+    var pol = [6];
+    for (i = n - 7, k = zar && Math.ceil((v * 4 + 4) / (zar * 2 - 2)) * 2; pol.length < zar; i -= k) pol.splice(1, 0, i);
+    if (zar) pol.forEach(function (a, p) { pol.forEach(function (b, q) { if (!(p + q === 0 || p === 0 && q === zar - 1 || q === 0 && p === zar - 1)) stvorec(a, b, 2, [1]); }); });
+    if (v > 6) {
+      for (i = 0, k = v; i < 12; i++) k = k << 1 ^ (k >> 11) * 7973;
+      for (i = 0, k |= v << 12; i < 18; i++) { x = n - 11 + i % 3; y = Math.floor(i / 3); bod(x, y, k >> i & 1); bod(y, x, k >> i & 1); }
+    }
+    function format(maska) {
+      for (var p = 0, z = 8 | maska; p < 10; p++) z = z << 1 ^ (z >> 9) * 1335;
+      z = ((8 | maska) << 10 | z) ^ 21522;
+      for (p = 0; p < 15; p++) {
+        var h = z >> p & 1;
+        if (p < 8) { bod(8, p < 6 ? p : p + 1, h); bod(n - 1 - p, 8, h); }
+        else { bod(p === 8 ? 7 : 14 - p, 8, h); bod(8, n - 15 + p, h); }
+      }
+      bod(8, n - 8, 1);
+    }
+    format(0);
+
+    /* údaje po dvojiciach stĺpcov zdola hore a späť */
+    for (i = 0, x = n - 1; x > 0; x -= 2) {
+      if (x === 6) x = 5;
+      for (k = 0; k < n; k++) for (j = 0; j < 2; j++) {
+        y = x + 1 & 2 ? k : n - 1 - k;
+        if (!pevne[y][x - j] && i < vysl.length * 8) { m[y][x - j] = vysl[i >> 3] >> 7 - (i & 7) & 1; i++; }
+      }
+    }
+
+    /* z ôsmich masiek tá, ktorá sa najlepšie číta (pravidlá 1 – 4 z normy) */
+    var MASKY = [
+      function (a, b) { return (a + b) % 2; }, function (a, b) { return b % 2; }, function (a) { return a % 3; }, function (a, b) { return (a + b) % 3; },
+      function (a, b) { return (Math.floor(a / 3) + Math.floor(b / 2)) % 2; }, function (a, b) { return a * b % 2 + a * b % 3; },
+      function (a, b) { return (a * b % 2 + a * b % 3) % 2; }, function (a, b) { return ((a + b) % 2 + a * b % 3) % 2; }
+    ];
+    function maskuj(maska) { for (var b = 0; b < n; b++) for (var a = 0; a < n; a++) if (!pevne[b][a] && !MASKY[maska](a, b)) m[b][a] ^= 1; }
+    function pokuta() {
+      var p = 0, tmave = 0, stlpce = m.map(function (r, a) { return m.map(function (q) { return q[a]; }).join(''); });
+      m.map(function (r) { return r.join(''); }).concat(stlpce).forEach(function (s) {
+        (s.match(/0{5,}|1{5,}/g) || []).forEach(function (u) { p += u.length - 2; });
+        p += 40 * (s.match(/(?=10111010000|00001011101)/g) || []).length;
+      });
+      for (var b = 0; b < n; b++) for (var a = 0; a < n; a++) {
+        tmave += m[b][a];
+        if (a && b && m[b][a] + m[b - 1][a] + m[b][a - 1] + m[b - 1][a - 1] === (m[b][a] ? 4 : 0)) p += 3;
+      }
+      return p + 10 * Math.floor(Math.abs(tmave * 20 - n * n * 10) / (n * n));
+    }
+    var najm = 0, naj = Infinity;
+    for (i = 0; i < 8; i++) { maskuj(i); format(i); k = pokuta(); if (k < naj) { naj = k; najm = i; } maskuj(i); }
+    maskuj(najm); format(najm);
+    return m;
+  }
+
+  function ukazQr() {
+    if (telefon) return;
+    var m = qrKod('SMSTO:' + cislo + ':' + riadky.join('\n')) || [], box = document.getElementById('qr'), cesta = '';   // dĺžky políčok (maxlength) držia správu v medziach verzie 25
+    m.forEach(function (r, y) {   // tmavé úseky v riadku ako jeden obdĺžnik
+      for (var x = 0, k; x < r.length; x = k + 1) { for (k = x; r[k]; k++); if (k > x) cesta += 'M' + x + ' ' + y + 'h' + (k - x) + 'v1H' + x + 'z'; }
+    });
+    var n = m.length, strana = n * Math.max(3, Math.floor(232 / n));   // celý počet pixelov na modul, aby bol kód ostrý
+    box.innerHTML = '<svg width="' + strana + '" height="' + strana + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c262d" d="' + cesta + '"/></svg>';
+  }
+  zloz();
+  window.addEventListener('pageshow', function () { ukazTyp(); zloz(); });   // po návrate na stránku prehliadač vráti označené odpovede
 })();
 </script>
 </body>

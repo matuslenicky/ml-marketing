@@ -1,12 +1,12 @@
-# ML&T Marketing
+# Kempnote
 
-Firemný web. Od 8. 12. 2026 jediné zameranie: kempy. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník na stránke: Rezervácie bez 3D (cena po hovore), Kemp v 3D 3 500 € + 119 € mesačne, Bar alebo reštaurácia v 3D 1 650 € + 49 € mesačne. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez ML&T nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
+Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník na stránke: Rezervácie bez 3D (cena po hovore), Kemp v 3D 3 000 – 5 000 € podľa počtu a druhov miest, prípojok, položiek a veľkosti areálu + 119 € mesačne, Bar alebo reštaurácia v 3D 1 650 € + 49 € mesačne. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
 
 Živá verzia: https://matuslenicky.github.io/ml-marketing/
 
 ## Stav
 
-Pracovná verzia. Stránka má `noindex`, telefón je skutočný, e-mail ešte nie je (po jeho zriadení pridať odkaz s `data-contact="email"` a upraviť text pod formulárom). Formulár nič neodosiela na server: kým e-mail chýba, na mobile otvorí SMS s vyplnenou správou a na počítači ukáže telefón.
+Pracovná verzia. Stránka má `noindex`, telefón je skutočný, e-mail ešte nie je (po jeho zriadení pridať odkaz s `data-contact="email"` a upraviť text pod formulárom). Kontakt nič neodosiela na server: z odpovedí na pár ťuknutí sa zloží správa, na mobile ju otvorí ako SMS, na počítači ju ukáže s tlačidlom Kopírovať, telefónom a QR kódom, ktorý v telefóne otvorí tú istú SMS.
 
 ## Ukážky v `ukazky/`
 
