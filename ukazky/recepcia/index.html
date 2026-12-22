@@ -803,7 +803,7 @@ svg { display: block; flex: none; }
    Údaje. Cenník a časy sú z webu kempu (cenník platný od 1. 3. 2026, ubytovací poriadok 2026).
    Hostia a rezervácie sú vymyslené. Ukážka beží na vzorovom dni v sezóne, nie podľa dnešného dátumu.
    ==================================================================================================== */
-const KEY = 'mlt-recepcia-v10', INBOX = 'mlt-kemp-dopyty-v2';   // v10: zostavy z dnešného katalógu (všetky autá, nové obytné auto, altánky a plachty); v9: poľština (hostia z Poľska píšu a dostávajú odpoveď po poľsky); v8: aj chatka a ubytovňa; v7: celá letná sezóna, každá posádka má zostavu; v2: staré žiadosti z webu mali v zostave značky a modely
+const KEY = 'mlt-recepcia-v11', INBOX = 'mlt-kemp-dopyty-v2';   // v11: miesta sú mimo sezóny zatvorené; v10: zostavy z dnešného katalógu (všetky autá, nové obytné auto, altánky a plachty); v9: poľština (hostia z Poľska píšu a dostávajú odpoveď po poľsky); v8: aj chatka a ubytovňa; v7: celá letná sezóna, každá posádka má zostavu; v2: staré žiadosti z webu mali v zostave značky a modely
 const TODAY = '2027-07-14', NOW = '2027-07-14T09:40';
 const DAY = 86400000;
 const TYPES = {
@@ -828,7 +828,10 @@ const PARCELS = UNITS.filter(u => !TYPES[u.t].zone && !TYPES[u.t].lodge);
 const SHARED = t => !!(TYPES[t].zone || TYPES[t].beds);   // naraz tu býva viac posádok: plochy a ubytovňa
 const isLodge = id => !!(UNIT[id] && TYPES[UNIT[id].t].lodge);
 const hasPower = id => !!UNIT[id] && UNIT[id].t !== 'S' && !isLodge(id);   // na plochách pre stany nie je elektrina, web pre hostí ju tam tiež neúčtuje
-const PRICE = { adult: [7, 9.5], child: [4, 6.5], elec: 5, pet: 3, tax: 0.5, longStay: 0.1, park: 4 };   // [mimo sezóny, 19. 6. – 1. 9.]
+const PRICE = { adult: [7, 9.5], child: [4, 6.5], elec: 5, pet: 3, tax: 0.5, longStay: 0.1, park: 4, solo: [15, 17] };   // [mimo sezóny, 19. 6. – 1. 9.]; solo = osoba s jednomiestnym stanom, bicyklom alebo motorkou (miesto aj osoba spolu)
+/* kedy je kemp zatvorený (MM-DD, druhý údaj = prvý otvorený deň): sezóna 2026 bola 2. 4. – 15. 11., ubytovňa len máj – september. Termíny na rok 2027 treba potvrdiť;
+   vo vzorových údajoch sú to obyčajné zatvorenia, recepcia ich zmení v kalendári. */
+const OFF = { all: ['11-15', '04-02'], U: ['10-01', '05-01'] };
 const METHODS = { hotovost: 'Hotovosť', karta: 'Karta', prevod: 'Prevod na účet' };
 const SOURCES = { web: 'Web', email: 'E-mail', telefon: 'Telefón' };
 
@@ -871,6 +874,7 @@ const firstName = n => n.split(' ')[0];
 
 /* ---------- cena pobytu podľa cenníka kempu ---------- */
 /* chatka a ubytovňa ako na webe pre hostí: chatka za noc podľa sezóny, v ubytovni každé lôžko (aj dieťa), parkovanie za auto, daň za dospelých */
+const soloOk = (id, c) => !!UNIT[id] && !!TYPES[UNIT[id].t].zone && c.adults === 1 && !c.kids;   // cena pre jednu osobu s malým stanom platí len na plochách
 function quoteLodge(r, T, n, hi, lo) {
   const rows = [], ix = n === 1 ? 0 : 1, cars = Math.max(0, Math.min(T.cars || 6, +r.cars || 0));
   if (T.rate) { const rh = T.rate.high[ix], rl = T.rate.low[ix]; [[hi, rh], [lo, rl]].forEach(x => { if (x[0]) rows.push([T.name + ' · ' + nightsTxt(x[0]) + ' × ' + money(x[1]), x[0] * x[1]]); }); }
@@ -885,9 +889,9 @@ function quote(r) {
   for (let i = 0; i < n; i++) { const d = addDays(r.from, i).slice(5); if (d >= '06-19' && d <= '09-01') hi++; }
   const lo = n - hi, seas = (label, m, k) => [[hi, PRICE[k][1]], [lo, PRICE[k][0]]].forEach(x => { if (x[0]) rows.push([label + ' · ' + nightsTxt(x[0]) + ' × ' + money(x[1]), m * x[0] * x[1]]); });   // pobyt cez zmenu sezóny: každá sadzba má svoj riadok
   if (T.lodge) return quoteLodge(r, T, n, hi, lo);
-  const place = n * T.price, adults = r.adults * (hi * PRICE.adult[1] + lo * PRICE.adult[0]), kids = r.kids * (hi * PRICE.child[1] + lo * PRICE.child[0]);
-  rows.push([T.name + ' · ' + nightsTxt(n) + ' × ' + money(T.price), place]);
-  seas(pl(r.adults, 'dospelý', 'dospelí', 'dospelých'), r.adults, 'adult');
+  const solo = soloOk(r.unit, r) && !!r.solo, place = solo ? hi * PRICE.solo[1] + lo * PRICE.solo[0] : n * T.price, adults = solo ? 0 : r.adults * (hi * PRICE.adult[1] + lo * PRICE.adult[0]), kids = r.kids * (hi * PRICE.child[1] + lo * PRICE.child[0]);
+  if (solo) seas('Osoba s jednomiestnym stanom', 1, 'solo');
+  else { rows.push([T.name + ' · ' + nightsTxt(n) + ' × ' + money(T.price), place]); seas(pl(r.adults, 'dospelý', 'dospelí', 'dospelých'), r.adults, 'adult'); }
   if (r.kids) seas(pl(r.kids, 'dieťa', 'deti', 'detí') + ' (3 – 12 r.)', r.kids, 'child');
   const power = r.elec && hasPower(r.unit), elec = power ? n * PRICE.elec : 0, pet = r.pet ? n * PRICE.pet : 0;
   if (power) rows.push(['Elektrina · ' + nightsTxt(n) + ' × ' + money(PRICE.elec), elec]);
@@ -1173,6 +1177,7 @@ function seed() {
   /* jedna parcela zatvorená na opravu: prvá od konca, ktorá má v tých dňoch voľno */
   const closed = [];
   PARCELS.slice().reverse().some(u => ['2027-07-19', '2027-07-20', '2027-07-21', '2027-07-22'].some(d => u.t === 'M' && free(u.id, addDays(d, -1), addDays(d, 4)) && closed.push({ id: 'Z-1', bg: true, unit: u.id, from: d, to: addDays(d, 3), why: 'Oprava prípojky' })));
+  UNITS.forEach(u => { const o = OFF[u.t] || OFF.all; [2026, 2027].forEach(y => closed.push({ id: 'Z-' + (closed.length + 2), unit: u.id, from: y + '-' + o[0], to: (y + 1) + '-' + o[1], why: 'Mimo sezóny' })); });
   return { res, closed, seq: n, seen: [], tpl: {} };
 }
 
@@ -1213,7 +1218,7 @@ function pullInbox(quiet) {
       }
     }
     const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de', 'pl'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
-      created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false,
+      created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false, solo: !!g.solo,
       vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), kit: inboxKit(g), paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
     if (isLodge(g.unit)) Object.assign(r, { kit: null, elec: false, pet: false, cars: Math.max(0, Math.min(TYPES[UNIT[g.unit].t].cars || 6, +g.cars || 0)) });   // chatka, ubytovňa: autá na parkovisku
     DB.res.push(r); n++;
@@ -1319,11 +1324,11 @@ function ic(n, size) { return '<svg class="ic' + (size ? ' ic-' + size : '') + '
    ==================================================================================================== */
 const TPL = {
   schvalenie: { name: 'Schválenie rezervácie', does: 'schvalene',
-    sk: { s: 'Potvrdenie rezervácie – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Rezerváciu Vám potvrdzujeme:\n\nTermín: {termin} ({noci})\nMiesto: {miesto}\nPosádka: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPríchod je možný od 13:00 do 20:00, odchod do 12:00. Rezervované miesto držíme v deň príchodu do 18:00.\n\nTešíme sa na Vás.\nCamping Pullmann, Piešťany' },
-    cs: { s: 'Potvrzení rezervace – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. Rezervaci Vám rádi potvrzujeme:\n\nTermín: {termin} ({noci})\nMísto: {miesto}\nHosté: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPříjezd je možný od 13:00 do 20:00, odjezd do 12:00. Rezervované místo držíme v den příjezdu do 18:00.\n\nTěšíme se na Vás.\nCamping Pullmann, Piešťany' },
-    en: { s: 'Booking confirmation – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. We are happy to confirm your booking:\n\nDates: {termin} ({noci})\nPlace: {miesto}\nGuests: {posadka}\nTotal price: {suma}\n\n{platba}\n\n{poznamka}\n\nCheck-in is from 13:00 to 20:00, check-out by 12:00. On the day of arrival we hold your pitch until 18:00.\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
-    de: { s: 'Buchungsbestätigung – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Wir bestätigen Ihre Buchung:\n\nZeitraum: {termin} ({noci})\nPlatz: {miesto}\nPersonen: {posadka}\nGesamtpreis: {suma}\n\n{platba}\n\n{poznamka}\n\nDie Anreise ist von 13:00 bis 20:00 Uhr möglich, die Abreise bis 12:00 Uhr. Am Anreisetag halten wir Ihren Stellplatz bis 18:00 Uhr frei.\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' },
-    pl: { s: 'Potwierdzenie rezerwacji – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\ndziękujemy za zapytanie. Z przyjemnością potwierdzamy Państwa rezerwację:\n\nTermin: {termin} ({noci})\nMiejsce: {miesto}\nGoście: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nZameldowanie jest możliwe od 13:00 do 20:00, wymeldowanie do 12:00. W dniu przyjazdu zarezerwowane miejsce czeka na Państwa do 18:00.\n\nDo zobaczenia na kempingu!\nCamping Pullmann, Piešťany' } },
+    sk: { s: 'Potvrdenie rezervácie – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Rezerváciu Vám potvrdzujeme:\n\nTermín: {termin} ({noci})\nMiesto: {miesto}\nPosádka: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPríchod je možný od 13:00 do 20:00, odchod do 12:00. Rezervované miesto držíme v deň príchodu do 18:00.\n\n{storno}\n\nTešíme sa na Vás.\nCamping Pullmann, Piešťany' },
+    cs: { s: 'Potvrzení rezervace – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. Rezervaci Vám rádi potvrzujeme:\n\nTermín: {termin} ({noci})\nMísto: {miesto}\nHosté: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nPříjezd je možný od 13:00 do 20:00, odjezd do 12:00. Rezervované místo držíme v den příjezdu do 18:00.\n\n{storno}\n\nTěšíme se na Vás.\nCamping Pullmann, Piešťany' },
+    en: { s: 'Booking confirmation – Camping Pullmann, {termin}', b: 'Hello {meno},\n\nthank you for your enquiry. We are happy to confirm your booking:\n\nDates: {termin} ({noci})\nPlace: {miesto}\nGuests: {posadka}\nTotal price: {suma}\n\n{platba}\n\n{poznamka}\n\nCheck-in is from 13:00 to 20:00, check-out by 12:00. On the day of arrival we hold your pitch until 18:00.\n\n{storno}\n\nWe look forward to your stay.\nCamping Pullmann, Piešťany' },
+    de: { s: 'Buchungsbestätigung – Camping Pullmann, {termin}', b: 'Guten Tag {meno},\n\nvielen Dank für Ihre Anfrage. Wir bestätigen Ihre Buchung:\n\nZeitraum: {termin} ({noci})\nPlatz: {miesto}\nPersonen: {posadka}\nGesamtpreis: {suma}\n\n{platba}\n\n{poznamka}\n\nDie Anreise ist von 13:00 bis 20:00 Uhr möglich, die Abreise bis 12:00 Uhr. Am Anreisetag halten wir Ihren Stellplatz bis 18:00 Uhr frei.\n\n{storno}\n\nWir freuen uns auf Ihren Besuch.\nCamping Pullmann, Piešťany' },
+    pl: { s: 'Potwierdzenie rezerwacji – Camping Pullmann, {termin}', b: 'Dzień dobry, {meno},\n\ndziękujemy za zapytanie. Z przyjemnością potwierdzamy Państwa rezerwację:\n\nTermin: {termin} ({noci})\nMiejsce: {miesto}\nGoście: {posadka}\nCena pobytu: {suma}\n\n{platba}\n\n{poznamka}\n\nZameldowanie jest możliwe od 13:00 do 20:00, wymeldowanie do 12:00. W dniu przyjazdu zarezerwowane miejsce czeka na Państwa do 18:00.\n\n{storno}\n\nDo zobaczenia na kempingu!\nCamping Pullmann, Piešťany' } },
   ina: { name: 'Obsadené – ponuka iného miesta', does: 'ina',
     sk: { s: 'Vaša žiadosť o rezerváciu – Camping Pullmann, {termin}', b: 'Dobrý deň, {meno},\n\nďakujeme za Váš záujem. Miesto, ktoré ste si vybrali, je v termíne {termin} už obsadené. Vieme Vám ponúknuť: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nAk Vám ponuka vyhovuje, stačí odpovedať na tento e-mail a rezerváciu potvrdíme.\n\nS pozdravom\nCamping Pullmann, Piešťany' },
     cs: { s: 'Vaše žádost o rezervaci – Camping Pullmann, {termin}', b: 'Dobrý den, {meno},\n\nděkujeme za Váš zájem. Místo, které jste si vybrali, je v termínu {termin} už obsazené. Můžeme Vám nabídnout: {miesto}.\n\nCena pobytu: {suma}\n\n{poznamka}\n\nPokud Vám nabídka vyhovuje, stačí odpovědět na tento e-mail a rezervaci potvrdíme.\n\nS pozdravem\nCamping Pullmann, Piešťany' },
@@ -1364,7 +1369,7 @@ const PHRASES = [
 ];
 const phrSwap = (t, from, to) => PHRASES.reduce((s, p) => s.split(p[from]).join(p[to]), t);
 const LANG_ADV = { en: 'anglicky', de: 'nemecky', pl: 'poľsky' };
-const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela, plocha alebo ubytovanie'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{poznamka}', 'vaša poznámka']];
+const VARS = [['{meno}', 'meno hosťa'], ['{termin}', 'termín pobytu'], ['{noci}', 'počet nocí'], ['{miesto}', 'parcela, plocha alebo ubytovanie'], ['{posadka}', 'kto príde'], ['{suma}', 'cena pobytu'], ['{platba}', 'veta o platbe'], ['{storno}', 'veta o bezplatnom storne (len pri parcelách a plochách)'], ['{poznamka}', 'vaša poznámka']];
 const LANGS = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }, LANG_ORDER = Object.keys(LANGS);
 const mailLang = r => LANGS[r.lang] ? r.lang : 'sk';
 /* slovenské znenie pod odpoveďou len pri cudzom jazyku: češtinu recepčná číta bez prekladu (rovnako ako správy od českých hostí) */
@@ -1407,13 +1412,18 @@ const LODGE_TXT = { sk: { Chatka: 'Chatka pod lipami, pre 2 osoby', 'Ubytovňa':
 const LODGE_WORDS = { en: [['Place: ', 'Accommodation: '], [/\bpitch\b/g, 'accommodation']],
   de: [['Der gewünschte Stellplatz', 'Die gewünschte Unterkunft'], ['Ihrem ursprünglichen Stellplatz', 'Ihrer ursprünglichen Unterkunft'], ['keinen passenden Stellplatz', 'keine passende Unterkunft'], ['Ihren Stellplatz', 'Ihre Unterkunft'], ['\nPlatz:', '\nUnterkunft:']],
   pl: [['Miejsce:', 'Zakwaterowanie:']] };
+/* ubytovací poriadok 2026: jedno kempové miesto sa dá bezplatne zrušiť najneskôr 3 dni pred príchodom (chatka a izby to v poriadku nemajú, tam veta vypadne) */
+const STORNO = { sk: 'Ak by sa Vám zmenili plány, rezerváciu môžete bezplatne zrušiť najneskôr {d}.', cs: 'Pokud by se Vám změnily plány, rezervaci můžete bezplatně zrušit nejpozději {d}.', en: 'If your plans change, you can cancel free of charge by {d}.', de: 'Falls sich Ihre Pläne ändern, können Sie bis {d} kostenlos stornieren.', pl: 'Jeśli zmienią się Państwa plany, rezerwację można bezpłatnie anulować najpóźniej {d}.' };
 const MSG_WORDS = [['odpovědět na tento e-mail', 'odpovědět na tuto zprávu'], ['na tento e-mail', 'na túto správu'], ['to this e-mail', 'to this message'], ['auf diese E-Mail', 'auf diese Nachricht']];
 function fillTpl(text, r, lang, o) {
   o = o || {};
   if (isLodge(r.unit)) (LODGE_WORDS[lang] || []).forEach(w => { text = typeof w[0] === 'string' ? text.split(w[0]).join(w[1]) : text.replace(w[0], w[1]); });
-  const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr), m = v => moneyIn(v, lang);
+  const L = L10N[lang], rr = o.unit ? Object.assign({}, r, { unit: o.unit }) : r, q = quote(rr);
+  if (isLodge(rr.unit)) text = text.replace('13:00', '14:00').replace('12:00', '10:00');   // chatka a izby: príchod 14:00 – 20:00, odchod do 10:00 (ubytovací poriadok 2026)
+  const m = v => moneyIn(v, lang);
   const map = { meno: lang === 'sk' ? (r.name.split(' ').length > 1 ? r.name : firstName(r.name)) : r.name, termin: L.range(r.from, r.to), noci: L.nights(nightsOf(r)), miesto: isLodge(rr.unit) ? (LODGE_TXT[lang] || LODGE_TXT.sk)[rr.unit] : L.unit(rr.unit, TYPES[UNIT[rr.unit].t].zone), posadka: L.crew(r), suma: m(q.total),
-    platba: r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim() };
+    platba: r.pay === 'faktura' ? L.payCash : L.payOn, poznamka: (o.note || '').trim(),
+    storno: isLodge(rr.unit) || addDays(r.from, -3) <= TODAY ? '' : STORNO[lang].replace('{d}', L.day(addDays(r.from, -3))) };
   if (!r.email) MSG_WORDS.forEach(w => { text = text.split(w[0]).join(w[1]); });   // hosť bez e-mailu dostane text cez SMS alebo telefonicky
   return text.replace(/\{(\w+)\}/g, (all, k) => k in map ? map[k] : all).replace(/\n{3,}/g, '\n\n').trim();
 }
@@ -2262,7 +2272,7 @@ function newForm(unit, day, from, r) {
     '<div class="two"><div class="field"><label for="nFrom">Príchod</label><input id="nFrom" name="from" type="date" value="' + f + '" required></div><div class="field"><label for="nTo">Odchod</label><input id="nTo" name="to" type="date" value="' + t + '" required></div></div><span class="err" id="eDates" hidden>Odchod musí byť po príchode.</span><span class="hint" id="ePast" hidden>Príchod je v minulosti, skontrolujte dátum.</span>' +
     '<div class="field"><label for="nUnit">Miesto</label><select id="nUnit" name="unit" aria-describedby="nFree" data-want="' + esc(r ? r.unit : unit || '') + '"></select><span class="hint" id="nFree"></span>' + (r ? '' : '<button class="link" type="button" data-toshut style="justify-self:start">Miesto radšej zatvoriť (oprava, mimo sezóny)</button>') + '</div>' +
     '<div class="two">' + step('adults', 'Dospelí', 'lA', 'Menej dospelých', 'Viac dospelých') + step('kids', 'Deti 3 – 12 r.', 'lK', 'Menej detí', 'Viac detí') + '</div>' +
-    '<label class="sw" id="nElecL">Elektrina<input type="checkbox" name="elec" role="switch"' + (!r || r.elec ? ' checked' : '') + '></label><label class="sw" id="nPetL">Pes<input type="checkbox" name="pet" role="switch"' + (r && r.pet ? ' checked' : '') + '></label>' +
+    '<label class="sw" id="nElecL">Elektrina<input type="checkbox" name="elec" role="switch"' + (!r || r.elec ? ' checked' : '') + '></label><label class="sw" id="nPetL">Pes<input type="checkbox" name="pet" role="switch"' + (r && r.pet ? ' checked' : '') + '></label><label class="sw" id="nSoloL" hidden>Jednomiestny stan, bicykel alebo motorka<input type="checkbox" name="solo" role="switch"' + (r && r.solo ? ' checked' : '') + '></label>' +
     step('cars', 'Autá na parkovisku', 'lC', 'Menej áut', 'Viac áut') +
     '<div class="field"><span id="lP">Platba</span>' + seg('newpay', [['miesto', 'Na mieste'], ['faktura', 'S faktúrou']], nw.pay, 'Platba') + '</div>' +
     (r && r.source !== 'telefon' ? '' : '<div class="field"><label for="nNote">Poznámka</label><textarea id="nNote" name="note" rows="2">' + esc(r ? r.note : '') + '</textarea></div>') +
@@ -2284,7 +2294,7 @@ function newRefresh() {
   if (T && T.adults) { nw.adults = Math.min(nw.adults, T.adults); nw.kids = Math.min(nw.kids, T.kids || 0); }   // chatka: najviac 2 dospelí a 2 deti, ako na webe pre hostí
   if (lodge) nw.cars = Math.min(nw.cars, T.cars || 6);
   $('#oAdults').textContent = nw.adults; $('#oKids').textContent = nw.kids; $('#oCars').textContent = nw.cars;
-  $('#nCarsF').hidden = !lodge; $('#nElecL').hidden = !!id && !hasPower(id); $('#nPetL').hidden = lodge;
+  $('#nCarsF').hidden = !lodge; $('#nElecL').hidden = !!id && !hasPower(id); $('#nPetL').hidden = lodge; $('#nSoloL').hidden = !soloOk(id, nw);
   let text, warn = false, stop = false;   // warn = červený text, stop = takto sa uložiť nedá
   if (lost) {
     const c = closedOn(want, from, to), o = !c && DB.res.find(x => x !== me && x.unit === want && x.status === 'schvalene' && x.from < to && from < x.to); warn = true;
@@ -2301,7 +2311,7 @@ function newRefresh() {
     text = q ? 'O parcelu ' + id + ' v tomto termíne žiada aj ' + q.name + ', dopyt čaká na odpoveď.' : 'Voľných parciel v termíne: ' + free.filter(u => PARCELS.includes(u)).length + ' z ' + PARCELS.length + '. Obsadené ani zatvorené sa neponúkajú.'; warn = !!q;
   }
   sel.setAttribute('aria-invalid', String(stop || !!lost)); hint.className = warn ? 'err' : 'hint'; hint.textContent = text;
-  $('#nSum').textContent = id ? money(quote({ from, to, unit: id, adults: nw.adults, kids: nw.kids, elec: !lodge && f.elements.elec.checked, pet: !lodge && f.elements.pet.checked, cars: nw.cars }).total) : '–';
+  $('#nSum').textContent = id ? money(quote({ from, to, unit: id, adults: nw.adults, kids: nw.kids, elec: !lodge && f.elements.elec.checked, pet: !lodge && f.elements.pet.checked, solo: f.elements.solo.checked, cars: nw.cars }).total) : '–';
 }
 sheetIn.addEventListener('change', e => { if (e.target.form && e.target.form.id === 'newForm') newRefresh(); });
 sheetIn.addEventListener('click', e => {
@@ -2321,7 +2331,7 @@ function saveNew(f) {
   if (!unit) { if (!el.unit.dataset.want) { $('#nFree').className = 'err'; $('#nFree').textContent = 'Vyberte miesto.'; el.unit.setAttribute('aria-invalid', 'true'); } el.unit.focus(); return; }
   if (el.unit.getAttribute('aria-invalid') === 'true') { el.unit.focus(); return; }   // ubytovňa: málo voľných lôžok pre posádku
   const reach = el.reach.value.trim(), isMail = reach.indexOf('@') > -1, lodge = isLodge(unit), cars = lodge ? Math.min(TYPES[UNIT[unit].t].cars || 6, nw.cars) : 0;
-  const v = { name, from, to, unit, adults: nw.adults, kids: nw.kids, pet: !lodge && el.pet.checked, elec: hasPower(unit) && el.elec.checked, pay: nw.pay };
+  const v = { name, from, to, unit, adults: nw.adults, kids: nw.kids, pet: !lodge && el.pet.checked, elec: hasPower(unit) && el.elec.checked, solo: soloOk(unit, nw) && el.solo.checked, pay: nw.pay };
   if (el.note) v.note = el.note.value.trim();
   nw = null; closeSheet();
   if (!me) {
@@ -2335,6 +2345,7 @@ function saveNew(f) {
   if (unit !== me.unit) what.push('miesto ' + unit);
   if (v.adults !== me.adults || v.kids !== me.kids || v.pet !== !!me.pet) what.push('posádka ' + crewTxt(v));
   if (v.elec !== !!me.elec && !lodge) what.push(v.elec ? 'elektrina áno' : 'bez elektriny');
+  if (v.solo !== !!me.solo) what.push(v.solo ? 'cena pre osobu s jednomiestnym stanom' : 'bežná cena plochy');
   if (v.pay !== me.pay) what.push(v.pay === 'faktura' ? 's faktúrou' : 'platba na mieste');
   if (name !== me.name || reach !== (me.email || me.phone || '')) what.push('kontakt');
   if (v.note !== undefined && v.note !== (me.note || '')) what.push('poznámka');
