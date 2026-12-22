@@ -520,7 +520,7 @@ svg { display: block; flex: none; }
   .c3-seg button {padding: 6px 8px; gap: 4px; font-size: .875rem;}
 }
 @media (max-width: 350px) {
-  .c3-seg svg {display: none;}
+  .c3-seg button:not([data-home]) svg {display: none;}   /* „Celý kemp“ má na telefóne len ikonu, bez nej ostalo prázdne tlačidlo */
   .c3-seg button {padding: 6px 10px;}
 }
 .c3 button:focus-visible, .c3 select:focus-visible {outline: 3px solid var(--sign); outline-offset: 2px;}
@@ -845,6 +845,12 @@ const MON = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'jú
 const DOW = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'], DOW2 = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
 const dd = s => +s.slice(8), mm = s => +s.slice(5, 7), yy = s => +s.slice(0, 4), dow = s => new Date(D(s)).getUTCDay();
 const NB = '\u00a0';
+/* slovenská sadzba: jednopísmenové slovo a číslo s jednotkou ostanú na jednom riadku s tým, k čomu patria (polia formulára sa nemenia) */
+const NB1 = /(^|[\s(„])([vszkouaiVSZKOUAI]) (?=\S)/g, NB2 = /(\d) (m²|m|kWh|h|min|€|%)(?![a-zá-ž])/g, NB3 = /(\d) × (?=\d)/g;
+function nbs(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(TEXTAREA|OPTION|SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); let n;
+  while ((n = w.nextNode())) { const v = n.nodeValue; if (v.length < 4) continue; const u = v.replace(NB1, '$1$2' + NB).replace(NB1, '$1$2' + NB).replace(NB2, '$1' + NB + '$2').replace(NB3, '$1' + NB + '×' + NB); if (u !== v) n.nodeValue = u; }
+}
 const fmtDay = s => dd(s) + '.' + NB + mm(s) + '.';
 const fmtLong = s => DOW[dow(s)] + ' ' + dd(s) + '.' + NB + MON[mm(s) - 1];
 function fmtRange(a, b, year) {
@@ -1211,7 +1217,7 @@ function pullInbox(quiet) {
     // vymyslené pobyty z pozadia ustúpia žiadosti z webu, kolízia ostáva len s ručne napísanými rezerváciami
     if (!SHARED(UNIT[g.unit].t)) DB.res = DB.res.filter(o => !(o.bg && o.unit === g.unit && o.status === 'schvalene' && o.from < g.to && g.from < o.to));
     else if (TYPES[UNIT[g.unit].t].beds) {   // ubytovňa: vymyslené pobyty uvoľnia v najplnšej noci toľko lôžok, koľko dopyt potrebuje
-      const need = Math.max(1, Math.min(8, +g.adults || 2)) + Math.max(0, Math.min(8, +g.kids || 0));
+      const need = Math.max(1, Math.min(10, +g.adults || 2)) + Math.max(0, Math.min(10, +g.kids || 0));
       for (let i = 0; i < 40; i++) {
         let peak = g.from, m = -1; for (let d = g.from; d < g.to; d = addDays(d, 1)) { const b = bedsUsed(g.unit, d); if (b > m) { m = b; peak = d; } }
         if (TYPES[UNIT[g.unit].t].beds - m >= need) break;
@@ -1220,7 +1226,7 @@ function pullInbox(quiet) {
       }
     }
     const r = { id: 'R-' + (++DB.seq), status: 'caka', source: 'web', lang: ['sk', 'cs', 'en', 'de', 'pl'].indexOf(g.lang) > -1 ? g.lang : 'sk', name: String(g.name || 'Hosť z webu').slice(0, 80), country: '', email: String(g.email || '').slice(0, 120), phone: String(g.phone || '').slice(0, 40),
-      created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(8, +g.adults || 2)), kids: Math.max(0, Math.min(8, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false, solo: !!g.solo,
+      created: NOW, from: g.from, to: g.to, unit: g.unit, adults: Math.max(1, Math.min(10, +g.adults || 2)), kids: Math.max(0, Math.min(10, +g.kids || 0)), pet: !!g.pet, elec: g.elec !== false, solo: !!g.solo,
       vehicle: String(g.vehicle || '').slice(0, 120), pay: g.pay === 'faktura' ? 'faktura' : 'miesto', note: String(g.note || '').slice(0, 800), kit: inboxKit(g), paid: null, fresh: true, events: [{ t: NOW, k: 'prijate' }] };
     if (isLodge(g.unit)) Object.assign(r, { kit: null, elec: false, pet: false, cars: Math.max(0, Math.min(TYPES[UNIT[g.unit].t].cars || 6, +g.cars || 0)) });   // chatka, ubytovňa: autá na parkovisku
     DB.res.push(r); n++;
@@ -1933,7 +1939,7 @@ function c3Mount() {
 function c3Paint() {
   if (view3d) view3d.update();   // najprv 3D: karta plochy číta, ktoré posádky sa do nákresu nezmestili
   const s = $('#c3side');
-  if (s) { const a = document.activeElement, keep = a && s.contains(a) ? a.id : ''; s.innerHTML = c3Side(); if (keep && $('#' + keep)) $('#' + keep).focus({ preventScroll: true }); }
+  if (s) { const a = document.activeElement, keep = a && s.contains(a) ? a.id : ''; s.innerHTML = c3Side(); nbs(s); if (keep && $('#' + keep)) $('#' + keep).focus({ preventScroll: true }); }
   const d = $('#c3Date'); if (d && d.value !== ui.calDay) d.value = ui.calDay;
   if (ui.view === 'kalendar' && ui.calMode === '3d') $('#subtitle').textContent = c3Sub();
   if (view3d) view3d.update();
@@ -2058,7 +2064,7 @@ function render(moved) {
   const fk = focusKey();
   $('#barX').innerHTML = ui.view === 'kalendar' ? seg('calmode', [['tab', 'Tabuľka'], ['3d', '3D']], ui.calMode, 'Zobrazenie kalendára') : ''; dressSegs($('#barX'));
   const keepTop = !changed && $('#cal') ? [$('#cal').scrollTop, $('#cal').scrollLeft] : null, dTop = !moved && $('#detail') ? $('#detail').scrollTop : 0;
-  view.innerHTML = { prehlad: vPrehlad, dopyty: vDopyty, kalendar: vKalendar, platby: vPlatby, sablony: vSablony }[ui.view]();
+  view.innerHTML = { prehlad: vPrehlad, dopyty: vDopyty, kalendar: vKalendar, platby: vPlatby, sablony: vSablony }[ui.view](); nbs(view); nbs(bar);
   if (!changed) $$('#view > *').forEach(e => { e.style.animation = 'none'; });
   dressSegs(view);
   if (ui.view === 'kalendar' && ui.calMode === '3d') c3Mount(); else if (view3d) view3d.pause();
@@ -2066,7 +2072,7 @@ function render(moved) {
   if (keepTop && $('#cal')) { $('#cal').scrollTop = keepTop[0]; $('#cal').scrollLeft = keepTop[1]; }
   if (dTop && $('#detail')) $('#detail').scrollTop = dTop;
   if (ui.view === 'kalendar' && changed) centerToday();
-  if (ui.view === 'dopyty' && ui.sel && PHONE.matches) { document.documentElement.style.overflow = 'hidden'; if (moved) detailIn(); } else document.documentElement.style.overflow = c3full ? 'hidden' : '';
+  if (ui.view === 'dopyty' && ui.sel && PHONE.matches) { document.documentElement.style.overflow = 'hidden'; $$('.split.has-sel > .pane-list').forEach(e => { e.inert = true; }); if (moved) detailIn(); } else document.documentElement.style.overflow = c3full ? 'hidden' : '';
   if (changed) window.scrollTo(0, 0);
   ui.keepSel = false; syncHash(); ui.hash = location.hash;
 }
@@ -2116,7 +2122,7 @@ sS.onUpdate = x => {
 };
 function openSheet(html, from) {
   opener = from || document.activeElement; openKey = dataKey(opener);
-  sheetIn.innerHTML = html; sheetIn.scrollTop = 0;
+  sheetIn.innerHTML = html; nbs(sheetIn); sheetIn.scrollTop = 0;
   if (!sheet.open) { sheet.showModal(); history.pushState({ sheet: true }, ''); if (!sS.moving()) sS.set(1); }
   sS.to(0, { response: 0.34, damping: 1 });
   dressSegs(sheetIn);
@@ -2318,7 +2324,7 @@ function newRefresh() {
 sheetIn.addEventListener('change', e => { if (e.target.form && e.target.form.id === 'newForm') newRefresh(); });
 sheetIn.addEventListener('click', e => {
   const s = e.target.closest('[data-step]');
-  if (s && nw) { const k = s.dataset.for; nw[k] = Math.max(k === 'adults' ? 1 : 0, Math.min(k === 'cars' ? 6 : 8, nw[k] + (+s.dataset.step))); $('#o' + cap(k)).textContent = nw[k]; newRefresh(); }
+  if (s && nw) { const k = s.dataset.for; nw[k] = Math.max(k === 'adults' ? 1 : 0, Math.min(k === 'cars' ? 6 : 10, nw[k] + (+s.dataset.step))); $('#o' + cap(k)).textContent = nw[k]; newRefresh(); }
   const p = e.target.closest('[data-seg="newpay"] button');
   if (p && nw) { nw.pay = p.dataset.v; $$('[data-seg="newpay"] button', sheetIn).forEach(b => b.setAttribute('aria-pressed', String(b === p))); const th = $('.seg-thumb', p.parentNode); if (th) { th.style.transition = RM() ? 'none' : 'transform .3s var(--ease), width .3s var(--ease)'; th.style.transform = 'translateX(' + p.offsetLeft + 'px)'; th.style.width = p.offsetWidth + 'px'; } }
   if (e.target.closest('[data-toshut]')) { const f = $('#newForm').elements; shutForm(f.unit.value || f.unit.dataset.want, f.from.value, opener); }
@@ -2495,6 +2501,7 @@ PHONE.addEventListener('change', () => render());
 
 load();
 try { if (!localStorage.getItem(KEY)) save(); } catch (e) { /* prehliadač s vypnutým úložiskom: ukážka beží, len sa nič neuloží */ }
+nbs($('#note'));
 parseHash();
 /* obnovenie stránky alebo priamy odkaz na rezerváciu, ktorú úvodný filter „Čakajú“ neukazuje: filter sa prepne ako pri otvorení z kalendára, inak by sa ukázal iný hosť */
 if (ui.view === 'dopyty' && ui.sel && !listOf().some(r => r.id === ui.sel)) { const r0 = byId(ui.sel); ui.filter = 'vsetky'; if (r0.status === 'schvalene' && r0.to < TODAY) ui.q = $('#q').value = r0.name; }
