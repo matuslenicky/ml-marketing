@@ -793,6 +793,7 @@ svg { display: block; flex: none; }
     <div class="rail-foot">
       <button class="rail-link" type="button" id="toTpl" title="Šablóny odpovedí"><span>Šablóny odpovedí</span></button>
       <a class="rail-link" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener" title="Web pre hostí"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.500S14.600 18.100 12 20.500c-2.600-2.400-3.900-5.200-3.900-8.500S9.400 5.900 12 3.500z"/></svg><span>Web pre hostí</span></a>
+      <a class="rail-link" href="v1/" title="Prvá verzia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Prvá verzia</span></a>
       <button class="rail-link" type="button" id="reset" title="Obnoviť ukážku"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400"/><path d="M4.500 4.500v4h4"/></svg><span>Obnoviť ukážku</span></button>
     </div>
   </aside>
@@ -1568,7 +1569,7 @@ function vPrehlad() {
     return '<button type="button" data-free="' + l[0].id + '"><b class="num">' + (TYPES[t].zone ? l.map(u => u.id).join(', ') : n) + '</b><span>' + (t === 'CH' ? 'Chatka' : t === 'U' ? 'Lôžka v ubytovni' : TYPES[t].name) + '</span></button>';
   }).join('');
   h += '<section class="card"><div class="card-h"><h2>Voľné na dnešnú noc</h2></div><div class="free">' + (typ || '<p class="empty">Dnes je všetko obsadené.</p>') + '</div></section></div></div>';
-  return h + '<p class="foot-links"><a class="btn btn-soft btn-sm" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">' + ic('globe') + 'Web pre hostí</a><button class="btn btn-soft btn-sm" type="button" data-go="sablony" data-filter="">' + ic('tpl') + 'Šablóny odpovedí</button><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
+  return h + '<p class="foot-links"><a class="btn btn-soft btn-sm" href="https://matuslenicky.github.io/parcela/kempy/pullmann/" target="_blank" rel="noopener">' + ic('globe') + 'Web pre hostí</a><button class="btn btn-soft btn-sm" type="button" data-go="sablony" data-filter="">' + ic('tpl') + 'Šablóny odpovedí</button><a class="btn btn-soft btn-sm" href="v1/">Prvá verzia</a><button class="btn btn-soft btn-sm" type="button" data-reset>Obnoviť ukážku</button></p>';
 }
 
 /* ---------- REZERVÁCIE: všetci hostia, skupiny podľa toho, kedy sú v kempe ---------- */
