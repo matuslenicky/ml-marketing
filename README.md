@@ -2,7 +2,7 @@
 
 Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník na stránke: Rezervácie bez 3D (cena po hovore), Kemp v 3D 3 000 – 5 000 € podľa počtu a druhov miest, prípojok, položiek a veľkosti areálu + 119 € mesačne, Bar alebo reštaurácia v 3D 1 650 € + 49 € mesačne. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
 
-Živá verzia: https://matuslenicky.github.io/ml-marketing/
+Živá verzia: https://kempnote.sk/ (GitHub Pages, adresa je v súbore `CNAME`; stará adresa matuslenicky.github.io/ml-marketing/ presmeruje sama)
 
 ## Stav
 
@@ -21,11 +21,7 @@ Blender skripty berú zámok `.blender.lock` v koreni repozitára, aby naraz neb
 
 ### Ukážky pre kempy (odkazuje na ne hlavná stránka)
 
-- `ukazky/recepcia/` – aplikácia pre recepciu na údajoch Camping Pullmann (cenník je skutočný, hostia a obsadenosť vymyslení). **Platí rozloženie z videa (commit 2204f1d), používateľ si ho 22. 12. 2026 vybral** po tom, čo skúsil druhú verziu (81a46f3) aj zjednodušenú (a80c567, 089f4a3). Rozdelenie a vzhľad nemeniť bez jeho pokynu. Prvá verzia je v `ukazky/recepcia/v1/`.
-  - Jeden súbor, stav v `localStorage` (kľúč `KEY` v kóde), „dnes“ je pevne 14. 7. 2027. Tri časti: Dnes, Kalendár (tabuľka a 3D), Rezervácie; dole v menu šablóny odpovedí, web pre hostí a obnovenie ukážky.
-  - 3D kalendár používa `../../../parcela/kempy/pullmann/camp3d.js` a katalóg vecí z `../../../parcela/kempy/katalog/`, preto musia byť oba repozitáre vedľa seba, lokálne aj na github.io.
-  - Obsadenosť pre web hostí zapisuje Recepcia pri každom uložení do `localStorage` (`mlt-obsadenost-v1`). Kým nebola otvorená, web berie súbor, ktorý vyrobí `node ukazky/recepcia/obsadenost.cjs` do `parcela/kempy/pullmann/obsadenost.json`; po zmene ukážkových rezervácií ho treba spustiť znova.
-  - Platba `faktura` = faktúra na recepcii, platí sa v hotovosti (pri karte sa číslo faktúry nedá uviesť). Žiadosti z webu pre hostí číta z `localStorage` kľúča `mlt-kemp-dopyty-v2` (rovnaká doména github.io).
+- Recepcia je od decembra 2026 v repozitári `parcela` (`recepcia/`, zverejnená na https://ukazka.kempnote.sk/recepcia/). `ukazky/recepcia/` je len presmerovanie zo starej adresy.
 - Web pre hostí je v repozitári `parcela` (`kempy/pullmann/`, šablóna `kempy/demo-template-app.html`; `node kempy/build-demo.js pullmann`), prvá verzia v `kempy/pullmann/v1/`. Nový web kempu s mapou okolia je v `kempy/pullmann/web/` a posiela do rezervácie termín, počet hostí a s čím prídu.
 - Správa hosťa po nemecky alebo po anglicky má pod sebou slovenský preklad v zátvorke (v ukážke napísaný vopred v `NOTE_SK`, kľúčom je pôvodný text; češtinu obsluha číta bez prekladu). Odpoveď, ktorá odchádza po anglicky alebo po nemecky, má pod predmetom a pod textom slovenské znenie tej istej šablóny v zátvorke (`skMail`); hosťovi odchádza len cudzojazyčný text, slovenské znenie sa uloží k odoslanému e-mailu do histórie. Platí pre Recepciu aj 12ku. V ostrej verzii treba preklad prichádzajúcich správ riešiť prekladačom, v ukážke nie je.
 - Veci v zostave na parcele sú pomenované druhom a veľkosťou (menší hatchback, väčšie SUV, stredný karavan), nie značkou a modelom; názvy dáva `parcela/kempy/models/size-names.js`, vzorové zostavy v Recepcii (`KN`) ich musia mať rovnaké.
