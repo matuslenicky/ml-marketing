@@ -244,12 +244,11 @@ p, li { text-wrap: pretty; }
   .demo-mapa { --z: 1.8; --x: 18%; --y: 13%; }
 }
 .demo-tel { width: min(100% - 2 * var(--gutter), 262px); margin-inline: auto; padding: 9px 9px 0; border-radius: 40px 40px 0 0; background: #1c1c1e; }
-.demo-tel span:first-child { display: block; height: 100%; padding-top: 40px; border-radius: 32px 32px 0 0; overflow: hidden; background: #f5f5f7; }
-.demo-tel img { width: 100%; clip-path: inset(var(--y) 0 0); --y: 28%; }
+.demo-tel span:first-child { container-type: inline-size; display: block; height: 100%; padding-top: 40px; border-radius: 32px 32px 0 0; overflow: hidden; background: #f5f5f7; }
+/* posun podľa výšky karty: spodok výrezu je vždy tesne pod tlačidlom Schváliť */
+.demo-tel img { width: 100%; clip-path: inset(var(--y) 0 0); --y: max(0px, 111cqw + 49px - clamp(208px, 25vw, 320px)); }
 /* štítok na telefóne sedí v čiernom výreze hore, aby nezakrýval tlačidlá */
 .demo-tel .demo-tag { top: 15px; right: auto; bottom: auto; left: 50%; transform: translateX(-50%); background: #1c1c1e; box-shadow: none; color: var(--white); }
-@media (max-width: 799px) { .demo-tel img { --y: 52.6%; } }
-
 /* Videá: počítač a mobil vedľa seba v rovnakej výške (pomer stĺpcov 16:9 ku 9:16), na mobile pod sebou, mobilné prvé */
 .vids { display: grid; gap: 28px clamp(16px, 2vw, 24px); margin-top: clamp(28px, 3.4vw, 48px); }
 .vid { display: grid; gap: 14px; min-width: 0; }
@@ -441,7 +440,7 @@ p, li { text-wrap: pretty; }
           </div>
         </div>
         <div class="show-panel" role="tabpanel" id="sp-recepcia" aria-labelledby="st-recepcia" hidden>
-          <div class="frame"><p class="frame-bar"><span>Ukážka · Camping Pullmann</span></p><picture><source media="(max-width: 559px)" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1688"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Ukážka aplikácie Recepcia, obrazovka Dnes: žiadosti s tlačidlom Schváliť, dnešné príchody, odchody a voľné miesta"></picture></div>
+          <div class="frame"><p class="frame-bar"><span>Ukážka · Camping Pullmann</span></p><picture><source media="(max-width: 559px)" srcset="assets/img/recepcia-dnes-390.webp 390w, assets/img/recepcia-dnes-780.webp 780w" sizes="calc(100vw - 48px)" width="780" height="1328"><img src="assets/img/recepcia-dopyty-1600.webp" srcset="assets/img/recepcia-dopyty-800.webp 800w, assets/img/recepcia-dopyty-1600.webp 1600w" sizes="(min-width: 1180px) 1000px, calc(100vw - 80px)" width="1600" height="1000" loading="lazy" alt="Ukážka aplikácie Recepcia, obrazovka Dnes: žiadosti s tlačidlom Schváliť, dnešné príchody, odchody a voľné miesta"></picture></div>
           <div class="show-foot">
             <p class="show-cap"><b>Vy máte všetko na dnes pred sebou</b>Žiadosti schválite jedným klikom, vidíte príchody, odchody aj voľné miesta.</p>
             <a class="btn btn-small" href="ukazky/recepcia/">Otvoriť ukážku</a>
@@ -581,7 +580,7 @@ p, li { text-wrap: pretty; }
             <h3>Vidí tam svoj karavan</h3>
             <p>Na skutočnom mieste a&nbsp;v&nbsp;skutočnej mierke. Pridá si auto, stan aj stôl a&nbsp;vy vopred viete, s&nbsp;čím príde.</p>
           </div>
-          <div class="demo-media demo-izba"><img src="assets/img/hostia-izba-1200.webp" srcset="assets/img/hostia-izba-640.webp 640w, assets/img/hostia-izba-1200.webp 1200w, assets/img/hostia-izba-1600.webp 1600w" sizes="(min-width: 800px) 730px, 170vw" width="1200" height="750" loading="lazy" alt="Miesto v ukážke zblízka s karavanom a autom v skutočnej mierke"><span class="demo-tag">Ukážka</span></div>
+          <div class="demo-media demo-izba"><img src="assets/img/hostia-izba-1200.webp" srcset="assets/img/hostia-izba-640.webp 640w, assets/img/hostia-izba-1200.webp 1200w, assets/img/hostia-izba-1600.webp 1600w" sizes="(min-width: 800px) 730px, 170vw" width="1200" height="750" loading="lazy" alt="Miesto v ukážke zblízka s karavanom, predstanom a autom v skutočnej mierke"><span class="demo-tag">Ukážka</span></div>
         </article>
         <article class="demo">
           <div class="demo-copy">
@@ -589,7 +588,7 @@ p, li { text-wrap: pretty; }
             <h3>Schválite jedným klikom</h3>
             <p>Žiadosti z&nbsp;webu, <span class="nw">e-mailu</span> aj telefónu sú spolu. Potvrdenie odíde v&nbsp;jazyku hosťa.</p>
           </div>
-          <div class="demo-media demo-tel"><span><img src="assets/img/recepcia-mobil-780.webp" srcset="assets/img/recepcia-mobil-390.webp 390w, assets/img/recepcia-mobil-780.webp 780w" sizes="244px" width="780" height="1688" loading="lazy" alt="Recepcia v telefóne: žiadosť hosťa s miestom a posádkou a tlačidlo Schváliť a poslať potvrdenie"></span><span class="demo-tag">Ukážka</span></div>
+          <div class="demo-media demo-tel"><span><img src="assets/img/recepcia-dnes-780.webp" srcset="assets/img/recepcia-dnes-390.webp 390w, assets/img/recepcia-dnes-780.webp 780w" sizes="244px" width="780" height="1328" loading="lazy" alt="Recepcia v telefóne, obrazovka Dnes: žiadosť hosťa s termínom, miestom, cenou a tlačidlom Schváliť"></span><span class="demo-tag">Ukážka</span></div>
         </article>
         <article class="demo">
           <div class="demo-copy">
@@ -603,38 +602,38 @@ p, li { text-wrap: pretty; }
 
       <div class="sec-head sec-sub" id="video">
         <h3>Pozrite si celú ukážku</h3>
-        <p>Od výberu miesta po platby, s&nbsp;komentárom a&nbsp;titulkami.</p>
+        <p>Od webu kempu po platby, s&nbsp;komentárom a&nbsp;titulkami.</p>
       </div>
       <div class="vids">
         <figure class="vid vid-pc">
           <div class="vid-box">
-            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Ukážka na počítači, 4 minúty, s komentárom a titulkami">
+            <video controls playsinline preload="none" poster="assets/video/prehliadka-pc.webp" width="1152" height="648" aria-label="Ukážka na počítači, 3 minúty, s komentárom a titulkami">
               <source src="assets/video/prehliadka-pc.mp4" type="video/mp4">
             </video>
             <button class="vid-play" type="button" aria-label="Prehrať ukážku na počítači" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Ukážka na počítači</b><span>4&nbsp;min · web pre hostí aj Recepcia</span></figcaption>
+          <figcaption><b>Ukážka na počítači</b><span>3&nbsp;min · web kempu, rezervácia aj Recepcia</span></figcaption>
           <ul class="vid-ch" aria-label="Pustiť video od časti" hidden>
-            <li><button type="button" data-t="0.3">Kemp v&nbsp;3D <i>0:00</i></button></li>
-            <li><button type="button" data-t="26.7">Termín a&nbsp;hostia <i>0:26</i></button></li>
-            <li><button type="button" data-t="45.2">Najlepšie miesto <i>0:45</i></button></li>
-            <li><button type="button" data-t="71.7">Tieň podľa hodiny <i>1:11</i></button></li>
-            <li><button type="button" data-t="89.8">Karavan na parcele <i>1:29</i></button></li>
-            <li><button type="button" data-t="106.4">Žiadosť <i>1:46</i></button></li>
-            <li><button type="button" data-t="126.3">Recepcia <i>2:06</i></button></li>
-            <li><button type="button" data-t="171.1">Kalendár <i>2:51</i></button></li>
-            <li><button type="button" data-t="188.0">Zmeny a&nbsp;zatvorené miesta <i>3:07</i></button></li>
-            <li><button type="button" data-t="214.7">Platby a&nbsp;faktúry <i>3:34</i></button></li>
+            <li><button type="button" data-t="0.3">Nový web kempu <i>0:00</i></button></li>
+            <li><button type="button" data-t="39.5">Najlepšie miesto <i>0:39</i></button></li>
+            <li><button type="button" data-t="58.3">Parcela zblízka <i>0:58</i></button></li>
+            <li><button type="button" data-t="65.2">Tieň podľa hodiny <i>1:05</i></button></li>
+            <li><button type="button" data-t="71.7">Zariadiť v&nbsp;3D <i>1:11</i></button></li>
+            <li><button type="button" data-t="81.6">Žiadosť <i>1:21</i></button></li>
+            <li><button type="button" data-t="88.6">Recepcia <i>1:28</i></button></li>
+            <li><button type="button" data-t="114.1">Kalendár <i>1:54</i></button></li>
+            <li><button type="button" data-t="136.1">Platby a&nbsp;faktúry <i>2:16</i></button></li>
+            <li><button type="button" data-t="149.1">Správa webu <i>2:29</i></button></li>
           </ul>
         </figure>
         <figure class="vid vid-tel">
           <div class="vid-box">
-            <video controls playsinline preload="none" poster="assets/video/prehliadka-mobil.webp" width="648" height="1152" aria-label="Ukážka na mobile, 4 minúty, s komentárom a titulkami">
+            <video controls playsinline preload="none" poster="assets/video/prehliadka-mobil.webp" width="648" height="1152" aria-label="Ukážka na mobile, 3 minúty, s komentárom a titulkami">
               <source src="assets/video/prehliadka-mobil.mp4" type="video/mp4">
             </video>
             <button class="vid-play" type="button" aria-label="Prehrať ukážku na mobile" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Ukážka na mobile</b><span>4&nbsp;min · to isté v&nbsp;telefóne</span></figcaption>
+          <figcaption><b>Ukážka na mobile</b><span>3&nbsp;min · to isté v&nbsp;telefóne</span></figcaption>
         </figure>
       </div>
       <div class="vyskusat">
