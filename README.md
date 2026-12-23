@@ -1,6 +1,8 @@
 # Kempnote
 
-Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník na stránke: Rezervácie bez 3D (cena po hovore), Kemp v 3D 3 000 – 5 000 € podľa počtu a druhov miest, prípojok, položiek a veľkosti areálu + 119 € mesačne, Bar alebo reštaurácia v 3D 1 650 € + 49 € mesačne. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
+Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník od 23. 12. 2026: Web 690 € + 19 € mesačne, Recepcia 490 € + 49 € mesačne, Recepcia a kemp v 3D od 3 500 € + 119 € mesačne, všetko spolu od 3 900 € + 119 € mesačne; ceny s 3D platia do 80 miest, väčší kemp dostane sumu vopred. Návrh na podkladoch kempu 49 € bez 3D, 149 € s 3D, pri objednávke sa odpočíta. Bar a reštaurácia boli z ponuky zrušené. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
+
+Sekcia `#pre-koho` (od 23. 12. 2026) hovorí, v čom sa kempy líšia (štyri kresby) a že na obhliadku prídeme osobne aj s dronom. Kresby sú SVG priamo v `index.html`: symboly `k-*` (strom, karavan, stan…) kreslené zhora a z nich poskladané obrázky.
 
 Živá verzia: https://kempnote.sk/ (GitHub Pages, adresa je v súbore `CNAME`; stará adresa matuslenicky.github.io/ml-marketing/ presmeruje sama)
 

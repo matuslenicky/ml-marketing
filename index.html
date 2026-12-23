@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 /* Tracking podľa veľkosti: veľké písmo tesnejšie, text pri nule; riadkovanie naopak. */
 h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
 p, li { text-wrap: pretty; }
-.hero-lead, .sec-head p, .sec-note, .po-cmp p { text-wrap: balance; }
+.hero-lead, .sec-head p, .sec-note { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 .on-blue :focus-visible { outline-color: var(--white); }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
@@ -79,7 +79,7 @@ p, li { text-wrap: pretty; }
 /* Tlačidlá: pilulky, plné a obrysové */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 28px; border-radius: 999px; border: 1.5px solid var(--brand); background: var(--brand); color: var(--white); font: 500 1.0625rem/1.1 var(--text); letter-spacing: -0.012em; text-align: center; text-decoration: none; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.1s ease-out; }
 /* odozva hneď pri stlačení, nie až po pustení */
-.btn:active, .show-tab:active, .menu-btn:active, .faq-list summary:active, .typ:active .typ-in, .chip:active > span { transform: scale(0.97); }
+.btn:active, .show-tab:active, .menu-btn:active, .faq-list summary:active, .chip:active > span { transform: scale(0.97); }
 .btn-line { background: transparent; color: var(--brand); border-color: var(--brand); }
 .btn-small { min-height: 44px; padding: 0 20px; font-size: 0.9375rem; }
 @media (hover: hover) {
@@ -122,12 +122,12 @@ p, li { text-wrap: pretty; }
 
 /* Úvod: nadpis v strede, pod ním ukážka na pokojnom sivom pódiu */
 .hero { padding: clamp(32px, 4.6vw, 72px) 0 clamp(48px, 6vw, 88px); }
-.hero-in { display: grid; gap: clamp(32px, 3.8vw, 56px); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 3.8vw, 56px); }
 .hero-copy { display: grid; justify-items: center; text-align: center; }
 .hero h1 { font-size: clamp(2.25rem, 1.2rem + 4.2vw, 4.25rem); line-height: 1.05; letter-spacing: -0.028em; max-width: 14em; }
 .hero-lead { margin-top: clamp(16px, 1.8vw, 24px); max-width: 36em; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem); line-height: 1.5; letter-spacing: -0.014em; color: var(--muted); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: clamp(22px, 2.4vw, 32px); }
-@media (max-width: 479px) { .hero-cta { display: grid; grid-template-columns: auto auto; gap: 10px; width: 100%; } .hero-cta .btn { padding-inline: 8px; } }
+@media (max-width: 479px) { .hero-cta { gap: 10px; width: 100%; } .hero-cta .btn { padding-inline: 8px; } }
 .hero-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin-top: 20px; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
 .hero-facts li { padding-left: 22px; }
 /* fajka pred krátkymi bodmi (úvod, cenník) */
@@ -158,8 +158,8 @@ p, li { text-wrap: pretty; }
 .show-panel { margin-top: clamp(10px, 2.2vw, 28px); }
 .show-panel[hidden] { display: none; }
 .frame { position: relative; max-width: 1000px; margin-inline: auto; border-radius: 16px; overflow: hidden; background: var(--white); box-shadow: var(--sh-window); touch-action: pan-y; }
-.frame-bar { display: flex; align-items: center; justify-content: center; height: 36px; background: radial-gradient(circle at 18px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 34px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 50px 18px, #d8dcda 4.5px, transparent 5px), #f7f8f7; }
-.frame-bar span { padding: 4px 14px; border-radius: 8px; background: #e8ebe9; color: var(--muted); font: 500 0.8125rem/1.3 var(--text); letter-spacing: 0; white-space: nowrap; }
+.frame-bar { display: flex; align-items: center; justify-content: center; min-height: 36px; background: radial-gradient(circle at 18px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 34px 18px, #d8dcda 4.5px, transparent 5px), radial-gradient(circle at 50px 18px, #d8dcda 4.5px, transparent 5px), #f7f8f7; }
+.frame-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 4px 14px; border-radius: 8px; background: #e8ebe9; color: var(--muted); font: 500 0.8125rem/1.3 var(--text); letter-spacing: 0; white-space: nowrap; }
 .frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 @media (max-width: 559px) { .frame-bar { padding: 0 8px 0 60px; } .frame-bar span { padding-inline: 10px; } }
 /* telefón: zmenšený záber z počítača (310 px) sa nedá prečítať, preto záber z telefónu */
@@ -180,51 +180,35 @@ p, li { text-wrap: pretty; }
 .sec-sub { margin-top: clamp(50px, 6.4vw, 96px); }
 .kicker { display: block; margin-bottom: 8px; font: 600 0.9375rem/1.3 var(--text); color: var(--brand); }
 
-/* Čo kemp, to iné podmienky: výber podobného kempu (kreslené plány) mení stĺpec „U vás“ v porovnaní s ukážkou */
+/* Čo kemp, to iné podmienky: štyri kresby, v čom sa kempy líšia, a pod nimi obhliadka s dronom */
 .sprite { position: absolute; }
-.typy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: clamp(28px, 3.4vw, 48px); }
-@media (min-width: 720px) { .typy { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 18px); } }
-.typ { position: relative; display: block; }
-.typ input, .chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.typ-in { display: block; height: 100%; padding: 6px; border-radius: 22px; background: var(--white); box-shadow: 0 0 0 1px var(--line); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.1s ease-out; }
-.typ svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; }
-.typ b { display: block; text-wrap: balance; padding: 10px 6px 8px; text-align: center; font: 600 clamp(0.9063rem, 0.85rem + 0.24vw, 1.0625rem)/1.2 var(--display); letter-spacing: -0.014em; }
-.typ input:checked + .typ-in { background: var(--brand); color: var(--white); box-shadow: 0 0 0 1px var(--brand), 0 14px 28px -14px rgba(45, 70, 84, 0.6); }
-.typ input:focus-visible + .typ-in { outline: 3px solid var(--brand); outline-offset: 3px; }
-@media (hover: hover) { .typ:hover input:not(:checked) + .typ-in { box-shadow: 0 0 0 1.5px var(--brand); } }
-/* telefón: v riadku najprv „u vás“, pod tým sivým, ako je to v ukážke */
-.cmp { position: relative; margin-top: 12px; padding: 18px 20px 4px; border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
-.cmp-head span { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.3; letter-spacing: 0; }
-.cmp-head b { display: block; font: 600 1.25rem/1.2 var(--display); letter-spacing: -0.02em; }
-.cmp-head small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.875rem; line-height: 1.35; letter-spacing: 0; }
-.cmp-head > :nth-child(-n+2) { display: none; }
-.cmp-head { padding-bottom: 14px; }
-.cmp-row { display: grid; gap: 3px; padding: 13px 0; border-top: 1px solid var(--line); }
-.cmp-row h3 { font: 600 0.875rem/1.35 var(--text); letter-spacing: 0; color: var(--brand); }
-.cmp-u { order: 2; display: grid; font-weight: 500; line-height: 1.38; }
-.cmp-p { order: 3; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; letter-spacing: -0.006em; }
-.cmp-u p { display: none; }
-.cmp[data-typ="voda"] [data-pre="voda"], .cmp[data-typ="chatky"] [data-pre="chatky"], .cmp[data-typ="glamping"] [data-pre="glamping"], .cmp[data-typ="velky"] [data-pre="velky"] { display: block; opacity: 1; visibility: visible; animation: riadok 0.3s var(--ease); }
+.ine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; margin: clamp(28px, 3.4vw, 48px) 0 0; padding: 0; list-style: none; }
+@media (min-width: 860px) { .ine { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.7vw, 22px); } }
+.ine svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; }
+.ine text { font-family: var(--display); font-weight: 700; text-anchor: middle; fill: var(--brand); }
+.napis text { font-size: 34px; letter-spacing: -0.02em; }
+.napis .meno { font-size: 26px; }
+.euro { font-size: 26px; }
+.ine h3 { margin-top: 14px; font: 600 clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem)/1.2 var(--display); letter-spacing: -0.02em; }
+.ine p { margin-top: 5px; color: var(--muted); font-size: 1rem; line-height: 1.42; letter-spacing: -0.01em; text-wrap: balance; }
+.obh { display: grid; overflow: hidden; margin-top: clamp(32px, 4vw, 56px); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
+.obh-f { position: relative; overflow: hidden; min-height: max(clamp(230px, 62vw, 340px), 46vw); background: #dbe5cf; }
+.obh-f svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.obh-t { padding: clamp(26px, 3.4vw, 48px) clamp(22px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px); }
+.obh h3 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem); line-height: 1.12; letter-spacing: -0.026em; }
+.obh dl { margin: 6px 0 26px; }
+.obh dl div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.obh dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.obh dt { font: 600 1.125rem/1.3 var(--display); letter-spacing: -0.016em; }
+.obh dd { margin: 5px 0 0; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+@media (min-width: 1040px) { .obh { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .obh-f { min-height: 0; } }   /* užší dvojstĺpec by odrezal rámik hľadáčika */
+/* dron priletí raz, keď je obrázok prvýkrát vidno; bez skriptu a pri obmedzenom pohybe tam už je */
+.dron, .dron-t { transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; }
+.hladacik { transition: transform 0.5s var(--ease) 1.1s, opacity 0.3s 1.1s; }
+.caka .dron { opacity: 0; transform: translate(210px, -190px) scale(1.35); }
+.caka .dron-t { opacity: 0; transform: translate(300px, -90px); }
+.caka .hladacik { opacity: 0; transform: scale(1.12); }
 @keyframes riadok { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .cmp-u p { animation: none !important; } }
-.po-cmp { display: grid; justify-items: center; gap: 16px; margin-top: clamp(24px, 2.8vw, 36px); text-align: center; color: var(--muted); }
-@media (min-width: 860px) {
-  .cmp { --l: 10rem; --m: 28px; margin-top: 28px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-  /* biely stĺpec „U vás“ cez všetky riadky */
-  .cmp::before { content: ""; position: absolute; inset: 0 0 0 auto; width: calc((100% - var(--l)) / 2); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--sh-card); }
-  .cmp-head, .cmp-row { position: relative; grid-template-columns: var(--l) minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: baseline; }
-  .cmp-head { display: grid; padding: 24px 0 18px; }
-  .cmp-head > :nth-child(-n+2) { display: block; }
-  .cmp-row { padding: 0; }
-  .cmp-row > *, .cmp-head > * { padding: 15px var(--m) 15px 0; }
-  .cmp-head > * { padding-block: 0; }
-  .cmp-row > :last-child, .cmp-head > :last-child { padding-left: var(--m); }
-  .cmp-row h3 { font-size: 1.0625rem; letter-spacing: -0.012em; }
-  .cmp-row > * { order: 0; font-size: 1.0625rem; line-height: 1.42; letter-spacing: -0.012em; }
-  .cmp-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* v stĺpcoch ho nahrádza hlavička, čítačka ho potrebuje */
-  /* všetky štyri znenia ležia na sebe, riadok je vždy vysoký podľa najdlhšieho a stránka pri prepnutí neposkočí */
-  .cmp-u p { display: block; grid-area: 1 / 1; opacity: 0; visibility: hidden; }
-}
 
 /* Čo systém vie: štyri karty so zábermi z ukážky; záber je výrez, aby sa na ňom dalo niečo prečítať */
 .demos { display: grid; gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(32px, 4vw, 56px); }
@@ -300,14 +284,14 @@ p, li { text-wrap: pretty; }
 .cena strong small { font-size: max(1rem, 0.5em); font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
 .cena .cena-suma span { font-size: 0.9375rem; line-height: 1.35; }
 .cena .btn { width: 100%; margin-top: 20px; }
-.cena-vplyv { margin-top: 20px; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.cena-vplyv { max-width: 44em; margin: 20px auto 0; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cena-vplyv b { color: var(--ink); font-weight: 600; }
 .sec-note { max-width: 62ch; margin: clamp(22px, 2.6vw, 32px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
 .sec-note b { color: var(--ink); }
 
-/* Ako pracujeme: tri kroky vedľa seba, na telefóne pod sebou */
+/* Ako pracujeme: štyri kroky, na počítači v dvoch stĺpcoch, na telefóne pod sebou */
 .kroky { display: grid; gap: 28px clamp(24px, 3vw, 44px); margin-top: clamp(28px, 3.4vw, 48px); counter-reset: k; }
-@media (min-width: 860px) { .kroky { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .kroky { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(32px, 5vw, 72px); } }
 .kroky li { counter-increment: k; position: relative; padding-left: 58px; }
 .kroky li::before { content: counter(k); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: var(--white); font: 600 1.0625rem/1 var(--display); }
 .kroky h4 { margin: 0; padding-top: 8px; font: 600 1.25rem/1.25 var(--display); letter-spacing: -0.02em; }
@@ -335,6 +319,7 @@ p, li { text-wrap: pretty; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .q:first-child .chips { max-width: 520px; }
 .chip { position: relative; display: block; }
+.chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .chip > span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; white-space: nowrap; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; font-size: 1rem; line-height: 1.2; letter-spacing: -0.01em; transition: background-color 0.15s, color 0.15s, transform 0.1s ease-out; }
 .chip input:checked + span { background: var(--brand); box-shadow: none; color: var(--white); }
 .chip input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
@@ -383,7 +368,6 @@ p, li { text-wrap: pretty; }
   <div class="wrap top-in">
     <a class="brand" href="#" aria-label="Kempnote, na začiatok stránky"><svg class="logo" viewBox="0 0 294.4 64" aria-hidden="true" focusable="false"><use href="#kempnote"/></svg></a>
     <nav class="nav" aria-label="Hlavná navigácia">
-      <a href="#pre-koho">Čo nastavíme</a>
       <a href="#moznosti">Ukážka</a>
       <a href="#cennik">Cena</a>
       <a href="#navrh">Ako pracujeme</a>
@@ -394,7 +378,6 @@ p, li { text-wrap: pretty; }
   </div>
   <nav class="menu" id="menu" aria-label="Navigácia na mobile">
     <div class="wrap">
-      <a href="#pre-koho">Čo nastavíme podľa vás</a>
       <a href="#moznosti">Ukážka</a>
       <a href="#cennik">Cena</a>
       <a href="#navrh">Ako pracujeme</a>
@@ -447,7 +430,7 @@ p, li { text-wrap: pretty; }
   </section>
 
   <section class="sec sec-tint" id="pre-koho" aria-labelledby="h-koho">
-    <!-- Kresby kempov: k-* sú jednotlivé veci (strom, karavan, stan…), s-* celé plány poskladané z nich -->
+    <!-- Kresby zhora: k-* sú jednotlivé veci (strom, karavan, stan…), obrázky nižšie sú poskladané z nich -->
     <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="g-voda" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c2d8e1"/><stop offset="1" stop-color="#9dbfce"/></linearGradient>
@@ -458,98 +441,30 @@ p, li { text-wrap: pretty; }
         <symbol id="k-auto" viewBox="0 0 24 14"><rect x="3" y="3.5" width="19" height="9.5" rx="3" fill="#1c262d" opacity=".16"/><rect x="1" y="1" width="19" height="9.5" rx="3" fill="currentColor"/><path d="M13.5 2.4h2.3v6.7h-2.3zM4 2.7h1.9v6.1H4z" fill="#fff" opacity=".62"/></symbol>
         <symbol id="k-stan" viewBox="0 0 30 24"><path d="M4 6l13-2 11 2v13l-11 2.5L4 19z" fill="#1c262d" opacity=".15"/><path d="M1.5 3.5L13 1.5l11.5 2v7.5h-23z" fill="currentColor"/><path d="M1.5 11h23v7.5L13 20.5l-11.5-2z" fill="currentColor"/><path d="M1.5 11h23v7.5L13 20.5l-11.5-2z" fill="#1c262d" opacity=".16"/><path d="M1.5 11h23" stroke="#fff" stroke-opacity=".55"/><path d="M24.5 8.5v5L18 11z" fill="#fff" opacity=".55"/></symbol>
         <symbol id="k-chatka" viewBox="0 0 40 36"><path d="M5 5h33v29H5z" fill="#1c262d" opacity=".15"/><path d="M4 24.5h27V31H4z" fill="#dcc6a1"/><path d="M4 27.7h27" stroke="#c6ad85" stroke-width=".8"/><path d="M1.5 1.5H34v11.5H1.5z" fill="#6d8593"/><path d="M1.5 13H34v11.5H1.5z" fill="#48606d"/><path d="M1.5 13H34" stroke="#c6d2d7" stroke-width="1"/><path d="M25 5h4v4h-4z" fill="#3a4f5b"/></symbol>
-        <symbol id="k-zvon" viewBox="0 0 40 40"><path d="M3 4h31v31H3z" fill="#d9c3a0"/><path d="M3 9.2h31M3 14.4h31M3 19.6h31M3 24.8h31M3 30h31" stroke="#c6ad85" stroke-width=".7"/><circle cx="22" cy="23" r="13.5" fill="#1c262d" opacity=".17"/><circle cx="18.5" cy="19.5" r="13.5" fill="#fbf5e9"/><path d="M18.5 19.5V6a13.5 13.5 0 0 1 9.55 3.95zM18.5 19.5H32a13.5 13.5 0 0 1-3.95 9.55zM18.5 19.5V33a13.5 13.5 0 0 1-9.55-3.95zM18.5 19.5H5a13.5 13.5 0 0 1 3.95-9.55z" fill="#eadbbd"/><circle cx="18.5" cy="19.5" r="1.9" fill="#b99b6b"/></symbol>
-        <symbol id="k-obytne" viewBox="0 0 9 16"><rect x="1" y="1" width="7" height="14" rx="1.5" fill="#1c262d" opacity=".18"/><rect width="7" height="14" rx="1.5" fill="#fff"/><rect x="1.2" y="1.4" width="4.6" height="2" rx=".8" fill="#9fb4bf"/></symbol>
-        <symbol id="k-dom" viewBox="0 0 29 35"><path d="M3 3h26v32H3z" fill="#1c262d" opacity=".14"/><path d="M0 0h13v32H0z" fill="#6d8593"/><path d="M13 0h13v32H13z" fill="#48606d"/></symbol>
-        <symbol id="k-rad" viewBox="0 0 90 22"><rect x="1" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="16" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="31" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="46" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="61" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/><rect x="76" y="1" width="13" height="20" rx="1.5" fill="#fff" fill-opacity=".72"/></symbol>
-        <symbol id="s-voda" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M186 0c4 30 36 46 32 80s-36 40-28 72c2 12 8 20 10 28h120V0z" fill="#f3ead6"/><path d="M198 0c4 30 34 46 31 80s-35 42-27 70c3 12 8 22 10 30h108V0z" fill="url(#g-voda)"/><path d="M254 30q7-5 14 0t14 0M276 128q7-5 14 0t14 0M244 152q7-5 14 0t14 0M284 62q7-5 14 0t14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M222 88h48v11h-48z" fill="#1c262d" opacity=".14"/><path d="M218 84h50v10h-50z" fill="#dcc6a1"/><path d="M228 84v10M238 84v10M248 84v10M258 84v10" stroke="#c6ad85"/><path d="M272 100c10-6 22-6 32 0-10 7-22 7-32 0z" fill="#fff"/><path d="M279 100c6-3 12-3 18 0-6 3-12 3-18 0z" fill="#d99a62"/><path d="M-6 150C50 154 74 124 118 122s52-8 84-20" fill="none" stroke="#f7f3e9" stroke-width="11" stroke-linecap="round"/><use href="#k-strom" x="-8" y="-8" width="36" height="36"/><use href="#k-strom" x="20" y="-12" width="28" height="28"/><use href="#k-strom" x="-10" y="24" width="26" height="26"/><use href="#k-strom" x="150" y="-10" width="30" height="30"/><use href="#k-stan" transform="translate(50 38) rotate(-10)" width="34" height="27" color="#d99a62"/><use href="#k-stan" transform="translate(104 22) rotate(12)" width="34" height="27" color="#6f97ab"/><use href="#k-stan" transform="translate(142 52) rotate(-8)" width="34" height="27" color="#93a56a"/><use href="#k-stan" transform="translate(88 74) rotate(6)" width="34" height="27" color="#d99a62"/><use href="#k-karavan" transform="translate(20 96) rotate(-6)" width="46" height="22"/><use href="#k-karavan" transform="translate(104 142) rotate(-8)" width="46" height="22"/><use href="#k-auto" transform="translate(154 134) rotate(-8)" width="27" height="16" color="#58707e"/><use href="#k-strom" x="56" y="150" width="30" height="30"/><use href="#k-strom" x="30" y="160" width="24" height="24"/><use href="#k-strom" x="168" y="152" width="26" height="26"/></symbol>
-        <symbol id="s-chatky" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M110 190v-34M40 24h140a16 16 0 0 1 16 16v100a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16z" fill="none" stroke="#f7f3e9" stroke-width="12"/><rect x="39" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="39" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="75" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="75" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="111" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="111" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="147" y="38" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><rect x="147" y="112" width="32" height="30" rx="3" fill="#fff" fill-opacity=".62"/><path d="M39 90h140" stroke="#8aa780" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 9"/><use href="#k-karavan" x="42" y="45" width="27" height="13"/><use href="#k-karavan" x="114" y="45" width="27" height="13"/><use href="#k-auto" x="119" y="55" width="15" height="9" color="#58707e"/><use href="#k-karavan" x="78" y="119" width="27" height="13"/><use href="#k-stan" x="151" y="116" width="26" height="21" color="#d99a62"/><use href="#k-stan" x="79" y="42" width="26" height="21" color="#6f97ab"/><use href="#k-karavan" x="42" y="125" width="27" height="13"/><path d="M260 8v164" stroke="#f7f3e9" stroke-width="7" stroke-linecap="round"/><use href="#k-chatka" x="214" y="14" width="40" height="36"/><use href="#k-chatka" x="214" y="68" width="40" height="36"/><use href="#k-chatka" x="214" y="122" width="40" height="36"/><use href="#k-chatka" x="270" y="14" width="40" height="36"/><use href="#k-chatka" x="270" y="68" width="40" height="36"/><use href="#k-chatka" x="270" y="122" width="40" height="36"/><use href="#k-strom" x="-10" y="-8" width="30" height="30"/><use href="#k-strom" x="-12" y="70" width="26" height="26"/><use href="#k-strom" x="-6" y="150" width="30" height="30"/><use href="#k-strom" x="118" y="74" width="24" height="24"/><use href="#k-strom" x="60" y="76" width="22" height="22"/><use href="#k-strom" x="302" y="50" width="24" height="24"/><use href="#k-strom" x="244" y="156" width="24" height="24"/><use href="#k-strom" x="140" y="164" width="24" height="24"/></symbol>
-        <symbol id="s-glamping" viewBox="0 0 320 180"><rect width="320" height="180" fill="#dbe5cf"/><path d="M-8 160c50 4 70-30 104-44s50-8 84-26 60-34 82-66 30-24 60-30M96 116C84 96 82 92 78 76M180 90c-6-14-10-20-14-34M172 94c6 20 14 30 30 40" fill="none" stroke="#f7f3e9" stroke-width="7" stroke-linecap="round"/><use href="#k-zvon" x="52" y="32" width="48" height="48"/><use href="#k-zvon" x="142" y="14" width="48" height="48"/><use href="#k-zvon" x="196" y="118" width="48" height="48"/><use href="#k-zvon" x="238" y="52" width="48" height="48"/><circle cx="136" cy="130" r="13" fill="#1c262d" opacity=".12"/><circle cx="134" cy="128" r="13" fill="#d9c3a0"/><circle cx="134" cy="128" r="9.5" fill="url(#g-voda)"/><use href="#k-ihlican" x="-8" y="-8" width="34" height="34"/><use href="#k-ihlican" x="22" y="-12" width="30" height="30"/><use href="#k-strom" x="-10" y="26" width="32" height="32"/><use href="#k-ihlican" x="4" y="62" width="28" height="28"/><use href="#k-ihlican" x="-6" y="98" width="30" height="30"/><use href="#k-strom" x="108" y="-12" width="30" height="30"/><use href="#k-ihlican" x="202" y="-12" width="32" height="32"/><use href="#k-ihlican" x="110" y="58" width="26" height="26"/><use href="#k-strom" x="24" y="96" width="26" height="26"/><use href="#k-ihlican" x="206" y="62" width="26" height="26"/><use href="#k-ihlican" x="290" y="92" width="34" height="34"/><use href="#k-strom" x="276" y="122" width="32" height="32"/><use href="#k-ihlican" x="252" y="152" width="32" height="32"/><use href="#k-ihlican" x="298" y="140" width="32" height="32"/><use href="#k-strom" x="160" y="152" width="32" height="32"/><use href="#k-ihlican" x="112" y="158" width="28" height="28"/><use href="#k-ihlican" x="62" y="142" width="30" height="30"/><use href="#k-strom" x="20" y="160" width="28" height="28"/><use href="#k-ihlican" x="286" y="22" width="28" height="28"/></symbol>
-        <symbol id="s-velky" viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M-6 86h332M106 -6v192M212 -6v192" stroke="#f7f3e9" stroke-width="11"/><path d="M4 4h94v74H4zM4 94h94v82H4z" fill="#9db792" opacity=".28"/><path d="M114 4h90v74h-90z" fill="#c2d8e1" opacity=".6"/><path d="M114 94h90v82h-90z" fill="#e3cda6" opacity=".55"/><use href="#k-rad" x="6" y="10" width="90" height="22"/><use href="#k-rad" x="6" y="50" width="90" height="22"/><use href="#k-rad" x="6" y="100" width="90" height="22"/><use href="#k-rad" x="6" y="148" width="90" height="22"/><use href="#k-rad" x="114" y="10" width="90" height="22"/><use href="#k-rad" x="114" y="50" width="90" height="22"/><use href="#k-rad" x="114" y="100" width="90" height="22"/><use href="#k-rad" x="114" y="148" width="90" height="22"/><use href="#k-obytne" x="10" y="14" width="9" height="16"/><use href="#k-obytne" x="40" y="14" width="9" height="16"/><use href="#k-obytne" x="55" y="14" width="9" height="16"/><use href="#k-obytne" x="85" y="54" width="9" height="16"/><use href="#k-obytne" x="25" y="54" width="9" height="16"/><use href="#k-obytne" x="55" y="54" width="9" height="16"/><use href="#k-obytne" x="10" y="104" width="9" height="16"/><use href="#k-obytne" x="70" y="104" width="9" height="16"/><use href="#k-obytne" x="85" y="104" width="9" height="16"/><use href="#k-obytne" x="40" y="152" width="9" height="16"/><use href="#k-obytne" x="55" y="152" width="9" height="16"/><use href="#k-obytne" x="118" y="14" width="9" height="16"/><use href="#k-obytne" x="148" y="14" width="9" height="16"/><use href="#k-obytne" x="193" y="14" width="9" height="16"/><use href="#k-obytne" x="133" y="54" width="9" height="16"/><use href="#k-obytne" x="163" y="54" width="9" height="16"/><use href="#k-obytne" x="178" y="54" width="9" height="16"/><use href="#k-obytne" x="118" y="104" width="9" height="16"/><use href="#k-obytne" x="163" y="104" width="9" height="16"/><use href="#k-obytne" x="148" y="152" width="9" height="16"/><use href="#k-obytne" x="193" y="152" width="9" height="16"/><path d="M4 41h94M4 135h94M114 41h90M114 135h90" stroke="#f7f3e9" stroke-width="5"/><path d="M226 14h50v32h-50z" fill="#1c262d" opacity=".14"/><path d="M222 10h50v16h-50z" fill="#6d8593"/><path d="M222 26h50v16h-50z" fill="#48606d"/><path d="M222 26h50" stroke="#c6d2d7"/><rect x="276" y="46" width="38" height="28" rx="9" fill="#fff"/><rect x="279" y="49" width="32" height="22" rx="7" fill="url(#g-voda)"/><rect x="226" y="52" width="38" height="20" rx="8" fill="#fff"/><rect x="229" y="55" width="32" height="14" rx="6" fill="url(#g-voda)"/><use href="#k-dom" x="222" y="98" width="29" height="35"/><use href="#k-dom" x="256" y="98" width="29" height="35"/><use href="#k-dom" x="290" y="98" width="29" height="35"/><use href="#k-dom" x="222" y="138" width="29" height="35"/><use href="#k-dom" x="256" y="138" width="29" height="35"/><use href="#k-dom" x="290" y="138" width="29" height="35"/><use href="#k-strom" x="284" y="-4" width="28" height="28"/><use href="#k-strom" x="300" y="14" width="24" height="24"/><use href="#k-strom" x="94" y="74" width="20" height="20"/><use href="#k-strom" x="200" y="74" width="20" height="20"/><use href="#k-strom" x="94" y="-8" width="20" height="20"/><use href="#k-strom" x="200" y="160" width="22" height="22"/><use href="#k-strom" x="94" y="162" width="22" height="22"/></symbol>
       </defs>
     </svg>
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="h-koho">Čo kemp, <span class="nw">to iné podmienky</span></h2>
-        <p>U&nbsp;Pullmanna je to takto, u&nbsp;vás to bude podľa vás. Vyberte, čomu sa podobá váš kemp, a&nbsp;uvidíte, čo by sme nastavili inak.</p>
+        <h2 id="h-koho">Čo kemp, to iné podmienky</h2>
+        <p>Práve s&nbsp;tým vieme pracovať. Najprv sa vás popýtame a&nbsp;až potom navrhneme, čo vám ušetrí najviac práce.</p>
       </div>
-      <fieldset class="typy" id="typy">
-        <legend class="sr">Čomu sa podobá váš kemp</legend>
-          <label class="typ"><input type="radio" name="typ" value="voda" checked><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-voda"/></svg><b>Malý kemp pri vode</b></span></label>
-          <label class="typ"><input type="radio" name="typ" value="chatky"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-chatky"/></svg><b>Autokemp s&nbsp;chatkami</b></span></label>
-          <label class="typ"><input type="radio" name="typ" value="glamping"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-glamping"/></svg><b>Glamping</b></span></label>
-          <label class="typ"><input type="radio" name="typ" value="velky"><span class="typ-in"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#s-velky"/></svg><b>Veľký areál</b></span></label>
-      </fieldset>
-      <div class="cmp" id="cmp" data-typ="voda">
-        <div class="cmp-head">
-          <span aria-hidden="true"></span>
-          <div><span>V&nbsp;ukážke</span><b>Camping Pullmann</b><small>Skutočný kemp v&nbsp;Piešťanoch</small></div>
-          <div><span>U&nbsp;vás napríklad</span><b id="cmp-nazov">Malý kemp pri vode</b><small>Len príklad nastavenia, nie skutočný kemp</small></div>
+      <ul class="ine">
+        <li><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><rect width="320" height="180" fill="#e9dcc3"/><path d="M0 45h320M0 90h320M0 135h320M96 0v45M214 45v45M108 90v45M226 135v45" stroke="#dccbab" stroke-width="1.5"/><g transform="rotate(-6 60 92)"><rect x="25" y="36" width="78" height="118" rx="5" fill="#1c262d" opacity=".14"/><rect x="20" y="30" width="78" height="118" rx="5" fill="#fff"/><path d="M20 35a5 5 0 0 1 5-5h68a5 5 0 0 1 5 5v9H20z" fill="#c6d2d7"/><path d="M30 26v10M42 26v10M54 26v10M66 26v10M78 26v10M89 26v10" stroke="#58707e" stroke-width="2.6" stroke-linecap="round"/><path d="M28 62h62M28 78h62M28 94h62M28 110h62M28 126h62" stroke="#dfe6e8" stroke-width="1.4"/><path d="M30 59q4-7 8 0t8 0 8 0 8 0M30 75q4-7 8 0t8 0 8 0 8 0 8 0M30 91q4-7 8 0t8 0 8 0M30 107q4-7 8 0t8 0 8 0 8 0" fill="none" stroke="#58707e" stroke-width="2.2" stroke-linecap="round"/><path d="M28 74l44-3" stroke="#d99a62" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(58 142) rotate(-24)"><rect x="4" y="5" width="56" height="7" rx="2" fill="#1c262d" opacity=".14"/><path d="M0 0h46v7H0z" fill="#d99a62"/><path d="M46 0l12 3.5L46 7z" fill="#f3ead6"/><path d="M54 2.3l4 1.2-4 1.2z" fill="#3a4f5b"/><path d="M0 0h6v7H0z" fill="#8a9aa2"/></g><g transform="rotate(2 160 92)"><rect x="126" y="38" width="80" height="114" rx="3" fill="#1c262d" opacity=".14"/><rect x="121" y="32" width="80" height="114" rx="3" fill="#fff"/><path d="M127 40h68v13h-68z" fill="#8aa780"/><path d="M127 53h68v84h-68z" fill="none" stroke="#c9d3d7" stroke-width="1.4"/><path d="M127 67h68M127 81h68M127 95h68M127 109h68M127 123h68M150 40v97M173 40v97" stroke="#c9d3d7" stroke-width="1.4"/><path d="M131 60h13M131 74h10M131 88h13M131 102h11M131 116h13M154 60h12M177 60h10M154 74h12M177 88h10M154 102h12M177 116h10" stroke="#8a9aa2" stroke-width="2.6" stroke-linecap="round"/></g><g transform="rotate(5 262 92)"><rect x="226" y="36" width="82" height="118" rx="10" fill="#1c262d" opacity=".17"/><rect x="220" y="29" width="82" height="118" rx="10" fill="#2d4654"/><rect x="226" y="36" width="70" height="104" rx="4" fill="#fff"/><path d="M226 40a4 4 0 0 1 4-4h62a4 4 0 0 1 4 4v11h-70z" fill="#e4ebef"/><path d="M232 44h20" stroke="#2d4654" stroke-width="3" stroke-linecap="round"/><path d="M226 69h70M226 87h70M226 105h70M226 123h70" stroke="#e7ecee" stroke-width="1.4"/><rect x="231" y="55" width="36" height="9" rx="4.5" fill="#8aa780"/><rect x="271" y="55" width="25" height="9" rx="4.5" fill="#9dbfce"/><rect x="243" y="73" width="42" height="9" rx="4.5" fill="#d99a62"/><rect x="226" y="91" width="26" height="9" rx="4.5" fill="#9dbfce"/><rect x="258" y="91" width="32" height="9" rx="4.5" fill="#8aa780"/><rect x="236" y="109" width="52" height="9" rx="4.5" fill="#6f97ab"/><rect x="230" y="127" width="22" height="9" rx="4.5" fill="#d99a62"/></g></svg><h3>Práca na recepcii</h3><p>Niekde píšu do zošita, inde do počítača.</p></li>
+        <li><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M-6 160h332" stroke="#f7f3e9" stroke-width="18"/><rect x="14" y="14" width="86" height="122" rx="5" fill="#fff" fill-opacity=".7"/><rect x="116" y="14" width="86" height="122" rx="5" fill="#fff" fill-opacity=".7"/><path d="M108 20v112M210 20v112" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><g class="napis"><text x="57" y="62">12</text><text x="159" y="60" class="meno">Lipa</text></g><use href="#k-karavan" x="28" y="88" width="60" height="28"/><use href="#k-strom" x="176" y="-6" width="38" height="38"/><use href="#k-stan" x="134" y="84" width="52" height="42" color="#6f97ab"/><use href="#k-stan" transform="translate(224 26) rotate(-10)" width="42" height="34" color="#d99a62"/><use href="#k-stan" transform="translate(268 60) rotate(9)" width="42" height="34" color="#93a56a"/><use href="#k-stan" transform="translate(222 96) rotate(6)" width="42" height="34" color="#6f97ab"/><use href="#k-strom" x="296" y="-8" width="34" height="34"/><use href="#k-strom" x="288" y="112" width="30" height="30"/></svg><h3>Označenie miest</h3><p>Miesta majú čísla alebo mená. A&nbsp;niekde je to len lúka.</p></li>
+        <li><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><rect width="320" height="180" fill="#dbe4e8"/><g transform="translate(60 0) rotate(-4 0 20)"><path d="M0 34C-4 18 6 6 0-6" fill="none" stroke="#8a9aa2" stroke-width="2"/><path d="M-31 46l16-18h30l16 18v96a8 8 0 0 1-8 8h-46a8 8 0 0 1-8-8z" fill="#1c262d" opacity=".13" transform="translate(5 6)"/><path d="M-36 44l18-20h36l18 20v98a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" fill="#fff"/><circle cy="37" r="4.6" fill="#dbe4e8"/><circle cy="66" r="10.5" fill="#58707e"/><path d="M-19 104c0-14 8-22 19-22s19 8 19 22z" fill="#58707e"/><text y="138" class="euro">€</text></g><g transform="translate(160 0) rotate(2 0 20)"><path d="M0 34C-4 18 6 6 0-6" fill="none" stroke="#8a9aa2" stroke-width="2"/><path d="M-31 46l16-18h30l16 18v96a8 8 0 0 1-8 8h-46a8 8 0 0 1-8-8z" fill="#1c262d" opacity=".13" transform="translate(5 6)"/><path d="M-36 44l18-20h36l18 20v98a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" fill="#fff"/><circle cy="37" r="4.6" fill="#dbe4e8"/><rect x="-26" y="58" width="52" height="46" rx="4" fill="#dbe5cf"/><path d="M-26 62a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4" fill="none" stroke="#8aa780" stroke-width="5"/><use href="#k-karavan" x="-21" y="72" width="44" height="21"/><text y="138" class="euro">€</text></g><g transform="translate(260 0) rotate(5 0 20)"><path d="M0 34C-4 18 6 6 0-6" fill="none" stroke="#8a9aa2" stroke-width="2"/><path d="M-31 46l16-18h30l16 18v96a8 8 0 0 1-8 8h-46a8 8 0 0 1-8-8z" fill="#1c262d" opacity=".13" transform="translate(5 6)"/><path d="M-36 44l18-20h36l18 20v98a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" fill="#fff"/><circle cy="37" r="4.6" fill="#dbe4e8"/><use href="#k-chatka" x="-24" y="56" width="52" height="47"/><text y="138" class="euro">€</text></g></svg><h3>Ceny</h3><p>Niekde sa platí za osobu, inde za celé miesto.</p></li>
+        <li><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><rect width="320" height="180" fill="url(#g-trava)"/><path d="M-4-4h92c10 26-10 44-4 74s18 40 10 66 4 34 8 48H-4z" fill="#f3ead6"/><path d="M-4-4h80c10 26-10 46-4 74s18 40 10 66 2 34 6 48H-4z" fill="url(#g-voda)"/><path d="M12 24q7-5 14 0t14 0M30 62q7-5 14 0t14 0M8 128q7-5 14 0t14 0M36 158q7-5 14 0t14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/><path d="M52 96h44v10H52z" fill="#dcc6a1"/><path d="M62 96v10M72 96v10M82 96v10" stroke="#c6ad85"/><path d="M14 90c10-6 22-6 32 0-10 7-22 7-32 0z" fill="#fff"/><path d="M21 90c6-3 12-3 18 0-6 3-12 3-18 0z" fill="#d99a62"/><use href="#k-ihlican" x="104" y="-10" width="36" height="36"/><use href="#k-ihlican" x="134" y="-14" width="36" height="36"/><use href="#k-ihlican" x="164" y="-8" width="36" height="36"/><use href="#k-ihlican" x="112" y="20" width="36" height="36"/><use href="#k-ihlican" x="146" y="14" width="36" height="36"/><use href="#k-ihlican" x="176" y="26" width="36" height="36"/><use href="#k-ihlican" x="102" y="52" width="36" height="36"/><use href="#k-ihlican" x="136" y="46" width="36" height="36"/><use href="#k-ihlican" x="168" y="58" width="36" height="36"/><use href="#k-ihlican" x="116" y="82" width="36" height="36"/><use href="#k-ihlican" x="150" y="78" width="36" height="36"/><use href="#k-ihlican" x="180" y="92" width="36" height="36"/><use href="#k-ihlican" x="104" y="114" width="36" height="36"/><use href="#k-ihlican" x="138" y="110" width="36" height="36"/><use href="#k-ihlican" x="168" y="124" width="36" height="36"/><use href="#k-ihlican" x="116" y="146" width="36" height="36"/><use href="#k-ihlican" x="150" y="142" width="36" height="36"/><use href="#k-ihlican" x="184" y="152" width="36" height="36"/><path d="M222-6h104v192H222z" fill="#eceae3"/><path d="M222 58h104M222 122h104M272-6v192" stroke="#fff" stroke-width="9"/><path d="M234 13h32v38h-32z" fill="#1c262d" opacity=".14"/><path d="M230 8h32v19h-32z" fill="#c98f63"/><path d="M230 27h32v19h-32z" fill="#b67c51"/><path d="M288 11h30v42h-30z" fill="#1c262d" opacity=".14"/><path d="M284 6h30v21h-30z" fill="#6d8593"/><path d="M284 27h30v21h-30z" fill="#48606d"/><path d="M234 75h32v40h-32z" fill="#1c262d" opacity=".14"/><path d="M230 70h32v20h-32z" fill="#6d8593"/><path d="M230 90h32v20h-32z" fill="#48606d"/><path d="M288 75h30v40h-30z" fill="#1c262d" opacity=".14"/><path d="M284 70h30v20h-30z" fill="#c98f63"/><path d="M284 90h30v20h-30z" fill="#b67c51"/><path d="M234 139h32v40h-32z" fill="#1c262d" opacity=".14"/><path d="M230 134h32v20h-32z" fill="#c98f63"/><path d="M230 154h32v20h-32z" fill="#b67c51"/><path d="M288 139h30v40h-30z" fill="#1c262d" opacity=".14"/><path d="M284 134h30v20h-30z" fill="#6d8593"/><path d="M284 154h30v20h-30z" fill="#48606d"/></svg><h3>Okolie</h3><p>Niekde je voda, inde les alebo mesto.</p></li>
+      </ul>
+      <div class="obh" id="obhliadka">
+        <div class="obh-f"><svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect x="-60" y="-60" width="760" height="600" fill="url(#g-trava)"/><g transform="rotate(-7 320 240)"><path d="M-80 232H740" stroke="#efe9da" stroke-width="42"/><path d="M-80 232H740" stroke="#f7f3e9" stroke-width="34"/><path d="M519 232V560" stroke="#efe9da" stroke-width="32"/><path d="M519 232V560" stroke="#f7f3e9" stroke-width="25"/><rect x="-30" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="92" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="214" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="336" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="458" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="580" y="78" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="-30" y="264" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="92" y="264" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="214" y="264" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="336" y="264" width="108" height="122" rx="6" fill="#fff" fill-opacity=".62"/><rect x="560" y="264" width="130" height="122" rx="6" fill="#fff" fill-opacity=".62"/><path d="M85 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M207 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M329 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M451 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M573 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M695 86v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M85 272v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M207 272v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><path d="M329 272v106" stroke="#8aa780" stroke-width="9" stroke-linecap="round" stroke-dasharray=".1 11.1"/><use href="#k-karavan" x="-20" y="104" width="76" height="36"/><use href="#k-auto" x="100" y="146" width="60" height="30" color="#58707e"/><use href="#k-karavan" x="102" y="98" width="84" height="39"/><use href="#k-stan" transform="translate(228 100) rotate(-6)" width="78" height="63" color="#6f97ab"/><use href="#k-karavan" x="348" y="100" width="84" height="39"/><use href="#k-auto" x="350" y="148" width="60" height="30" color="#58707e"/><use href="#k-stan" transform="translate(476 104) rotate(5)" width="74" height="60" color="#d99a62"/><use href="#k-karavan" x="592" y="100" width="84" height="39"/><use href="#k-stan" transform="translate(-14 290) rotate(4)" width="76" height="62" color="#93a56a"/><use href="#k-karavan" x="104" y="322" width="84" height="39"/><use href="#k-auto" x="104" y="280" width="60" height="30" color="#58707e"/><use href="#k-stan" transform="translate(230 296) rotate(7)" width="78" height="63" color="#d99a62"/><use href="#k-karavan" x="344" y="326" width="84" height="39"/><use href="#k-chatka" x="576" y="282" width="86" height="78"/><use href="#k-strom" x="-44" y="8" width="62" height="62"/><use href="#k-strom" x="20" y="14" width="52" height="52"/><use href="#k-ihlican" x="70" y="-2" width="66" height="66"/><use href="#k-strom" x="138" y="12" width="54" height="54"/><use href="#k-strom" x="196" y="-6" width="68" height="68"/><use href="#k-strom" x="270" y="10" width="56" height="56"/><use href="#k-ihlican" x="330" y="-4" width="66" height="66"/><use href="#k-strom" x="404" y="12" width="54" height="54"/><use href="#k-strom" x="460" y="-6" width="68" height="68"/><use href="#k-strom" x="536" y="8" width="58" height="58"/><use href="#k-ihlican" x="600" y="-8" width="70" height="70"/><use href="#k-strom" x="-36" y="398" width="66" height="66"/><use href="#k-strom" x="34" y="410" width="54" height="54"/><use href="#k-strom" x="92" y="398" width="66" height="66"/><use href="#k-ihlican" x="164" y="412" width="54" height="54"/><use href="#k-strom" x="222" y="400" width="66" height="66"/><use href="#k-strom" x="292" y="410" width="56" height="56"/><use href="#k-strom" x="352" y="398" width="66" height="66"/><use href="#k-ihlican" x="420" y="408" width="58" height="58"/><use href="#k-strom" x="560" y="384" width="60" height="60"/><use href="#k-strom" x="622" y="390" width="66" height="66"/><use href="#k-strom" x="-20" y="462" width="60" height="60"/><use href="#k-ihlican" x="60" y="468" width="60" height="60"/><use href="#k-strom" x="140" y="466" width="60" height="60"/><use href="#k-strom" x="230" y="470" width="60" height="60"/><use href="#k-strom" x="320" y="462" width="60" height="60"/><use href="#k-ihlican" x="410" y="470" width="60" height="60"/><use href="#k-strom" x="570" y="454" width="62" height="62"/><use href="#k-strom" x="640" y="460" width="60" height="60"/></g><g transform="translate(320 236)"><g class="hladacik" fill="none" stroke="#233843" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-180-104v-34h34M180-104v-34h-34M-180 104v34h34M180 104v34h-34"/></g></g><g transform="translate(372 306) scale(.92)" fill="#1c262d" stroke="#1c262d" opacity=".13"><g class="dron-t"><path d="M-62-52L62 52M62-52L-62 52" stroke-width="10" stroke-linecap="round"/><circle cx="-62" cy="-52" r="33" stroke="none"/><circle cx="62" cy="-52" r="33" stroke="none"/><circle cx="-62" cy="52" r="33" stroke="none"/><circle cx="62" cy="52" r="33" stroke="none"/><rect x="-22" y="-36" width="44" height="72" rx="17" stroke="none"/></g></g><g transform="translate(320 236)"><g class="dron"><circle cx="-62" cy="-52" r="34" fill="#fff" fill-opacity=".34" stroke="#233843" stroke-opacity=".38" stroke-width="2"/><circle cx="62" cy="-52" r="34" fill="#fff" fill-opacity=".34" stroke="#233843" stroke-opacity=".38" stroke-width="2"/><circle cx="-62" cy="52" r="34" fill="#fff" fill-opacity=".34" stroke="#233843" stroke-opacity=".38" stroke-width="2"/><circle cx="62" cy="52" r="34" fill="#fff" fill-opacity=".34" stroke="#233843" stroke-opacity=".38" stroke-width="2"/><g stroke="#233843"><path d="M-62-52L62 52M62-52L-62 52" stroke-width="10" stroke-linecap="round"/></g><path d="M-92 -59L-32 -45" stroke="#48606d" stroke-width="4" stroke-linecap="round"/><circle cx="-62" cy="-52" r="7.5" fill="#1c262d"/><path d="M32 -45L92 -59" stroke="#48606d" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="-52" r="7.5" fill="#1c262d"/><path d="M-92 45L-32 59" stroke="#48606d" stroke-width="4" stroke-linecap="round"/><circle cx="-62" cy="52" r="7.5" fill="#1c262d"/><path d="M32 59L92 45" stroke="#48606d" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="52" r="7.5" fill="#1c262d"/><rect x="-24" y="-39" width="48" height="78" rx="18" fill="#2d4654"/><path d="M-24-3h48M-24 5h48" stroke="#233843" stroke-width="2"/><rect x="-15" y="13" width="30" height="16" rx="6" fill="#3d5a6a"/><circle cx="0" cy="-26" r="11" fill="#1c262d"/><circle cx="0" cy="-26" r="6" fill="#6f97ab"/><circle cx="-2" cy="-28.500" r="2" fill="#fff"/><circle cx="0" cy="21" r="3.200" fill="#f2a93b"/></g></g></svg></div>
+        <div class="obh-t">
+          <h3>Prídeme sa k&nbsp;vám pozrieť</h3>
+          <dl>
+            <div><dt>Kemp si spolu prejdeme</dt><dd>Po krátkom hovore prídeme osobne a&nbsp;celý areál nafotíme aj z&nbsp;dronu. Miesta v&nbsp;3D potom sedia so skutočnosťou.</dd></div>
+            <div><dt>Sadneme si a&nbsp;porozprávame sa</dt><dd>Zaujíma nás, ako a&nbsp;s&nbsp;čím pracuje vaša recepcia, ako počítate ceny a&nbsp;kto sa stará o&nbsp;váš terajší web. Návrh potom postavíme na tom, čo nám poviete.</dd></div>
+            <div><dt>Hovoríme na rovinu</dt><dd>Povieme vám aj to, čo nepotrebujete. Cenu dostanete vždy písomne skôr, než začneme pracovať.</dd></div>
+          </dl>
+          <a class="btn" href="#kontakt">Opísať svoj kemp</a>
         </div>
-          <div class="cmp-row">
-            <h3>Miesta</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>33&nbsp;parciel v&nbsp;troch veľkostiach, 6&nbsp;voľných plôch, chatka a&nbsp;ubytovňa</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">Lúka pre stany bez čísel a&nbsp;pár miest pre karavany</p>
-              <p data-pre="chatky">Parcely, stanová lúka a&nbsp;chatky podľa počtu lôžok</p>
-              <p data-pre="glamping">Zariadené stany a&nbsp;domčeky, každý s&nbsp;vlastnými fotkami</p>
-              <p data-pre="velky">Stovky parciel v&nbsp;zónach, chatky a&nbsp;mobilné domy</p>
-            </div>
-          </div>
-          <div class="cmp-row">
-            <h3>Prípojky</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Elektrina, na väčších parcelách aj voda a&nbsp;odpad</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">Elektrina len na niektorých miestach</p>
-              <p data-pre="chatky">Elektrina na parcelách, v&nbsp;chatkách je všetko</p>
-              <p data-pre="glamping">Všetko je v&nbsp;cene, hosť nič nerieši</p>
-              <p data-pre="velky">V&nbsp;každej zóne iné, od stanov po plné pripojenie</p>
-            </div>
-          </div>
-          <div class="cmp-row">
-            <h3>Položky v&nbsp;cene</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Miesto, osoby, deti podľa veku, elektrina, zviera, daň, zľava nad 7&nbsp;nocí</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">Osoba, stan, auto a&nbsp;pes, jedna cena na celé leto</p>
-              <p data-pre="chatky">Parcela a&nbsp;osoby za noc, chatka za celok, v&nbsp;sezóne viac</p>
-              <p data-pre="glamping">Jedna cena za noc pre dvoch, raňajky navyše</p>
-              <p data-pre="velky">Viac sezón, zľavy za dlhší pobyt, iná cena v&nbsp;každej zóne</p>
-            </div>
-          </div>
-          <div class="cmp-row">
-            <h3>Pravidlá</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Príchod 13:00&nbsp;– 20:00, odchod do 12:00, zrušenie zadarmo najneskôr 3&nbsp;dni vopred</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">Cez víkend najmenej dve noci</p>
-              <p data-pre="chatky">Chatky v&nbsp;júli a&nbsp;auguste len na celý týždeň</p>
-              <p data-pre="glamping">Najmenej dve noci, príchod od 15:00</p>
-              <p data-pre="velky">Iné storno v&nbsp;sezóne a&nbsp;mimo nej</p>
-            </div>
-          </div>
-          <div class="cmp-row">
-            <h3>Platba</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Pri príchode na recepcii, faktúra v&nbsp;hotovosti</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">V&nbsp;hotovosti na mieste</p>
-              <p data-pre="chatky">Na recepcii v&nbsp;hotovosti aj kartou, na želanie faktúra</p>
-              <p data-pre="glamping">Pri odchode, kartou alebo v&nbsp;hotovosti</p>
-              <p data-pre="velky">Na recepcii, firmám s&nbsp;faktúrou</p>
-            </div>
-          </div>
-          <div class="cmp-row">
-            <h3>Jazyky</h3>
-            <p class="cmp-p"><span class="cmp-k">V&nbsp;ukážke: </span>Slovenčina, čeština, angličtina, nemčina, poľština</p>
-            <div class="cmp-u"><span class="sr">U&nbsp;vás napríklad:</span>
-              <p data-pre="voda">Slovenčina a&nbsp;čeština</p>
-              <p data-pre="chatky">Slovenčina, čeština a&nbsp;poľština</p>
-              <p data-pre="glamping">Slovenčina, angličtina a&nbsp;nemčina</p>
-              <p data-pre="velky">Všetkých päť ako v&nbsp;ukážke</p>
-            </div>
-          </div>
-      </div>
-      <div class="po-cmp">
-        <p>Nesedí ani jeden? Nevadí, každý kemp nastavujeme zvlášť.</p>
-        <a class="btn" href="#kontakt" id="opisat">Opísať svoj kemp</a>
       </div>
     </div>
   </section>
@@ -687,9 +602,14 @@ p, li { text-wrap: pretty; }
           <p>Za štvrť hodiny prejdeme, čo váš kemp má a&nbsp;ako dnes beriete rezervácie. Cenu a&nbsp;termín dostanete písomne.</p>
         </li>
         <li>
+          <h4>Obhliadka</h4>
+          <span>u&nbsp;vás v&nbsp;kempe</span>
+          <p>Prídeme osobne, kemp si spolu prejdeme, nafotíme ho aj z&nbsp;dronu a&nbsp;spýtame sa na všetko, čo potrebujeme vedieť. Ak sa ukáže niečo navyše, cenu vám najprv napíšeme.</p>
+        </li>
+        <li>
           <h4>Návrh na vašich podkladoch</h4>
           <span>49&nbsp;€ bez 3D, 149&nbsp;€ s&nbsp;3D</span>
-          <p>Do týždňa od úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, miestami a&nbsp;cenami. Pri objednávke vám poplatok celý odpočítame, pri mesačných platbách z&nbsp;prvých splátok.</p>
+          <p>Do týždňa od obhliadky a&nbsp;úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, miestami a&nbsp;cenami. Pri objednávke vám poplatok celý odpočítame, pri mesačných platbách z&nbsp;prvých splátok.</p>
         </li>
         <li>
           <h4>Spustenie</h4>
@@ -714,11 +634,11 @@ p, li { text-wrap: pretty; }
           </details>
           <details>
             <summary>Čo od nás potrebujete?</summary>
-            <p>Cenník, zoznam alebo plán miest, fotky a&nbsp;logo. Areál v&nbsp;3D postavíme podľa leteckej snímky a&nbsp;doladíme podľa vašich fotiek. Texty a&nbsp;zvyšok pripravíme my.</p>
+            <p>Cenník, logo a&nbsp;zoznam alebo plán miest, ak ho máte. Areál pri obhliadke nafotíme aj z&nbsp;dronu. Ak chcete kemp v&nbsp;3D, postavíme ho podľa týchto fotiek a&nbsp;leteckej snímky. Vlastné fotky použijeme tiež. Texty a&nbsp;zvyšok pripravíme my.</p>
           </details>
           <details>
             <summary>Ako dlho to trvá?</summary>
-            <p>Návrh máte do týždňa od úhrady poplatku. Web aj Recepcia bežia do 14&nbsp;dní od chvíle, keď máme podklady. Kemp v&nbsp;3D má termín napísaný v&nbsp;ponuke.</p>
+            <p>Návrh máte do týždňa od obhliadky a&nbsp;úhrady poplatku. Web aj Recepcia bežia do 14&nbsp;dní od chvíle, keď máme podklady. Kemp v&nbsp;3D má termín napísaný v&nbsp;ponuke.</p>
           </details>
         </div>
         <div>
@@ -989,15 +909,16 @@ p, li { text-wrap: pretty; }
     });
   });
 
-  /* Výber podobného kempu: prepne stĺpec „U vás“ v porovnaní (všetky znenia sú v HTML) */
-  var cmp = document.getElementById('cmp'), typy = document.getElementById('typy'), typZvoleny = false;
-  function ukazTyp() {
-    var on = typy.querySelector('input:checked');
-    cmp.setAttribute('data-typ', on.value);
-    document.getElementById('cmp-nazov').textContent = on.parentNode.textContent.trim();
+  /* Obhliadka: dron priletí, keď je obrázok prvýkrát vidno */
+  var obh = document.querySelector('.obh-f');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    obh.classList.add('caka');
+    new IntersectionObserver(function (z, io) {
+      if (!z.some(function (q) { return q.isIntersecting; })) return;
+      io.disconnect();
+      obh.classList.remove('caka');
+    }, { rootMargin: '-35% 0px' }).observe(obh);   // stred okna, nie podiel obrázka: pri veľkom písme je vyšší než okno
   }
-  typy.addEventListener('change', function () { typZvoleny = true; ukazTyp(); });
-  ukazTyp();
 
   /* Formulár: z označených odpovedí skladá správu. Nič sa neodosiela na server: telefón otvorí SMS,
      počítač správu ukáže, dá skopírovať a cez QR kód ju prenesie do SMS v telefóne. */
@@ -1042,21 +963,7 @@ p, li { text-wrap: pretty; }
     zloz();
   });
 
-  function zaskrtni(name, value) {
-    form.querySelectorAll('[name="' + name + '"]').forEach(function (i) { if (i.value === value) i.checked = true; });
-  }
-  /* „Mám záujem“ v cenníku a „Opísať svoj kemp“ pod porovnaním predvyplnia, čo si človek už vybral */
-  var PODOBNY = {
-    voda: ['stany', 'karavany a obytné autá'],
-    chatky: ['karavany a obytné autá', 'stany', 'chatky'],
-    glamping: ['glamping'],
-    velky: ['karavany a obytné autá', 'stany', 'chatky', 'mobilné domy']
-  };
-  document.getElementById('opisat').addEventListener('click', function () {
-    if (!typZvoleny || vybrane('miesta').length) return;
-    PODOBNY[cmp.getAttribute('data-typ')].forEach(function (m) { zaskrtni('miesta', m); });
-    zloz();
-  });
+  /* „Mám záujem“ v cenníku sa prenesie do správy */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-pack]');
     if (!a) return;
@@ -1199,7 +1106,7 @@ p, li { text-wrap: pretty; }
     box.innerHTML = '<svg width="' + strana + '" height="' + strana + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c262d" d="' + cesta + '"/></svg>';
   }
   zloz();
-  window.addEventListener('pageshow', function () { ukazTyp(); zloz(); });   // po návrate na stránku prehliadač vráti označené odpovede
+  window.addEventListener('pageshow', zloz);   // po návrate na stránku prehliadač vráti označené odpovede
 })();
 </script>
 </body>
