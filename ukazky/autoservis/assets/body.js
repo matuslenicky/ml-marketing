@@ -1,2 +1,0 @@
-/* Polohy bodov služieb v koncovom zábere (percentá šírky a výšky). Vypočítal blender/scena.py cez world_to_camera_view, neupravovať ručne. */
-window.RAMPA_BODY = {"pocet": 24, "pomer": [1200, 900], "body": [{"id": "pneumatiky", "x": 58.51, "y": 65.08}, {"id": "brzdy", "x": 27.14, "y": 48.27}, {"id": "motor", "x": 75.48, "y": 51.66}, {"id": "svetla", "x": 87.07, "y": 68.18}, {"id": "klima", "x": 65.33, "y": 39.94}, {"id": "diagnostika", "x": 57.3, "y": 31.55}, {"id": "vyfuk", "x": 24.71, "y": 32.51}]};

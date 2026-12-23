@@ -1,6 +1,6 @@
 /* Pružina podľa Apple (WWDC „Designing Fluid Interfaces“): parametre damping (pomer tlmenia, 1 = bez prekmitu)
    a response (sekundy, ako rýchlo dosiahne cieľ). Je prerušiteľná: nový cieľ pokračuje z aktuálnej hodnoty
-   aj rýchlosti, takže pohyb sa dá kedykoľvek otočiť bez skoku. Používajú ju hlavná stránka aj ukážky. */
+   aj rýchlosti, takže pohyb sa dá kedykoľvek otočiť bez skoku. Používa ju hlavná stránka. */
 (function (w) {
   'use strict';
   var H = 1 / 240;                                    // krok integrácie
