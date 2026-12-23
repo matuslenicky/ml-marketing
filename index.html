@@ -281,7 +281,7 @@ p, li { text-wrap: pretty; }
 @media (max-width: 699px) { .vid-ch { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; scrollbar-width: none; } .vid-ch::-webkit-scrollbar { display: none; } }
 .vyskusat { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(28px, 3vw, 40px); }
 
-/* Cena: štyri možnosti vedľa seba, pri každej je hneď vidno, čo v nej je a čo nie; pod nimi doplnok pre podnik */
+/* Cena: štyri možnosti vedľa seba, pri každej je hneď vidno, čo v nej je a čo nie */
 .ceny { display: grid; gap: clamp(12px, 1.4vw, 18px); margin-top: clamp(32px, 4vw, 56px); }
 @media (min-width: 620px) { .ceny { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .ceny { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -297,16 +297,11 @@ p, li { text-wrap: pretty; }
 .cena-ma .nie::before { top: 0.68em; left: 3px; width: 10px; height: 0; border-left: 0; border-bottom-color: var(--muted); transform: none; }
 .cena-suma { display: grid; gap: 7px; margin-top: auto; }
 .cena strong { font: 600 clamp(2rem, 1.6rem + 1.1vw, 2.375rem)/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
-.cena strong small { font-size: 0.5em; font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
+.cena strong small { font-size: max(1rem, 0.5em); font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
 .cena .cena-suma span { font-size: 0.9375rem; line-height: 1.35; }
 .cena .btn { width: 100%; margin-top: 20px; }
 .cena-vplyv { margin-top: 20px; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cena-vplyv b { color: var(--ink); font-weight: 600; }
-.cena-dopl { gap: 16px; margin-top: clamp(20px, 2.4vw, 32px); }
-.cena-dopl .cena-suma { margin-top: 0; }
-.cena-dopl strong { font-size: 1.75rem; }
-.cena-dopl .btn { margin-top: 0; }
-@media (min-width: 720px) { .cena-dopl { flex-direction: row; align-items: center; gap: 36px; } .cena-dopl > div { flex: 1; } .cena-dopl .btn { flex: none; width: auto; } }
 .sec-note { max-width: 62ch; margin: clamp(22px, 2.6vw, 32px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
 .sec-note b { color: var(--ink); }
 
@@ -680,14 +675,6 @@ p, li { text-wrap: pretty; }
         </article>
       </div>
       <p class="cena-vplyv">Pri kempe v&nbsp;3D sumu určuje <b>počet a&nbsp;druhy miest, prípojky, položky v&nbsp;cenníku a&nbsp;veľkosť areálu</b>.</p>
-      <article class="cena cena-dopl">
-        <div>
-          <h3>Bar alebo reštaurácia v&nbsp;3D</h3>
-          <p>Doplnok pre podnik v&nbsp;areáli. Hosť si vyberie stôl priamo v&nbsp;priestore.</p>
-        </div>
-        <p class="cena-suma"><strong>1&nbsp;650&nbsp;€</strong><span>jednorazovo a&nbsp;<b>49&nbsp;€ mesačne</b></span></p>
-        <a class="btn btn-line btn-small" href="#kontakt" data-pack="bar alebo reštauráciu v 3D" data-podnik>Mám záujem</a>
-      </article>
       <p class="sec-note"><b>Mesačná cena</b> je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. <b>Hostia platia priamo vám</b> na recepcii, cez nás nejdú žiadne ich peniaze.</p>
 
       <div class="sec-head sec-sub" id="navrh">
@@ -800,13 +787,6 @@ p, li { text-wrap: pretty; }
               <label class="chip"><input type="checkbox" name="dnes" value="zošit alebo tabuľka"><span>Zošit, tabuľka</span></label>
               <label class="chip"><input type="checkbox" name="dnes" value="rezervačný systém"><span>Rezervačný systém</span></label>
               <label class="chip"><input type="checkbox" name="dnes" value="Booking a podobné portály"><span>Booking a&nbsp;iné</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="q">
-            <legend>Máte aj reštauráciu alebo bar?</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="podnik" value="máme"><span>Áno</span></label>
-              <label class="chip"><input type="radio" name="podnik" value="nemáme"><span>Nie</span></label>
             </div>
           </fieldset>
           <div class="fields">
@@ -1039,7 +1019,6 @@ p, li { text-wrap: pretty; }
     if (miesta) pridaj('Miesta', miesta + (pocet ? ', spolu ' + pocet : '')); else pridaj('Počet miest', pocet);
     pridaj('Prípojky', vybrane('pripojky').join(', '));
     pridaj('Rezervácie dnes', vybrane('dnes').join(', '));
-    pridaj('Reštaurácia alebo bar', vybrane('podnik')[0]);
     pridaj('', text('dodatok'));
     pridaj('', text('meno'));
     sprava.textContent = '';
@@ -1082,7 +1061,6 @@ p, li { text-wrap: pretty; }
     var a = e.target.closest('[data-pack]');
     if (!a) return;
     zaujem = a.getAttribute('data-pack');
-    if (a.hasAttribute('data-podnik')) zaskrtni('podnik', 'máme');
     zloz();
   });
 
