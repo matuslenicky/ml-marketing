@@ -288,8 +288,7 @@ p, li { text-wrap: pretty; }
 .sec-note b { color: var(--ink); }
 .sec-note a { display: block; width: fit-content; margin: 4px auto 0; padding: 10px 12px; color: var(--brand); font-weight: 600; text-underline-offset: 4px; }
 .kolko { display: grid; margin: -8px 0 18px; }
-.kolko li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 9px 0; border-top: 1px solid var(--line); }
-.kolko b { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kolko li { padding: 9px 0; border-top: 1px solid var(--line); }
 
 /* Ako pracujeme: štyri kroky, na počítači v dvoch stĺpcoch, na telefóne pod sebou */
 .kroky { display: grid; gap: 28px clamp(24px, 3vw, 44px); margin-top: clamp(28px, 3.4vw, 48px); counter-reset: k; }
@@ -587,7 +586,7 @@ p, li { text-wrap: pretty; }
           <a class="btn btn-line" href="#kontakt" data-pack="web, kemp v 3D a aplikáciu Recepcia">Zistiť cenu</a>
         </article>
       </div>
-      <p class="sec-note"><b>Hostia platia priamo vám</b> a&nbsp;z&nbsp;rezervácií si neberieme žiadnu províziu. <a href="#kolko" id="na-kolko">Orientačné ceny</a></p>
+      <p class="sec-note"><b>Hostia platia priamo vám</b> a&nbsp;z&nbsp;rezervácií si neberieme žiadnu províziu. <a href="#kolko" id="na-kolko">Z&nbsp;čoho sa cena skladá</a></p>
 
       <div class="sec-head sec-sub" id="navrh">
         <h3>Ako pracujeme</h3>
@@ -641,14 +640,14 @@ p, li { text-wrap: pretty; }
         <div>
           <details id="kolko">
             <summary>Koľko to stojí?</summary>
-            <p>Závisí od toho, čo potrebujete, a&nbsp;pri 3D aj od počtu miest. Orientačne, jednorazovo a&nbsp;potom mesačne:</p>
+            <p>Opíšte nám svoj kemp a&nbsp;my vám cenu vypočítame. Dostanete ju písomne aj s&nbsp;vysvetlením, z&nbsp;čoho sa skladá:</p>
             <ul class="kolko">
-              <li>Web kempu <b>690&nbsp;€ + 19&nbsp;€/mes.</b></li>
-              <li>Recepcia <b>490&nbsp;€ + 49&nbsp;€/mes.</b></li>
-              <li>Recepcia a&nbsp;kemp v&nbsp;3D <b>od&nbsp;3&nbsp;500&nbsp;€ + 119&nbsp;€/mes.</b></li>
-              <li>Všetko spolu <b>od&nbsp;3&nbsp;900&nbsp;€ + 119&nbsp;€/mes.</b></li>
+              <li>čo si vyberiete: web, Recepciu, kemp v&nbsp;3D</li>
+              <li>počet miest, ak chcete kemp v&nbsp;3D</li>
+              <li>hodiny našej práce</li>
+              <li>náklady</li>
             </ul>
-            <p>Pri 3D závisí jednorazová cena od počtu miest, presnú sumu vám pošleme vopred. Mesačná cena je pre malý aj veľký kemp rovnaká a&nbsp;je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. Návrh vopred stojí 49&nbsp;€ bez 3D a&nbsp;149&nbsp;€ s&nbsp;3D, pri objednávke ho celý odpočítame. Suma v&nbsp;písomnej ponuke je pre vypísaný rozsah konečná a&nbsp;čokoľvek navyše vám najprv naceníme.</p>
+            <p>Platí sa jednorazovo a&nbsp;potom mesačne za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. Mesačná cena nezávisí od počtu miest. Suma v&nbsp;ponuke je pre vypísaný rozsah konečná a&nbsp;čokoľvek navyše vám najprv naceníme.</p>
           </details>
           <details>
             <summary>Čo ak sa po návrhu rozhodneme nepokračovať?</summary>
@@ -967,7 +966,7 @@ p, li { text-wrap: pretty; }
     zloz();
   });
 
-  /* Orientačné ceny sú v otázke „Koľko to stojí?“, odkaz ju rovno otvorí */
+  /* Z čoho sa cena skladá, je v otázke „Koľko to stojí?“, odkaz ju rovno otvorí */
   function otvorKolko() { if (location.hash === '#kolko') document.getElementById('kolko').open = true; }
   document.getElementById('na-kolko').addEventListener('click', function () { document.getElementById('kolko').open = true; });
   window.addEventListener('hashchange', otvorKolko);
