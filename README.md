@@ -29,3 +29,4 @@ Samotné ukážky sú v repozitári `parcela`. V `ukazky/` ostali len presmerova
 - Písmo hlavnej stránky je systémové (SF Pro na Apple zariadeniach, Segoe UI Variable na Windows 11, Roboto na Androide), vzhľad v duchu Apple: veľké nadpisy s tesným trackingom, mäkké viacvrstvové tiene, zaoblenie 22–36 px. `assets/fonts` (Wix Madefor, SIL OFL, `node tools/fonts.mjs`) hlavná stránka už nenačítava.
 - `assets/img`: zábery prác. `node tools/shots.mjs <dir>` a `node tools/shots-extra.mjs <dir>` (živé weby), prevod na WebP cez `python tools/prep.py`, `prep-extra.py`.
 - `node tools/view.mjs <out.png> <selector> [šírka]` urobí záber časti stránky na kontrolu.
+- Kresby v ponuke (web, Recepcia, kemp v 3D, všetko spolu) skladá `node tools/kresby-ponuky.mjs` a zapíše ich rovno do `index.html`; `--nahlad <súbor.html>` ich ukáže samostatne.
