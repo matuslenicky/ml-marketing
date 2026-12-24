@@ -162,6 +162,7 @@ p, li { text-wrap: pretty; }
 .frame-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 4px 14px; border-radius: 8px; background: #e8ebe9; color: var(--muted); font: 500 0.8125rem/1.3 var(--text); letter-spacing: 0; white-space: nowrap; }
 .frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 @media (max-width: 559px) { .frame-bar { padding: 0 8px 0 60px; } .frame-bar span { padding-inline: 10px; } }
+@media (max-width: 359px) { .frame-bar span { padding-inline: 6px; font-size: 0.75rem; } }
 /* telefón: zmenšený záber z počítača (310 px) sa nedá prečítať, preto záber z telefónu */
 @media (max-width: 559px) { .frame img { aspect-ratio: 4 / 5; } }
 .show-foot { display: grid; gap: 14px; max-width: 1000px; margin: clamp(16px, 2vw, 24px) auto 0; padding-inline: 4px; }
@@ -263,6 +264,8 @@ p, li { text-wrap: pretty; }
 @media (hover: hover) { .vid-ch button:hover { background: var(--line); } }
 @media (pointer: coarse) { .vid-ch button { min-height: 44px; } }
 @media (max-width: 699px) { .vid-ch { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; scrollbar-width: none; } .vid-ch::-webkit-scrollbar { display: none; } }
+/* na úzkom telefóne by bolo video z počítača nečitateľné, stačí to mobilné */
+@media (max-width: 559px) { .vid-pc { display: none; } }
 .vyskusat { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(28px, 3vw, 40px); }
 
 /* Cena: štyri možnosti vedľa seba, pri každej je hneď vidno, čo v nej je a čo nie */
@@ -274,20 +277,19 @@ p, li { text-wrap: pretty; }
 .cena h3 { font-size: 1.375rem; line-height: 1.18; letter-spacing: -0.02em; }
 .cena p { color: var(--muted); font-size: 1rem; line-height: 1.45; }
 .cena h3 + p { margin-top: 8px; }
-.cena b { color: var(--ink); font-weight: 600; }
 .cena-ma { display: grid; gap: 8px; margin: 18px 0 22px; }
 .cena-ma li { padding-left: 26px; font-size: 1rem; line-height: 1.4; color: var(--ink); }
 .cena-ma .nie { color: var(--muted); }
 .cena-ma .nie::before { top: 0.68em; left: 3px; width: 10px; height: 0; border-left: 0; border-bottom-color: var(--muted); transform: none; }
-.cena-suma { display: grid; gap: 7px; margin-top: auto; }
-.cena strong { font: 600 clamp(2rem, 1.6rem + 1.1vw, 2.375rem)/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
-.cena strong small { font-size: max(1rem, 0.5em); font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
-.cena .cena-suma span { font-size: 0.9375rem; line-height: 1.35; }
-.cena .btn { width: 100%; margin-top: 20px; }
-.cena-vplyv { max-width: 44em; margin: 20px auto 0; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: center; text-wrap: balance; }
-.cena-vplyv b { color: var(--ink); font-weight: 600; }
+.cena .btn { width: 100%; margin-top: auto; }
+/* na telefóne stačí názov a veta, zoznam by ich len opakoval */
+@media (max-width: 619px) { .cena-ma { display: none; } .cena .btn { margin-top: 18px; } }
 .sec-note { max-width: 62ch; margin: clamp(22px, 2.6vw, 32px) auto 0; text-align: center; color: var(--muted); font-size: 1rem; }
 .sec-note b { color: var(--ink); }
+.sec-note a { display: block; width: fit-content; margin: 4px auto 0; padding: 10px 12px; color: var(--brand); font-weight: 600; text-underline-offset: 4px; }
+.kolko { display: grid; margin: -8px 0 18px; }
+.kolko li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.kolko b { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Ako pracujeme: štyri kroky, na počítači v dvoch stĺpcoch, na telefóne pod sebou */
 .kroky { display: grid; gap: 28px clamp(24px, 3vw, 44px); margin-top: clamp(28px, 3.4vw, 48px); counter-reset: k; }
@@ -369,7 +371,7 @@ p, li { text-wrap: pretty; }
     <a class="brand" href="#" aria-label="Kempnote, na začiatok stránky"><svg class="logo" viewBox="0 0 294.4 64" aria-hidden="true" focusable="false"><use href="#kempnote"/></svg></a>
     <nav class="nav" aria-label="Hlavná navigácia">
       <a href="#moznosti">Ukážka</a>
-      <a href="#cennik">Cena</a>
+      <a href="#cennik">Ponuka</a>
       <a href="#navrh">Ako pracujeme</a>
       <a href="#otazky">Otázky</a>
     </nav>
@@ -379,7 +381,7 @@ p, li { text-wrap: pretty; }
   <nav class="menu" id="menu" aria-label="Navigácia na mobile">
     <div class="wrap">
       <a href="#moznosti">Ukážka</a>
-      <a href="#cennik">Cena</a>
+      <a href="#cennik">Ponuka</a>
       <a href="#navrh">Ako pracujeme</a>
       <a href="#otazky">Otázky</a>
       <a class="btn" href="#kontakt">Opísať svoj kemp</a>
@@ -424,7 +426,7 @@ p, li { text-wrap: pretty; }
             <a class="btn btn-small" href="https://ukazka.kempnote.sk/recepcia/">Otvoriť ukážku</a>
           </div>
         </div>
-        <p class="demo-note">Je to príklad na Campingu Pullmann v&nbsp;Piešťanoch, hostia sú vymyslení. Váš kemp bude mať vlastný areál, miesta a&nbsp;ceny.</p>
+        <p class="demo-note">Je to príklad na Campingu Pullmann v&nbsp;Piešťanoch, nie jeho oficiálny web. Hostia a&nbsp;obsadenosť sú vymyslení.</p>
       </div>
     </div>
   </section>
@@ -473,7 +475,7 @@ p, li { text-wrap: pretty; }
     <div class="wrap">
       <div class="sec-head">
         <h2 id="h-moznosti">Takto to môže vyzerať</h2>
-        <p>Ukážka stojí na Campingu Pullmann v&nbsp;Piešťanoch. Nie je to jeho oficiálny web, hostia a&nbsp;obsadenosť sú vymyslení. U&nbsp;vás to bude váš kemp.</p>
+        <p>Zábery sú zo vzorového kempu. U&nbsp;vás to bude váš areál, vaše miesta a&nbsp;vaše ceny.</p>
       </div>
       <div class="demos">
         <article class="demo">
@@ -543,7 +545,7 @@ p, li { text-wrap: pretty; }
             </video>
             <button class="vid-play" type="button" aria-label="Prehrať ukážku na mobile" hidden><span aria-hidden="true"></span></button>
           </div>
-          <figcaption><b>Ukážka na mobile</b><span>3&nbsp;min · to isté v&nbsp;telefóne</span></figcaption>
+          <figcaption><b>Ukážka na mobile</b><span>3&nbsp;min · web kempu, rezervácia aj Recepcia</span></figcaption>
         </figure>
       </div>
       <div class="vyskusat">
@@ -557,40 +559,35 @@ p, li { text-wrap: pretty; }
     <div class="wrap">
       <div class="sec-head">
         <h2 id="h-cennik">Vyberte si, čo potrebujete</h2>
-        <p>Presnú sumu dostanete písomne po&nbsp;krátkom hovore, ešte pred začatím práce.</p>
+        <p>Každý kemp je iný, preto cenu počítame podľa vášho. Dostanete ju písomne po&nbsp;krátkom hovore, ešte pred začatím práce.</p>
       </div>
       <div class="ceny">
         <article class="cena">
           <h3>Web kempu</h3>
           <p class="cena-pop">Nový, alebo prerobíme ten, ktorý už máte.</p>
-          <ul class="cena-ma" aria-label="Čo je v&nbsp;cene"><li>Web kempu</li><li class="nie"><span class="sr">Bez: </span>Aplikácia Recepcia</li><li class="nie"><span class="sr">Bez: </span>Kemp v&nbsp;3D</li></ul>
-          <p class="cena-suma"><strong>690&nbsp;€</strong><span>jednorazovo a&nbsp;<b>19&nbsp;€ mesačne</b></span></p>
-          <a class="btn btn-line" href="#kontakt" data-pack="web kempu">Mám záujem</a>
+          <ul class="cena-ma" aria-label="Čo je v&nbsp;ponuke"><li>Web kempu</li><li class="nie"><span class="sr">Bez: </span>Aplikácia Recepcia</li><li class="nie"><span class="sr">Bez: </span>Kemp v&nbsp;3D</li></ul>
+          <a class="btn btn-line" href="#kontakt" data-pack="web kempu">Zistiť cenu</a>
         </article>
         <article class="cena">
           <h3>Recepcia</h3>
           <p class="cena-pop">Kalendár, hostia, odpovede a&nbsp;platby na&nbsp;jednom mieste.</p>
-          <ul class="cena-ma" aria-label="Čo je v&nbsp;cene"><li class="nie"><span class="sr">Bez: </span>Web kempu</li><li>Aplikácia Recepcia</li><li class="nie"><span class="sr">Bez: </span>Kemp v&nbsp;3D</li></ul>
-          <p class="cena-suma"><strong>490&nbsp;€</strong><span>jednorazovo a&nbsp;<b>49&nbsp;€ mesačne</b></span></p>
-          <a class="btn btn-line" href="#kontakt" data-pack="aplikáciu Recepcia">Mám záujem</a>
+          <ul class="cena-ma" aria-label="Čo je v&nbsp;ponuke"><li class="nie"><span class="sr">Bez: </span>Web kempu</li><li>Aplikácia Recepcia</li><li class="nie"><span class="sr">Bez: </span>Kemp v&nbsp;3D</li></ul>
+          <a class="btn btn-line" href="#kontakt" data-pack="aplikáciu Recepcia">Zistiť cenu</a>
         </article>
         <article class="cena cena-hl">
           <h3>Recepcia a&nbsp;kemp v&nbsp;3D</h3>
           <p class="cena-pop">Hosť si vyberie miesto na&nbsp;mape, vy&nbsp;ho schválite.</p>
-          <ul class="cena-ma" aria-label="Čo je v&nbsp;cene"><li class="nie"><span class="sr">Bez: </span>Web kempu</li><li>Aplikácia Recepcia</li><li>Kemp v&nbsp;3D</li></ul>
-          <p class="cena-suma"><strong><small>od</small> 3&nbsp;500&nbsp;€</strong><span>jednorazovo a&nbsp;<b>119&nbsp;€ mesačne</b></span></p>
-          <a class="btn" href="#kontakt" data-pack="kemp v 3D a aplikáciu Recepcia">Mám záujem</a>
+          <ul class="cena-ma" aria-label="Čo je v&nbsp;ponuke"><li class="nie"><span class="sr">Bez: </span>Web kempu</li><li>Aplikácia Recepcia</li><li>Kemp v&nbsp;3D</li></ul>
+          <a class="btn" href="#kontakt" data-pack="kemp v 3D a aplikáciu Recepcia">Zistiť cenu</a>
         </article>
         <article class="cena">
           <h3>Všetko spolu</h3>
           <p class="cena-pop">Nový web, výber miesta v&nbsp;3D a&nbsp;Recepcia.</p>
-          <ul class="cena-ma" aria-label="Čo je v&nbsp;cene"><li>Web kempu</li><li>Aplikácia Recepcia</li><li>Kemp v&nbsp;3D</li></ul>
-          <p class="cena-suma"><strong><small>od</small> 3&nbsp;900&nbsp;€</strong><span>jednorazovo a&nbsp;<b>119&nbsp;€ mesačne</b></span></p>
-          <a class="btn btn-line" href="#kontakt" data-pack="web, kemp v 3D a aplikáciu Recepcia">Mám záujem</a>
+          <ul class="cena-ma" aria-label="Čo je v&nbsp;ponuke"><li>Web kempu</li><li>Aplikácia Recepcia</li><li>Kemp v&nbsp;3D</li></ul>
+          <a class="btn btn-line" href="#kontakt" data-pack="web, kemp v 3D a aplikáciu Recepcia">Zistiť cenu</a>
         </article>
       </div>
-      <p class="cena-vplyv">Všetko spolu vyjde <b>o&nbsp;290&nbsp;€ a&nbsp;19&nbsp;€ mesačne lacnejšie</b> než časti zvlášť. Ceny s&nbsp;3D platia do&nbsp;80&nbsp;miest, väčšiemu kempu pošleme presnú sumu vopred.</p>
-      <p class="sec-note"><b>Mesačná cena</b> je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. <b>Hostia platia priamo vám</b> a&nbsp;z&nbsp;rezervácií si neberieme žiadnu províziu.</p>
+      <p class="sec-note"><b>Hostia platia priamo vám</b> a&nbsp;z&nbsp;rezervácií si neberieme žiadnu províziu. <a href="#kolko" id="na-kolko">Orientačné ceny</a></p>
 
       <div class="sec-head sec-sub" id="navrh">
         <h3>Ako pracujeme</h3>
@@ -604,12 +601,12 @@ p, li { text-wrap: pretty; }
         <li>
           <h4>Obhliadka</h4>
           <span>u&nbsp;vás v&nbsp;kempe</span>
-          <p>Prídeme osobne, kemp si spolu prejdeme, nafotíme ho aj z&nbsp;dronu a&nbsp;spýtame sa na všetko, čo potrebujeme vedieť. Ak bude treba niečo navyše, cenu vám najprv napíšeme.</p>
+          <p>Kemp si spolu prejdeme, nafotíme ho aj z&nbsp;dronu a&nbsp;dohodneme, čo presne potrebujete.</p>
         </li>
         <li>
           <h4>Návrh na vašich podkladoch</h4>
-          <span>49&nbsp;€ bez 3D, 149&nbsp;€ s&nbsp;3D</span>
-          <p>Do týždňa od obhliadky a&nbsp;úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, miestami a&nbsp;cenami. Pri objednávke vám poplatok celý odpočítame z&nbsp;ceny.</p>
+          <span>poplatok odpočítame z&nbsp;ceny</span>
+          <p>Do týždňa od obhliadky a&nbsp;úhrady poplatku uvidíte návrh s&nbsp;vaším názvom, miestami a&nbsp;cenami. Výšku poplatku poznáte vopred z&nbsp;ponuky.</p>
         </li>
         <li>
           <h4>Spustenie</h4>
@@ -642,9 +639,16 @@ p, li { text-wrap: pretty; }
           </details>
         </div>
         <div>
-          <details>
-            <summary>Je cena z&nbsp;ponuky konečná?</summary>
-            <p>Áno, pre rozsah, ktorý je v&nbsp;ponuke vypísaný. Ak potrebujete niečo navyše, cenu vám napíšeme skôr, než na tom začneme pracovať.</p>
+          <details id="kolko">
+            <summary>Koľko to stojí?</summary>
+            <p>Závisí od veľkosti kempu a&nbsp;od toho, čo potrebujete. Orientačne, jednorazovo a&nbsp;potom mesačne:</p>
+            <ul class="kolko">
+              <li>Web kempu <b>690&nbsp;€ + 19&nbsp;€/mes.</b></li>
+              <li>Recepcia <b>490&nbsp;€ + 49&nbsp;€/mes.</b></li>
+              <li>Recepcia a&nbsp;kemp v&nbsp;3D <b>od&nbsp;3&nbsp;500&nbsp;€ + 119&nbsp;€/mes.</b></li>
+              <li>Všetko spolu <b>od&nbsp;3&nbsp;900&nbsp;€ + 119&nbsp;€/mes.</b></li>
+            </ul>
+            <p>Ceny s&nbsp;3D platia do&nbsp;80&nbsp;miest, väčšiemu kempu pošleme presnú sumu vopred. Mesačná cena je za prevádzku, úpravy cenníka a&nbsp;sezón a&nbsp;podporu. Návrh vopred stojí 49&nbsp;€ bez 3D a&nbsp;149&nbsp;€ s&nbsp;3D, pri objednávke ho celý odpočítame. Suma v&nbsp;písomnej ponuke je pre vypísaný rozsah konečná a&nbsp;čokoľvek navyše vám najprv naceníme.</p>
           </details>
           <details>
             <summary>Čo ak sa po návrhu rozhodneme nepokračovať?</summary>
@@ -742,7 +746,7 @@ p, li { text-wrap: pretty; }
     <a class="brand" href="#" aria-label="Kempnote, na začiatok stránky"><svg class="logo" viewBox="0 0 294.4 64" aria-hidden="true" focusable="false"><use href="#kempnote"/></svg></a>
     <nav class="foot-nav" aria-label="Odkazy v pätičke">
       <a href="#moznosti">Ukážka</a>
-      <a href="#cennik">Cena</a>
+      <a href="#cennik">Ponuka</a>
       <a href="#navrh">Ako pracujeme</a>
       <a href="#otazky">Otázky</a>
       <a href="#kontakt">Kontakt</a>
@@ -926,7 +930,7 @@ p, li { text-wrap: pretty; }
   var sprava = document.getElementById('sprava');
   var phone = document.querySelector('[data-contact="phone"]').textContent.trim(), cislo = phone.replace(/\s/g, '');
   var telefon = window.matchMedia('(pointer: coarse)').matches;   // to isté pravidlo ako v CSS
-  var riadky = [], zaujem = '';   // zaujem: z tlačidla „Mám záujem“ v cenníku
+  var riadky = [], zaujem = '';   // zaujem: z tlačidla „Zistiť cenu“ pri ponuke
 
   function vybrane(name) {
     return Array.prototype.map.call(form.querySelectorAll('[name="' + name + '"]:checked'), function (i) { return i.value; });
@@ -963,7 +967,13 @@ p, li { text-wrap: pretty; }
     zloz();
   });
 
-  /* „Mám záujem“ v cenníku sa prenesie do správy */
+  /* Orientačné ceny sú v otázke „Koľko to stojí?“, odkaz ju rovno otvorí */
+  function otvorKolko() { if (location.hash === '#kolko') document.getElementById('kolko').open = true; }
+  document.getElementById('na-kolko').addEventListener('click', function () { document.getElementById('kolko').open = true; });
+  window.addEventListener('hashchange', otvorKolko);
+  otvorKolko();
+
+  /* „Zistiť cenu“ pri ponuke sa prenesie do správy */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-pack]');
     if (!a) return;

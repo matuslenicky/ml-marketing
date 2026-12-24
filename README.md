@@ -1,6 +1,6 @@
 # Kempnote
 
-Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Cenník od 23. 12. 2026: Web 690 € + 19 € mesačne, Recepcia 490 € + 49 € mesačne, Recepcia a kemp v 3D od 3 500 € + 119 € mesačne, všetko spolu od 3 900 € + 119 € mesačne; ceny s 3D platia do 80 miest, väčší kemp dostane sumu vopred. Návrh na podkladoch kempu 49 € bez 3D, 149 € s 3D, pri objednávke sa odpočíta. Bar a reštaurácia boli z ponuky zrušené. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
+Firemný web. Od 8. 12. 2026 jediné zameranie: kempy, od 22. 12. 2026 hovorí ku každému kempu a Camping Pullmann je len ukážka, ako to môže vyzerať. Ponuka = kemp v 3D, v ktorom si hosť vyberie termín a parcelu, a aplikácia Recepcia pre majiteľa (dopyty zoradené a označené, kalendár, platby, šablóny odpovedí). Ceny od 24. 12. 2026 nie sú na kartách ponuky, sú len v otázke „Koľko to stojí?“ (`#kolko`). Cenník od 23. 12. 2026: Web 690 € + 19 € mesačne, Recepcia 490 € + 49 € mesačne, Recepcia a kemp v 3D od 3 500 € + 119 € mesačne, všetko spolu od 3 900 € + 119 € mesačne; ceny s 3D platia do 80 miest, väčší kemp dostane sumu vopred. Návrh na podkladoch kempu 49 € bez 3D, 149 € s 3D, pri objednávke sa odpočíta. Bar a reštaurácia boli z ponuky zrušené. Hostia platia priamo kempu na mieste (zálohové faktúry vopred kemp neposiela, od 9. 12. 2026 sú z Recepcie preč), cez Kempnote nejdú žiadne platby hostí a nikde sa nesľubuje platobná brána.
 
 Sekcia `#pre-koho` (od 23. 12. 2026) hovorí, v čom sa kempy líšia (štyri kresby) a že na obhliadku prídeme osobne aj s dronom. Kresby sú SVG priamo v `index.html`: symboly `k-*` (strom, karavan, stan…) kreslené zhora a z nich poskladané obrázky.
 
@@ -24,7 +24,8 @@ Samotné ukážky sú v repozitári `parcela`. V `ukazky/` ostali len presmerova
 ## Ako je to postavené
 
 - `index.html` je celá hlavná stránka, bez buildu. Farby: biela, jemná teplá sivá a tlmená bridlicová #2d4654, teplý akcent #f2a93b nesie len logo; len svetlý režim. Logo je v `assets/logo/` (SVG, ikony, jednofarebná verzia).
-- `data-pack` na tlačidlách cenníka sa musí zhodovať s `<option>` vo formulári.
+- `data-pack` na tlačidlách „Zistiť cenu“ sa prenesie do správy vo formulári.
+- Na telefóne (do 559 px) sa ukazuje len mobilné video.
 - Písmo hlavnej stránky je systémové (SF Pro na Apple zariadeniach, Segoe UI Variable na Windows 11, Roboto na Androide), vzhľad v duchu Apple: veľké nadpisy s tesným trackingom, mäkké viacvrstvové tiene, zaoblenie 22–36 px. `assets/fonts` (Wix Madefor, SIL OFL, `node tools/fonts.mjs`) hlavná stránka už nenačítava.
 - `assets/img`: zábery prác. `node tools/shots.mjs <dir>` a `node tools/shots-extra.mjs <dir>` (živé weby), prevod na WebP cez `python tools/prep.py`, `prep-extra.py`.
 - `node tools/view.mjs <out.png> <selector> [šírka]` urobí záber časti stránky na kontrolu.
